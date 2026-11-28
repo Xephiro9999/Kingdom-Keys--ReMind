@@ -7,6 +7,7 @@
 - **[FIX]** Silence is fixed and works. 
 - **[QoL]** Silence now has an audio cue when trying to cast Magic to let afflicted players know they are Silenced.
 - **[Form Loadout]** Limit Form now has Strike Raid included.
+- **[FIX]** Turned off Debug from the Situation Gauge to prevent console spam.
 
 ---
 ### New Consumables

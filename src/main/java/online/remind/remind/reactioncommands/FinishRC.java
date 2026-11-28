@@ -21,13 +21,14 @@ public class FinishRC extends ReactionCommand {
 		super(registryName, constantCheck, 15 * 20);
 	}
 
+
 	@Override
 	public void onUse(
 			Player player,
 			LivingEntity livingEntity,
 			LivingEntity livingEntity1
 	) {
-		// Finishing attacks must execute on the server.
+		// Execute Finish Commands on the server only.
 		if (!(player instanceof ServerPlayer serverPlayer)) {
 			return;
 		}
@@ -43,13 +44,18 @@ public class FinishRC extends ReactionCommand {
 			return;
 		}
 
-		// NEW: Execute the player's equipped Finish Command.
-		FinishCommandExecutor.execute(
+		// Start the equipped Finish Command.
+		boolean started = FinishCommandExecutor.execute(
 				serverPlayer,
 				livingEntity
 		);
 
-		// Preserve the original Situation Gauge cleanup.
+		// Do not consume the gauge if the attack failed to start.
+		if (!started) {
+			return;
+		}
+
+		// Consume the Situation Gauge.
 		remindData.setStyle("NONE");
 		remindData.setSituationValue(0);
 		remindData.clearSituationSpells();
@@ -57,9 +63,13 @@ public class FinishRC extends ReactionCommand {
 		// Remove the Finish Reaction Command.
 		playerData.removeReactionCommand(getRegistryName());
 
-		// Synchronize the updated data.
-		PacketHandlerRM.syncGlobalToAllAround(player, remindData);
+		// Synchronize updated player data.
+		PacketHandlerRM.syncGlobalToAllAround(
+				player,
+				remindData
+		);
 	}
+
 
 	@Override
 	public boolean conditionsToAppear(

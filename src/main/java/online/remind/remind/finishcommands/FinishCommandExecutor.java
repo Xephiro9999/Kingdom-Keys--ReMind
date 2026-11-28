@@ -9,6 +9,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import online.kingdomkeys.kingdomkeys.network.PacketHandler;
 import online.kingdomkeys.kingdomkeys.network.stc.SCSyncPlayerData;
+import online.remind.remind.KingdomKeysReMind;
 import org.joml.Vector3f;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
@@ -30,9 +31,6 @@ import online.remind.remind.capabilities.ModDataRM;
 import java.util.List;
 
 /**
- * Executes normal Finish Commands on the logical server.
- * FinishRC owns Situation Gauge consumption / RC removal.
- *
  * The shared LV1 "finish" command varies by chosen starting path:
  * WARRIOR -> Ventus: flurry of fast attacks
  * GUARDIAN -> Terra: powerful jumping attack
@@ -42,10 +40,10 @@ import java.util.List;
 public final class FinishCommandExecutor {
     private FinishCommandExecutor() {}
 
-    public static void execute(ServerPlayer player, LivingEntity selectedTarget) {
+    public static boolean execute(ServerPlayer player, LivingEntity selectedTarget) {
         PlayerData kk = PlayerData.get(player);
         GlobalDataRM data = ModDataRM.getGlobal(player);
-        if (kk == null || data == null || !player.isAlive()) return;
+        if (kk == null || data == null || !player.isAlive()) return false;
 
         String id = data.getEquippedFinishCommand();
         if (id == null || !FinishCommandRegistry.isRegistered(id)
@@ -74,31 +72,95 @@ public final class FinishCommandExecutor {
         }
 
 
+        player.sendSystemMessage(
+                Component.literal(
+                        "[FINISH DEBUG] Command: " + id
+                                + " | Path: " + kk.getChosen()
+                )
+        );
+
+        KingdomKeysReMind.LOGGER.warn(
+                "[FINISH DEBUG] Player={} Command={} Path={}",
+                player.getName().getString(),
+                id,
+                kk.getChosen()
+        );
+
+
         switch (id) {
-            case "finish" -> executeLevelOneFinish(player, kk, damage);
-            case "rising_rock_1" -> executeRisingRockOne(player, damage);
-            case "air_flair_1" -> executeAirFlairOne(player, damage);
-            case "magic_pulse_1" -> executeMagicPulseOne(player, damage);
-            case "heat_slash_1" -> executeHeatSlashOne(player, kk, damage);
-            case "gold_rush" -> executeGoldRush(player, kk, selectedTarget, damage);
-            default -> executeLevelOneFinish(player, kk, damage);
+            case "finish" -> {
+                return executeLevelOneFinish(player, kk, selectedTarget, damage);
+            }
+
+            case "rising_rock_1" ->
+                    executeRisingRockOne(player, damage);
+
+            case "air_flair_1" ->
+                    executeAirFlairOne(player, damage);
+
+            case "magic_pulse_1" ->
+                    executeMagicPulseOne(player, damage);
+
+            case "heat_slash_1" ->
+                    executeHeatSlashOne(player, kk, damage);
+
+            case "gold_rush" ->
+                    executeGoldRush(player, kk, selectedTarget, damage);
+
+            default -> {
+                return executeLevelOneFinish(
+                        player, kk, selectedTarget, damage
+                );
+            }
         }
+        return true;
     }
 
-    private static void executeLevelOneFinish(
-            ServerPlayer player, PlayerData kk, float damage) {
 
+
+
+    private static boolean executeLevelOneFinish(ServerPlayer player, PlayerData kk, LivingEntity selectedTarget, float damage) {
+
+        // Ventus — Warrior
         if (kk.getChosen() == SoAState.WARRIOR) {
             executeVentusFinish(player, damage);
-        } else if (kk.getChosen() == SoAState.GUARDIAN) {
-            executeTerraFinish(player, damage);
-        } else if (kk.getChosen() == SoAState.MYSTIC) {
+            return true;
+        }
+
+        // Terra — Guardian
+        else if (kk.getChosen() == SoAState.GUARDIAN) {
+
+            player.sendSystemMessage(
+                    Component.literal("[DEBUG] Guardian branch reached")
+            );
+
+            return TerraFinishSequenceHandler.start(
+                    player,
+                    selectedTarget,
+                    damage
+            );
+        }
+
+        // Aqua — Mystic
+        else if (kk.getChosen() == SoAState.MYSTIC) {
             executeAquaFinish(player, kk, damage);
-        } else {
-            radialStrike(player, damage, 3.0, 0.0,
-                    ParticleTypes.CRIT, SoundEvents.PLAYER_ATTACK_CRIT);
+            return true;
+        }
+
+        // Fallback
+        else {
+            radialStrike(
+                    player,
+                    damage,
+                    3.0,
+                    0.0,
+                    ParticleTypes.CRIT,
+                    SoundEvents.PLAYER_ATTACK_CRIT
+            );
+            return true;
         }
     }
+
 
     /**
      * Ventus: four clearly separated hits on the SAME targets.

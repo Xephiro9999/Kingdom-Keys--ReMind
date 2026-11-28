@@ -47,7 +47,7 @@ public class SGaugeHandler {
             totalValue = (int) (totalValue * multiplier);
         }
 
-        System.out.println("SGauge + " + totalValue + " from normal attack");
+        //System.out.println("SGauge + " + totalValue + " from normal attack");
 
         // ------------------------------------------------------------
         // Apply SGauge
@@ -149,8 +149,7 @@ public class SGaugeHandler {
             totalValue = (int)(totalValue * multiplier);
         }
 
-        System.out.println("SGauge + " + totalValue +
-                " from action (elements=" + elements + ", specific=" + specificStyles + ")");
+        //System.out.println("SGauge + " + totalValue + " from action (elements=" + elements + ", specific=" + specificStyles + ")");
 
         // ------------------------------------------------------------
         // 2. Apply SGauge value ONCE
@@ -172,15 +171,13 @@ public class SGaugeHandler {
         for (StyleElement element : elements) {
             for (ResourceLocation styleId : StyleRegistry.getStylesForElement(element)) {
                 weightMap.merge(styleId, (double) totalValue, Double::sum);
-                System.out.println("Weight " + styleId + " += " + totalValue +
-                        " (via element " + element + ")");
+                //System.out.println("Weight " + styleId + " += " + totalValue + " (via element " + element + ")");
             }
         }
 
         for (ResourceLocation styleId : specificStyles) {
             weightMap.merge(styleId, (double) totalValue, Double::sum);
-            System.out.println("Weight " + styleId + " += " + totalValue +
-                    " (via specific_style)");
+            //System.out.println("Weight " + styleId + " += " + totalValue + " (via specific_style)");
         }
 
         // ------------------------------------------------------------
@@ -249,7 +246,7 @@ public class SGaugeHandler {
             }
         }
 
-        System.out.println("Eligible Styles: " + eligible);
+        //System.out.println("Eligible Styles: " + eligible);
 
         PlayerData playerData = PlayerData.get(player);
         boolean notInStyle = playerData.isFormActive(ModDriveForms.NONE);
