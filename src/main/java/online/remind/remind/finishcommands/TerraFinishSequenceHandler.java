@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+
 @EventBusSubscriber(modid = KingdomKeysReMind.MODID, bus = EventBusSubscriber.Bus.GAME)
 public final class TerraFinishSequenceHandler {
     private TerraFinishSequenceHandler() {}
@@ -61,9 +62,10 @@ public final class TerraFinishSequenceHandler {
 
     // Toggle for tests: prints successful hits to the caster's chat.
     // Turn off once the dummy consistently reports 4/4.
-    private static final boolean DEBUG_HITS = true;
+    private static final boolean DEBUG_HITS = false;
     // Enable temporarily if EFM is still applying extra hits after this fix.
     private static final boolean DEBUG_EFM_BLOCKS = false;
+    private static final boolean DEBUG_EFM_ANIMATIONS = false; // Set false after testing
 
     private static final Map<UUID, State> ACTIVE = new HashMap<>();
 
@@ -116,6 +118,12 @@ public final class TerraFinishSequenceHandler {
         // A second finisher must not inherit the previous finisher's recovery guard.
         EFM_DAMAGE_TAIL.remove(player.getUUID());
         ACTIVE.put(player.getUUID(), new State(player, target, baseDamage));
+
+        if (DEBUG_EFM_ANIMATIONS && KingdomKeysReMind.efmLoaded) {
+            player.sendSystemMessage(Component.literal(
+                    "[Terra EFM] Sequence started; combat mode="
+                            + TerraFinishEfmBridge.isEpicFightCombatMode(player)));
+        }
 
         // Amplifier 1 marks THIS finisher for the client-side vanilla renderer.
         // Other Re:Mind animation locks normally use amplifier 0.
@@ -204,6 +212,10 @@ public final class TerraFinishSequenceHandler {
 
         // Draw a single sweep following each spin's arc PER TICK. Don't spawn
         // twelve SWEEP_ATTACK particles all at once (the old white blob).
+        // Use Epic Fight's stock motions. Damage remains scripted below.
+        if (t == FIRST_SPIN_BEGIN) TerraFinishEfmBridge.playSpinOne(player);
+        if (t == SECOND_SPIN_BEGIN) TerraFinishEfmBridge.playSpinTwo(player);
+
         if (between(t, FIRST_SPIN_BEGIN, FIRST_SPIN_END)) {
             drawSpinTrail(player, state, t, FIRST_SPIN_BEGIN, FIRST_SPIN_END);
         } else if (between(t, SECOND_SPIN_BEGIN, SECOND_SPIN_END)) {
@@ -214,6 +226,7 @@ public final class TerraFinishSequenceHandler {
         if (t == SECOND_HIT_TICK) hit(player, state, 1, 4.0D);
 
         if (t == JUMP_TICK) {
+            TerraFinishEfmBridge.playRise(player);
             state.phase = Phase.JUMP;
             Vec3 dir = towardTarget(player, state);
             setVelocity(player, dir.x * 0.12D, 0.68D, dir.z * 0.12D);
@@ -230,6 +243,7 @@ public final class TerraFinishSequenceHandler {
         }
 
         if (t == DIVE_TICK && state.phase == Phase.JUMP) {
+            TerraFinishEfmBridge.playFall(player);
             state.phase = Phase.DIVE;
             Vec3 dir = towardTarget(player, state);
             setVelocity(player, dir.x * 0.16D, -0.70D, dir.z * 0.16D);
@@ -268,6 +282,7 @@ public final class TerraFinishSequenceHandler {
     }
 
     private static void hit(ServerPlayer player, State state, int hitIndex, double radius) {
+        if (hitIndex == 3) TerraFinishEfmBridge.playImpact(player);
         player.swing(InteractionHand.MAIN_HAND, true);
 
         // The SAME original target remains eligible for all four hit windows,
@@ -316,7 +331,7 @@ public final class TerraFinishSequenceHandler {
     }
 
     private static void drawSpinTrail(ServerPlayer player, State state,
-                                       int tick, int begin, int end) {
+                                      int tick, int begin, int end) {
         double progress = (double)(tick - begin) / Math.max(1, end - begin);
         double angle = progress * Math.PI * 2.0D;
         Vec3 right = new Vec3(-state.forward.z, 0.0D, state.forward.x);
@@ -390,14 +405,7 @@ public final class TerraFinishSequenceHandler {
         player.serverLevel().playSound(null, player.blockPosition(),
                 sound, SoundSource.PLAYERS, 1.0F, pitch);
     }
-
-    /**
-     * NeoForge 1.21.1: cancel BEFORE damage, armor, reactions, dummy hit text,
-     * or EFM's damage bookkeeping. LivingDamageEvent.Pre is too late.
-     *
-     * Only player-origin melee attacks are blocked; projectiles/collider
-     * entities are not, and Terra's four scripted hits bypass the gate.
-     */
+    
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void suppressNativeEfmFinisherHits(LivingIncomingDamageEvent event) {
         if (event.getEntity().level().isClientSide()) return;

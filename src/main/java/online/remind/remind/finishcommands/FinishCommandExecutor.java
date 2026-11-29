@@ -72,20 +72,6 @@ public final class FinishCommandExecutor {
         }
 
 
-        player.sendSystemMessage(
-                Component.literal(
-                        "[FINISH DEBUG] Command: " + id
-                                + " | Path: " + kk.getChosen()
-                )
-        );
-
-        KingdomKeysReMind.LOGGER.warn(
-                "[FINISH DEBUG] Player={} Command={} Path={}",
-                player.getName().getString(),
-                id,
-                kk.getChosen()
-        );
-
 
         switch (id) {
             case "finish" -> {
@@ -123,16 +109,13 @@ public final class FinishCommandExecutor {
 
         // Ventus — Warrior
         if (kk.getChosen() == SoAState.WARRIOR) {
-            executeVentusFinish(player, damage);
-            return true;
+            return VentusFinishSequenceHandler.start(
+                    player, selectedTarget, damage
+            );
         }
 
         // Terra — Guardian
         else if (kk.getChosen() == SoAState.GUARDIAN) {
-
-            player.sendSystemMessage(
-                    Component.literal("[DEBUG] Guardian branch reached")
-            );
 
             return TerraFinishSequenceHandler.start(
                     player,

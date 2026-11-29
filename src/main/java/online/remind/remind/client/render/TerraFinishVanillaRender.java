@@ -11,12 +11,17 @@ import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import online.remind.remind.KingdomKeysReMind;
 import online.remind.remind.effect.ModMobEffectsRM;
 import online.remind.remind.finishcommands.TerraFinishSequenceHandler;
+import online.remind.remind.integration.TerraFinishEfmBridge;
 
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
-
+/**
+ * Render-only visual rotation for Terra's vanilla Finisher.
+ * Does NOT rotate the player's camera or perform any combat logic.
+ * Does NOT require Epic Fight.
+ */
 @EventBusSubscriber(
         modid = KingdomKeysReMind.MODID,
         value = Dist.CLIENT,
@@ -31,6 +36,8 @@ public final class TerraFinishVanillaRender {
     public static void onPre(RenderPlayerEvent.Pre event) {
         MobEffectInstance lock = event.getEntity().getEffect(ModMobEffectsRM.RM_ANIMATION_LOCK);
         if (lock == null || lock.getAmplifier() != 1) return;
+        // EFM uses its own skeletal Root rotations: do not apply a second spin.
+        if (TerraFinishEfmBridge.isEpicFightCombatMode(event.getEntity())) return;
 
         float elapsed = TerraFinishSequenceHandler.VISUAL_LOCK_TICKS
                 - lock.getDuration() + event.getPartialTick();
