@@ -126,8 +126,11 @@ public final class FinishCommandExecutor {
 
         // Aqua — Mystic
         else if (kk.getChosen() == SoAState.MYSTIC) {
-            executeAquaFinish(player, kk, damage);
-            return true;
+            return AquaFinishSequenceHandler.start(
+                    player,
+                    selectedTarget,
+                    damage
+            );
         }
 
         // Fallback
