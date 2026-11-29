@@ -2,12 +2,16 @@
 *(Month.Year.Iteration)*
 
 ---
+
+---
 ### ___General Changes/Fixes___
 - **[FIX]** ??????????? would crash saying it requires EFM.
 - **[FIX]** Silence is fixed and works. 
 - **[QoL]** Silence now has an audio cue when trying to cast Magic to let afflicted players know they are Silenced.
 - **[Form Loadout]** Limit Form now has Strike Raid included.
 - **[FIX]** Turned off Debug from the Situation Gauge to prevent console spam.
+
+---
 
 ---
 ### New Consumables
@@ -25,6 +29,8 @@
   - Grants Regen to the user for 30 seconds.
 
 ---
+
+---
 ### New Spells
 - Protect/Protectra/Protectga
   - Cost: 50 MP
@@ -34,12 +40,16 @@
   - Grants Shell Status Effect for (10/20/30 + 10% MAG) Seconds.
 ---
 
+---
+
 ### New Status Effects
 
 - Protect
   - Grants the user flat KK DEF, scaling with amplifier. (5/10/15)
 - Shell
   - Reduces incoming damage from Magic by a % scaling with amplifier. (10%/15%/20%)
+---
+
 ---
 ### New Melding Recipes
 
@@ -57,6 +67,8 @@
 
 ---
 
+---
+
 #### *Saving the best for last...*
 ## Birth By Sleep's Finish Commands
 I figured it was time to spice up the Finish RC. And what better way to do so than new Finish Commands?
@@ -64,3 +76,10 @@ I figured it was time to spice up the Finish RC. And what better way to do so th
 This new menu/system is accessible by going to **[Items]** -> **[Finish Commands]**. 
 
 The progression is basically the same as BBS. And so far only the Level 1 and 2 Finish Commands are functional. Experiment and see what fits you!
+
+Finish RC when using normal Finish has been reworked depending on your SoA Choice.
+
+__*Examples*__
+#### Warrior = Ventus' Lv.1
+#### Mystic = Aqua's Lv.1
+#### Guardian = Terra's Lv.1
