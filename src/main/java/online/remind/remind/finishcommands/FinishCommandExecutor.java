@@ -78,15 +78,17 @@ public final class FinishCommandExecutor {
                 return executeLevelOneFinish(player, kk, selectedTarget, damage);
             }
 
-            case "rising_rock_1" ->
-                    executeRisingRockOne(player, damage);
+            case "rising_rock_1" -> {
+                return LevelTwoFinishSequenceHandler.startRisingRock(player, selectedTarget, damage);
+            }
 
-            case "air_flair_1" ->
-                    executeAirFlairOne(player, damage);
+            case "air_flair_1" -> {
+                return LevelTwoFinishSequenceHandler.startAirFlair(player, selectedTarget, damage);
+            }
 
-            case "magic_pulse_1" ->
-                    executeMagicPulseOne(player, damage);
-
+            case "magic_pulse_1" -> {
+                return LevelTwoFinishSequenceHandler.startMagicPulse(player, selectedTarget, damage);
+            }
             case "heat_slash_1" ->
                     executeHeatSlashOne(player, kk, damage);
 
@@ -148,11 +150,6 @@ public final class FinishCommandExecutor {
     }
 
 
-    /**
-     * Ventus: four clearly separated hits on the SAME targets.
-     * The starting target selection is locked so knockback/movement can't
-     * accidentally make hits 2-4 miss their targets.
-     */
     private static void executeVentusFinish(ServerPlayer player, float damage) {
         MinecraftServer server = player.getServer();
         if (server == null) return;
@@ -201,10 +198,6 @@ public final class FinishCommandExecutor {
         }
     }
 
-    /**
-     * Terra: leap, aim toward the initial enemy, then commit to a plunging
-     * strike. Actual sword pose needs a client animation (Epic Fight etc.).
-     */
     private static void executeTerraFinish(ServerPlayer player, float damage) {
         MinecraftServer server = player.getServer();
         if (server == null) return;
@@ -262,11 +255,7 @@ public final class FinishCommandExecutor {
         });
     }
 
-    /**
-     * Aqua: six large VISIBLE magical orbs rise around the caster over time.
-     * Each orb is a small cluster of colored particles, not a lone end rod.
-     * At the climax an AoE launches enemies vertically.
-     */
+
     private static void executeAquaFinish(
             ServerPlayer player, PlayerData kk, float damage) {
         MinecraftServer server = player.getServer();
