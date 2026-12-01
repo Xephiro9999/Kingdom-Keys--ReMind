@@ -89,11 +89,13 @@ public final class FinishCommandExecutor {
             case "magic_pulse_1" -> {
                 return LevelTwoFinishSequenceHandler.startMagicPulse(player, selectedTarget, damage);
             }
-            case "heat_slash_1" ->
-                    executeHeatSlashOne(player, kk, damage);
+            case "heat_slash_1" -> {
+                return HeatGoldFinishSequenceHandler.startHeatSlash(player, kk, selectedTarget, damage);
+            }
 
-            case "gold_rush" ->
-                    executeGoldRush(player, kk, selectedTarget, damage);
+            case "gold_rush" -> {
+                return HeatGoldFinishSequenceHandler.startGoldRush(player, selectedTarget, damage);
+            }
 
             default -> {
                 return executeLevelOneFinish(
@@ -101,7 +103,6 @@ public final class FinishCommandExecutor {
                 );
             }
         }
-        return true;
     }
 
 

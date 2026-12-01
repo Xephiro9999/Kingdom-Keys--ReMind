@@ -83,3 +83,13 @@ __*Examples*__
 #### Warrior = Ventus' Lv.1
 #### Mystic = Aqua's Lv.1
 #### Guardian = Terra's Lv.1
+
+### **Added Finish Commands**
+- Lv.2 - All Equipable regardless of Starting Choice.
+  - Rising Rock 1 
+  - Air Flair 1 
+  - Magic Pulse 1 
+  - Gold Rush
+  - Heat Slash 1
+- Lv. 3
+  - TBD
