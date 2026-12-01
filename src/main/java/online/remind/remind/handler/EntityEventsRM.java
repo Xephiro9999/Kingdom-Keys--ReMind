@@ -1966,7 +1966,7 @@ public class EntityEventsRM {
 										deltaX * deltaX + deltaZ * deltaZ;
 
 								if (horizontalMovement > 0.0001D) {
-									System.out.println("Walker Abilities should work!");
+									//System.out.println("Walker Abilities should work!");
 									// HP Walker
 									if (player.tickCount % 40 == 0 && playerData.isAbilityEquipped(ModAbilitiesRM.HP_WALKER)) {
 										int hpWalkerMult = playerData.getNumberOfAbilitiesEquipped(ModAbilitiesRM.HP_WALKER);
