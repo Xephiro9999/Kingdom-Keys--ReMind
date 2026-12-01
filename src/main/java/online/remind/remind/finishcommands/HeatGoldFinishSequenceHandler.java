@@ -48,7 +48,7 @@ public final class HeatGoldFinishSequenceHandler {
     private HeatGoldFinishSequenceHandler() {}
 
     // Temporary diagnostics; switch to false after both finishes pass testing.
-    private static final boolean DEBUG = true;
+    private static final boolean DEBUG = false;
     // Optional troubleshooting only. Keep false for normal 75% drop behavior.
     private static final boolean FORCE_GOLD_DROP_FOR_TEST = false;
     private static final String VERSION = "V3";
