@@ -12,9 +12,9 @@ public class ProtectEffect extends MobEffect {
 
     public static double getDefenseBonus(int amplifier) {
         return switch (Math.max(0, amplifier)) {
-            case 0 -> 5; // Protect
-            case 1 -> 10; // Protectra
-            default -> 15; // Protectga+
+            case 0 -> 15; // Protect
+            case 1 -> 30; // Protectra
+            default -> 45; // Protectga+
         };
     }
 }
