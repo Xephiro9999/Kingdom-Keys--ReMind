@@ -1,0 +1,37 @@
+
+{
+  "version": 1,
+  "choice": "MYSTIC",
+  "cycles": {
+    "1": {
+      "abilities": [
+        {"id": "kkremind:ability_critical_surge", "unique": true}
+      ]
+    },
+    "2": {
+      "abilities": [
+        {"id": "kingdomkeys:ability_mp_hastega", "unique": false}
+      ]
+    },
+    "3": {
+      "abilities": [
+        {"id": "kingdomkeys:ability_mp_thrift", "unique": true}
+      ]
+    },
+    "4": {
+      "abilities": [
+        {"id": "kingdomkeys:ability_grand_magic_haste", "unique": false}
+      ]
+    },
+    "5": {
+      "abilities": [
+        {"id": "kkremind:ability_mp_boost", "unique": false}
+      ]
+    },
+    "6": {
+      "abilities": [
+        {"id": "kkremind:ability_mp_shield", "unique": true}
+      ]
+    }
+  }
+}

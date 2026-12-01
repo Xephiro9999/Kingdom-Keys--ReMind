@@ -1,0 +1,37 @@
+
+{
+  "version": 1,
+  "choice": "WARRIOR",
+  "cycles": {
+    "1": {
+      "abilities": [
+        {"id": "kingdomkeys:ability_synch_blade", "unique": true}
+      ]
+    },
+    "2": {
+      "abilities": [
+        {"id": "kingdomkeys:ability_form_boost", "unique": false}
+      ]
+    },
+    "3": {
+      "abilities": [
+        {"id": "kingdomkeys:ability_critical_boost", "unique": false}
+      ]
+    },
+    "4": {
+      "abilities": [
+        {"id": "kingdomkeys:ability_drive_boost", "unique": false}
+      ]
+    },
+    "5": {
+      "abilities": [
+        {"id": "kkremind:ability_attack_haste", "unique": false}
+      ]
+    },
+    "6": {
+      "abilities": [
+        {"id": "kingdomkeys:ability_critical_boost", "unique": false}
+      ]
+    }
+  }
+}

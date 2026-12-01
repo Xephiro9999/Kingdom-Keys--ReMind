@@ -1,0 +1,37 @@
+
+{
+  "version": 1,
+  "choice": "GUARDIAN",
+  "cycles": {
+    "1": {
+      "abilities": [
+        {"id": "kingdomkeys:ability_damage_control", "unique": false}
+      ]
+    },
+    "2": {
+      "abilities": [
+        {"id": "kingdomkeys:ability_damage_drive", "unique": true}
+      ]
+    },
+    "3": {
+      "abilities": [
+        {"id": "kkremind:ability_mp_walker", "unique": false}
+      ]
+    },
+    "4": {
+      "abilities": [
+        {"id": "kkremind:ability_hp_walker", "unique": false}
+      ]
+    },
+    "5": {
+      "abilities": [
+        {"id": "kkremind:ability_hp_boost", "unique": false}
+      ]
+    },
+    "6": {
+      "abilities": [
+        {"id": "kingdomkeys:ability_protect", "unique": false}
+      ]
+    }
+  }
+}

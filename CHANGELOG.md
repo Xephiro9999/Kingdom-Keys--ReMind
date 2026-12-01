@@ -14,6 +14,9 @@
 - **[FIX?]** Ars Arcanum RC not showing consistently on Servers.
 - **[FIX?]** Aerial Slam RC not showing consistently on Servers.
 - **[FIX]** Walker Abilities should work better and more consistently.
+- **[FIX]** Komory Bat no longer has ESP/Wall Hacks.
+- **[REWORK / QoL]** NG+ Rewards are now **DATA DRIVEN**! Meaning you can make a datapack to customize NG+'s ability paths! 
+  - The files are split as `common.json`, `warrior.json`, `mystic.json`, and `guardian.json`. All can be found in `..\data\kkremind\ng_plus\`
 
 ---
 

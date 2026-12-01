@@ -327,7 +327,7 @@ public class KomoryBatEntity extends PathfinderMob implements GeoEntity {
 
         LivingEntity target = this.target;
 
-        if (target == null || !canKomoryBatAttack(owner, target)) {
+        if (target == null || !canKomoryBatAttack(owner, target) || !this.hasLineOfSight(target)) {
             return;
         }
 
@@ -363,7 +363,7 @@ public class KomoryBatEntity extends PathfinderMob implements GeoEntity {
         for (LivingEntity entity : this.level().getEntitiesOfClass(
                 LivingEntity.class,
                 box,
-                entity -> canKomoryBatAttack(owner, entity)
+                entity -> canKomoryBatAttack(owner, entity) && this.hasLineOfSight(entity)
         )) {
             entity.addEffect(new MobEffectInstance(
                     ModMobEffectsRM.CONFUSE,
@@ -428,7 +428,7 @@ public class KomoryBatEntity extends PathfinderMob implements GeoEntity {
         for (LivingEntity entity : this.level().getEntitiesOfClass(
                 LivingEntity.class,
                 box,
-                entity -> canKomoryBatAttack(owner, entity)
+                entity -> canKomoryBatAttack(owner, entity) && this.hasLineOfSight(entity)
         )) {
             entity.addEffect(new MobEffectInstance(
                     ModMobEffects.ZERO_GRAVITY,
@@ -902,7 +902,9 @@ public class KomoryBatEntity extends PathfinderMob implements GeoEntity {
 
     private void updateCombatTarget(Player owner) {
         if (this.target != null) {
-            if (canKomoryBatAttack(owner, this.target) && this.distanceToSqr(this.target) < 256.0D) {
+            if (canKomoryBatAttack(owner, this.target)
+                    && this.distanceToSqr(this.target) < 256.0D
+                    && this.hasLineOfSight(this.target)) {
                 return;
             }
 
@@ -911,14 +913,14 @@ public class KomoryBatEntity extends PathfinderMob implements GeoEntity {
 
         LivingEntity ownerAttacker = owner.getLastHurtByMob();
 
-        if (canKomoryBatAttack(owner, ownerAttacker) && owner.distanceToSqr(ownerAttacker) < 256.0D) {
+        if (canKomoryBatAttack(owner, ownerAttacker) && owner.distanceToSqr(ownerAttacker) < 256.0D && this.hasLineOfSight(ownerAttacker)) {
             this.target = ownerAttacker;
             return;
         }
 
         LivingEntity ownerTarget = owner.getLastHurtMob();
 
-        if (canKomoryBatAttack(owner, ownerTarget) && owner.distanceToSqr(ownerTarget) < 256.0D) {
+        if (canKomoryBatAttack(owner, ownerAttacker) && owner.distanceToSqr(ownerAttacker) < 256.0D && this.hasLineOfSight(ownerAttacker)) {
             this.target = ownerTarget;
             return;
         }
@@ -928,7 +930,7 @@ public class KomoryBatEntity extends PathfinderMob implements GeoEntity {
         this.target = this.level().getEntitiesOfClass(
                         LivingEntity.class,
                         box,
-                        entity -> canKomoryBatAttack(owner, entity)
+                        entity -> canKomoryBatAttack(owner, entity) && hasLineOfSight(entity)
                 )
                 .stream()
                 .min(Comparator.comparingDouble(entity -> entity.distanceToSqr(owner)))
@@ -942,6 +944,11 @@ public class KomoryBatEntity extends PathfinderMob implements GeoEntity {
 
         if (this.target == null || !canKomoryBatAttack(owner, this.target)) {
             this.target = null;
+            return;
+        }
+
+        // Don't initiate Sonic Boom without a clear view.
+        if (!this.hasLineOfSight(this.target)) {
             return;
         }
 
@@ -1042,6 +1049,27 @@ public class KomoryBatEntity extends PathfinderMob implements GeoEntity {
 
         Vec3 end = origin.add(direction.scale(SONIC_BOOM_RANGE));
 
+        // Raycast against solid terrain to find where Sonic Boom stops.
+        HitResult blockHit = this.level().clip(
+                new ClipContext(
+                        origin,
+                        end,
+                        ClipContext.Block.COLLIDER,
+                        ClipContext.Fluid.NONE,
+                        this
+                )
+        );
+
+        // A beam can only travel as far as the first blocking surface.
+        double effectiveRange = SONIC_BOOM_RANGE;
+
+        if (blockHit.getType() == HitResult.Type.BLOCK) {
+            effectiveRange = origin.distanceTo(blockHit.getLocation());
+        }
+
+        // Update the beam endpoint to the actual reachable distance.
+        end = origin.add(direction.scale(effectiveRange));
+
         AABB searchBox = new AABB(origin, end).inflate(SONIC_BOOM_RADIUS + 0.75D);
 
         for (LivingEntity entity : this.level().getEntitiesOfClass(
@@ -1054,7 +1082,7 @@ public class KomoryBatEntity extends PathfinderMob implements GeoEntity {
 
             double distanceAlongBeam = fromOrigin.dot(direction);
 
-            if (distanceAlongBeam < 0.0D || distanceAlongBeam > SONIC_BOOM_RANGE) {
+            if (distanceAlongBeam < 0.0D || distanceAlongBeam > effectiveRange) {
                 continue;
             }
 
@@ -1064,6 +1092,10 @@ public class KomoryBatEntity extends PathfinderMob implements GeoEntity {
             double allowedRadius = SONIC_BOOM_RADIUS + (entity.getBbWidth() * 0.5D);
 
             if (distanceFromBeam > allowedRadius) {
+                continue;
+            }
+
+            if (!this.hasLineOfSight(entity)) {
                 continue;
             }
 
@@ -1084,11 +1116,11 @@ public class KomoryBatEntity extends PathfinderMob implements GeoEntity {
                 1.45F
         );
 
-        spawnSonicBoomLine(serverLevel, origin, direction);
+        spawnSonicBoomLine(serverLevel, origin, direction, effectiveRange);
     }
 
-    private void spawnSonicBoomLine(ServerLevel serverLevel, Vec3 origin, Vec3 direction) {
-        for (double distance = 1.0D; distance <= SONIC_BOOM_RANGE; distance += 0.9D) {
+    private void spawnSonicBoomLine(ServerLevel serverLevel, Vec3 origin, Vec3 direction, double maxDistance) {
+        for (double distance = 1.0D; distance <= maxDistance; distance += 0.9D) {
             Vec3 pos = origin.add(direction.scale(distance));
 
             serverLevel.sendParticles(
@@ -1103,7 +1135,7 @@ public class KomoryBatEntity extends PathfinderMob implements GeoEntity {
                     0.035D
             );
 
-            if (distance == 1.0D || distance > SONIC_BOOM_RANGE - 1.2D) {
+            if (distance == 1.0D || distance > maxDistance  - 1.2D) {
                 serverLevel.sendParticles(
                         ParticleTypes.SONIC_BOOM,
                         pos.x,

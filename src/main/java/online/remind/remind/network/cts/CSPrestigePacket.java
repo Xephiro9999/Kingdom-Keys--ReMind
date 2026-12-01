@@ -24,6 +24,7 @@ import online.remind.remind.capabilities.GlobalDataRM;
 import online.remind.remind.capabilities.ModDataRM;
 import online.remind.remind.config.ModConfigs;
 import online.remind.remind.lib.StringsRM;
+import online.remind.remind.ngplus.NGPlusRewardGranter;
 import online.remind.remind.network.PacketHandlerRM;
 
 import java.util.Iterator;
@@ -53,6 +54,15 @@ public class CSPrestigePacket implements CustomPacketPayload {
 
             PlayerData playerData = PlayerData.get(player);
             GlobalDataRM globalData = ModDataRM.getGlobal(player);
+
+            if (!(player instanceof ServerPlayer serverPlayer)
+                    || globalData == null || playerData == null) {
+                return;
+            }
+
+            // Record previously completed NG+ rewards before
+            // the counters are incremented for this prestige.
+            NGPlusRewardGranter.migrateExisting(serverPlayer);
 
             // Storing Old Choice For Bonus
             String oldChoice = String.valueOf(playerData.getChosen());
@@ -158,50 +168,7 @@ public class CSPrestigePacket implements CustomPacketPayload {
             });
 
             // NG+ Bonus Abilities
-            playerData.addPAbility(ModAbilities.EXPERIENCE_BOOST.location());
-            playerData.addPAbility(ModAbilities.LUCKY_STRIKE.location());
-            playerData.addPAbility(ModAbilitiesRM.DEDICATION.location());
-
-            switch (globalData.getNGPWarriorCount()) {
-                case 1 -> playerData.addPAbility(ModAbilities.SYNCH_BLADE.location());
-                case 2 -> playerData.addPAbility(ModAbilities.FORM_BOOST.location());
-                case 3 -> playerData.addPAbility(ModAbilities.CRITICAL_BOOST.location());
-                case 4 -> playerData.addPAbility(ModAbilities.DRIVE_BOOST.location());
-                case 5 -> playerData.addPAbility(ModAbilitiesRM.ATTACK_HASTE.location());
-                case 6 -> playerData.addPAbility(ModAbilities.CRITICAL_BOOST.location());
-            }
-
-            switch (globalData.getNGPMysticCount()) {
-                case 1 -> playerData.addPAbility(ModAbilitiesRM.CRITICAL_SURGE.location());
-                case 2 -> playerData.addPAbility(ModAbilities.MP_HASTEGA.location());
-                case 3 -> playerData.addPAbility(ModAbilities.MP_THRIFT.location());
-                case 4 -> playerData.addPAbility(ModAbilities.GRAND_MAGIC_HASTE.location());
-                case 5 -> playerData.addPAbility(ModAbilitiesRM.MP_BOOST.location());
-                case 6 -> playerData.addPAbility(ModAbilitiesRM.MP_SHIELD.location());
-            }
-
-            switch (globalData.getNGPGuardianCount()) {
-                case 1 -> playerData.addPAbility(ModAbilities.DAMAGE_CONTROL.location());
-                case 2 -> playerData.addPAbility(ModAbilities.DAMAGE_DRIVE.location());
-                case 3 -> playerData.addPAbility(ModAbilitiesRM.MP_WALKER.location());
-                case 4 -> playerData.addPAbility(ModAbilitiesRM.HP_WALKER.location());
-                case 5 -> playerData.addPAbility(ModAbilitiesRM.HP_BOOST.location());
-                case 6 -> playerData.addPAbility(ModAbilities.PROTECT.location());
-            }
-
-
-            // Make sure the cap is in place.
-        /*
-        if(globalData.getSTRBonus() > ModConfigs.statCap){
-            globalData.setSTRBonus(ModConfigs.statCap);
-        }
-        if(globalData.getMAGBonus() > ModConfigs.statCap){
-            globalData.setMAGBonus(ModConfigs.statCap);
-        }
-        if(globalData.getDEFBonus() > ModConfigs.statCap){
-            globalData.setDEFBonus(ModConfigs.statCap);
-        }
-         */
+            NGPlusRewardGranter.reconcile(serverPlayer);
 
             playerData.getStrengthStat().removeModifier("NG+ Bonus");
             playerData.getMagicStat().removeModifier("NG+ Bonus");

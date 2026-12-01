@@ -1,0 +1,14 @@
+
+{
+  "version": 1,
+  "choice": "COMMON",
+  "cycles": {
+    "1": {
+      "abilities": [
+        {"id": "kingdomkeys:ability_experience_boost", "unique": false},
+        {"id": "kingdomkeys:ability_lucky_lucky", "unique": false},
+        {"id": "kkremind:ability_dedication", "unique": true}
+      ]
+    }
+  }
+}
