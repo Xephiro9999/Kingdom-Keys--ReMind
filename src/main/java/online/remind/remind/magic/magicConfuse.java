@@ -25,34 +25,50 @@ public class magicConfuse extends Magic {
 
 	@Override
 	public void magicUse(LivingEntity player, LivingEntity caster, float fullMPBlastMult, LivingEntity lockOnTarget) {
+		if (!(player.level() instanceof ServerLevel serverLevel)) {
+			return;
+		}
+
 
 		float radius = 3 + (getTier());
 		List<Entity> list = player.level().getEntities(player, player.getBoundingBox().inflate(radius, radius, radius));
-		Party casterParty = WorldData.get(player.getServer()).getPartyFromMember(player.getUUID());
+		Party casterParty = WorldData.get(serverLevel.getServer()).getPartyFromMember(player.getUUID());
 
-		if (casterParty != null && !casterParty.getFriendlyFire()) {
-			for (Member m : casterParty.getMembers()) {
-				list.remove(player.level().getPlayerByUUID(m.getUUID()));
-			}
-		}
-		int time = 0;
-		switch (getTier()){
-			case 0:
-				time = 100;
+		int time = switch (getTier()) {
+			case 0 -> 100;
+			case 1 -> 120;
+			case 2 -> 140;
+			default -> 100;
+		};
 
-			case 1:
-				time = 120;
-
-			case 2:
-				time = 140;
-
-		}
 		if (!list.isEmpty()) {
-			for (int i = 0; i < list.size(); i++) {
-				Entity e = (Entity) list.get(i);
-				if (e instanceof LivingEntity lEntity) {
-					lEntity.addEffect(new MobEffectInstance(ModMobEffectsRM.CONFUSE, time, getTier(), false, false, false));
+			for (Entity e : list) {
+
+				// Confuse only affects living entities.
+				if (!(e instanceof LivingEntity target)) {
+					continue;
 				}
+
+				// Never confuse the caster.
+				if (target == player || target == caster) {
+					continue;
+				}
+
+				// Respect party friendly-fire rules.
+				if (casterParty != null
+						&& !casterParty.getFriendlyFire()
+						&& casterParty.getMember(target.getUUID()) != null) {
+					continue;
+				}
+
+				target.addEffect(new MobEffectInstance(
+						ModMobEffectsRM.CONFUSE,
+						time,
+						getTier(),
+						false,
+						false,
+						false
+				));
 			}
 			player.swing(InteractionHand.MAIN_HAND);
 			// Add particles below here.
