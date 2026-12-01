@@ -48,6 +48,7 @@
   - Grants the user flat KK DEF, scaling with amplifier. (5/10/15)
 - Shell
   - Reduces incoming damage from Magic by a % scaling with amplifier. (10%/15%/20%)
+  - Reduces incoming healing from any source by a % scaling with amplifier. (20%/25%/30%)
 ---
 
 ---

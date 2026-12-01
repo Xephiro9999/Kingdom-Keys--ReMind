@@ -40,7 +40,7 @@ import java.util.UUID;
 
 /**
  * Heat Slash 1 and Gold Rush. Scripted hits own all damage, while the stock
- * Epic Fight clips are purely visual. No stun, confuse, or burn debuffs.
+ * Epic Fight clips are purely visual.
  * Dedicated RM_ANIMATION_LOCK amplifiers: Heat Slash=7, Gold Rush=8.
  */
 @EventBusSubscriber(modid = KingdomKeysReMind.MODID, bus = EventBusSubscriber.Bus.GAME)
