@@ -35,7 +35,7 @@ import java.util.List;
 public class magicSteal extends Magic {
 
     // ============================================================
-    // PROJECT: KEYBLADE - STEAL CONFIGURATION
+    // STEAL CONFIGURATION
     // ============================================================
 
     private static final double BASE_CHANCE = 35.0D;
