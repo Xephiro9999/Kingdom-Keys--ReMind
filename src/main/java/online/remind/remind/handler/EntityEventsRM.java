@@ -102,6 +102,8 @@ public class EntityEventsRM {
 
 	public static Map<UUID, Item> ALLOWED_UUIDS = new HashMap<>();
 
+	private static final Map<UUID, Vec3> LAST_PLAYER_POSITIONS = new HashMap<>();
+
 	private static final ResourceLocation ATTACK_HASTE_MODIFIER =
 			ResourceLocation.fromNamespaceAndPath(
 					KingdomKeysReMind.MODID,
@@ -1944,37 +1946,61 @@ public class EntityEventsRM {
 
 
 				// HP / MP / EXP Walker
-				if (event.getEntity() instanceof Player player) {
+				if (event.getEntity() instanceof Player player && !player.level().isClientSide) {
 					PlayerData playerData = PlayerData.get(player);
 					if (playerData != null) {
-						if (player.getDeltaMovement().horizontalDistanceSqr() > 0.001D) {
-							if (player.tickCount % 40 == 0 && playerData.isAbilityEquipped(ModAbilitiesRM.HP_WALKER)) {
-								int hpWalkerMult = playerData.getNumberOfAbilitiesEquipped(ModAbilitiesRM.HP_WALKER);
-								player.heal(hpWalkerMult);
-							}
-							if (player.tickCount % 50 == 0 && playerData.isAbilityEquipped(ModAbilitiesRM.MP_WALKER)) {
-								if (!playerData.getRecharge()) {
-									int mpWalkerMult = playerData.getNumberOfAbilitiesEquipped(ModAbilitiesRM.MP_WALKER);
-									playerData.addMP(0.5 * mpWalkerMult);
-								}
-							}
-							if (!player.level().isClientSide && player.tickCount % 20 == 0 && playerData.isAbilityEquipped(ModAbilitiesRM.EXP_WALKER) && player.onGround()) {
-								if (!playerData.isAbilityEquipped(ModAbilities.ZERO_EXP)) {
-									if (playerData.isAbilityEquipped(ModAbilities.EXPERIENCE_BOOST) && player.getHealth() <= player.getMaxHealth() / 2) {
-										int expBoost = playerData.getNumberOfAbilitiesEquipped(ModAbilities.EXPERIENCE_BOOST);
-										playerData.addExperience(player, (int) ((playerData.getNumberOfAbilitiesEquipped(ModAbilitiesRM.EXP_WALKER) * expBoost)  * online.kingdomkeys.kingdomkeys.config.ModConfigs.SERVER.xpMultiplier.get()), false, true);
-									} else {
-										playerData.addExperience(player, (int) (playerData.getNumberOfAbilitiesEquipped(ModAbilitiesRM.EXP_WALKER) * online.kingdomkeys.kingdomkeys.config.ModConfigs.SERVER.xpMultiplier.get()), false, true);
+						if (!player.level().isClientSide) {
+							UUID uuid = player.getUUID();
+
+							Vec3 currentPos = player.position();
+
+							// Save the current position and retrieve the previous one.
+							Vec3 previousPos = LAST_PLAYER_POSITIONS.put(uuid, currentPos);
+
+							if (previousPos != null) {
+
+								double deltaX = currentPos.x - previousPos.x;
+								double deltaZ = currentPos.z - previousPos.z;
+
+								double horizontalMovement =
+										deltaX * deltaX + deltaZ * deltaZ;
+
+								if (horizontalMovement > 0.0001D) {
+									System.out.println("Walker Abilities should work!");
+									// HP Walker
+									if (player.tickCount % 40 == 0 && playerData.isAbilityEquipped(ModAbilitiesRM.HP_WALKER)) {
+										int hpWalkerMult = playerData.getNumberOfAbilitiesEquipped(ModAbilitiesRM.HP_WALKER);
+										player.heal(hpWalkerMult);
 									}
-								}
-							}
-							if (!player.level().isClientSide && player.tickCount % 20 == 0 && playerData.isAbilityEquipped(ModAbilitiesRM.HEART_WALKER)) {
-								playerData.addHearts((int) (5 * playerData.getNumberOfAbilitiesEquipped(ModAbilitiesRM.HEART_WALKER) * online.kingdomkeys.kingdomkeys.config.ModConfigs.SERVER.heartMultiplier.get()));
-							}
-							if (player.tickCount % 50 == 0 && playerData.isAbilityEquipped(ModAbilitiesRM.FOCUS_WALKER)) {
-								if (!playerData.getRecharge()) {
-									int focusWalkerMult = playerData.getNumberOfAbilitiesEquipped(ModAbilitiesRM.FOCUS_WALKER);
-									playerData.addFocus(0.5 * focusWalkerMult);
+									// MP Walker
+									if (player.tickCount % 50 == 0 && playerData.isAbilityEquipped(ModAbilitiesRM.MP_WALKER)) {
+										if (!playerData.getRecharge()) {
+											int mpWalkerMult = playerData.getNumberOfAbilitiesEquipped(ModAbilitiesRM.MP_WALKER);
+											playerData.addMP(0.5 * mpWalkerMult);
+										}
+									}
+									// EXP Walker
+									if (player.tickCount % 20 == 0 && playerData.isAbilityEquipped(ModAbilitiesRM.EXP_WALKER) && player.onGround()) {
+										if (!playerData.isAbilityEquipped(ModAbilities.ZERO_EXP)) {
+											if (playerData.isAbilityEquipped(ModAbilities.EXPERIENCE_BOOST) && player.getHealth() <= player.getMaxHealth() / 2) {
+												int expBoost = playerData.getNumberOfAbilitiesEquipped(ModAbilities.EXPERIENCE_BOOST);
+												playerData.addExperience(player, (int) ((playerData.getNumberOfAbilitiesEquipped(ModAbilitiesRM.EXP_WALKER) * expBoost) * online.kingdomkeys.kingdomkeys.config.ModConfigs.SERVER.xpMultiplier.get()), false, true);
+											} else {
+												playerData.addExperience(player, (int) (playerData.getNumberOfAbilitiesEquipped(ModAbilitiesRM.EXP_WALKER) * online.kingdomkeys.kingdomkeys.config.ModConfigs.SERVER.xpMultiplier.get()), false, true);
+											}
+										}
+									}
+									// Heart Walker
+									if (player.tickCount % 20 == 0 && playerData.isAbilityEquipped(ModAbilitiesRM.HEART_WALKER)) {
+										playerData.addHearts((int) (5 * playerData.getNumberOfAbilitiesEquipped(ModAbilitiesRM.HEART_WALKER) * online.kingdomkeys.kingdomkeys.config.ModConfigs.SERVER.heartMultiplier.get()));
+									}
+									// Focus Walker
+									if (player.tickCount % 50 == 0 && playerData.isAbilityEquipped(ModAbilitiesRM.FOCUS_WALKER)) {
+										if (!playerData.getRecharge()) {
+											int focusWalkerMult = playerData.getNumberOfAbilitiesEquipped(ModAbilitiesRM.FOCUS_WALKER);
+											playerData.addFocus(0.5 * focusWalkerMult);
+										}
+									}
 								}
 							}
 						}

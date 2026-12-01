@@ -41,12 +41,22 @@ public class ArsArcanumSequenceHandler {
 
     private static void showBashRC(ServerPlayer player) {
         PlayerData data = PlayerData.get(player);
-        data.addReactionCommand(ResourceLocation.parse(StringsRM.ArsBashRC), player, 20);
+
+        data.addReactionCommand(
+                ResourceLocation.parse(StringsRM.ArsBashRC),
+                player,
+                RC_DURATION
+        );
     }
 
     private static void showFinishRC(ServerPlayer player) {
         PlayerData data = PlayerData.get(player);
-        data.addReactionCommand(ResourceLocation.parse(StringsRM.ArsFinishRC), player, 20);
+
+        data.addReactionCommand(
+                ResourceLocation.parse(StringsRM.ArsFinishRC),
+                player,
+                RC_DURATION
+        );
     }
 
     private static class ArsArcanumState {
@@ -79,6 +89,9 @@ public class ArsArcanumSequenceHandler {
             this.phase = Phase.ARCANUM;
         }
     }
+
+    private static final int RC_DURATION = 40;
+    private static final int RC_TIMEOUT = 45;
 
     private static final int[] ARCANUM_HIT_TICKS = {1, 6, 11, 16, 21, 26, 31}; // Only the initial 7 automatic hits
 
@@ -184,14 +197,14 @@ public class ArsArcanumSequenceHandler {
             if (state.phase == Phase.WAITING_FOR_BASH) {
                 state.waitTicks++; // Nothing attacks automatically while waiting for Bash
 
-                if (state.waitTicks > 40) iterator.remove(); // RC expired without being used
+                if (state.waitTicks > RC_TIMEOUT) iterator.remove(); // RC expired without being used
                 continue;
             }
 
             if (state.phase == Phase.WAITING_FOR_FINISH) {
                 state.waitTicks++; // Nothing attacks automatically while waiting for Finish
 
-                if (state.waitTicks > 40) iterator.remove(); // RC expired without being used
+                if (state.waitTicks > RC_TIMEOUT) iterator.remove(); // RC expired without being used
             }
         }
     }

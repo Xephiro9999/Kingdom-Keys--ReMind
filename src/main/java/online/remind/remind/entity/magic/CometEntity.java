@@ -5,6 +5,8 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.EnderMan;
@@ -104,6 +106,11 @@ public class CometEntity extends ThrowableProjectile {
                                                 if(this.getOwner() instanceof Player) {
                                                         List<LivingEntity> targetList = Utils.getLivingEntitiesInRadiusExcludingParty((Player) this.getOwner(), this, radius,radius,radius);
                                                         for(LivingEntity e : targetList) {
+
+                                                                if (e == this.getOwner()) { // Never damage the spell's caster.
+                                                                        continue;
+                                                                }
+
                                                                 if (Utils.isHostile(e) || e instanceof Slime || e instanceof EnderMan) {
                                                                         e.hurt(KKDamageTypes.getElementalDamage(KKDamageTypes.DARKNESS, this, this.getOwner()), (dmg * dmgMult)/4);
                                                                         e.invulnerableTime = 0;
@@ -112,9 +119,11 @@ public class CometEntity extends ThrowableProjectile {
 
                                                 }
                                                 if (!meteor) {
-                                                        level().explode(this, this.blockPosition().getX(), this.blockPosition().getY() + (double) (this.getBbHeight() / 16.0F), this.blockPosition().getZ(), radius, false, Level.ExplosionInteraction.NONE);
+                                                        ((ServerLevel) level()).sendParticles(ParticleTypes.EXPLOSION, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
+                                                        level().playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 1.0F, 1.0F);
                                                 } else {
-                                                        level().explode(this, this.blockPosition().getX(), this.blockPosition().getY(), this.blockPosition().getZ(), 0, false, Level.ExplosionInteraction.NONE);
+                                                        ((ServerLevel) level()).sendParticles(ParticleTypes.EXPLOSION, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
+                                                        level().playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 1.0F, 1.0F);
                                                 }
                                                 double X = getX();
                                                 double Y = getY();
@@ -147,6 +156,11 @@ public class CometEntity extends ThrowableProjectile {
                                         //System.out.println("Spell Damage - Splash (After Mult): "+ dmg*dmgMult);
                                         List<LivingEntity> targetList = Utils.getLivingEntitiesInRadiusExcludingParty((Player) this.getOwner(), this, radius, radius, radius);
                                         for (LivingEntity e : targetList) {
+
+                                                if (e == this.getOwner()) {
+                                                        continue;
+                                                }
+
                                                 e.hurt(KKDamageTypes.getElementalDamage(KKDamageTypes.DARKNESS,this, this.getOwner()), (dmg * dmgMult)/4);
                                                 e.invulnerableTime = 0;
                                         }
@@ -168,9 +182,11 @@ public class CometEntity extends ThrowableProjectile {
                                         }
                                 }
                                 if (!meteor) {
-                                        level().explode(this, this.blockPosition().getX(), this.blockPosition().getY() + (double) (this.getBbHeight() / 16.0F), this.blockPosition().getZ(), radius, false, Level.ExplosionInteraction.NONE);
+                                        ((ServerLevel) level()).sendParticles(ParticleTypes.EXPLOSION, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
+                                        level().playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 1.0F, 1.0F);
                                 } else {
-                                        level().explode(this, this.blockPosition().getX(), this.blockPosition().getY(), this.blockPosition().getZ(), radius, false, Level.ExplosionInteraction.NONE);
+                                        ((ServerLevel) level()).sendParticles(ParticleTypes.EXPLOSION, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
+                                        level().playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 1.0F, 1.0F);
                                 }
                                 remove(RemovalReason.KILLED);
                         }

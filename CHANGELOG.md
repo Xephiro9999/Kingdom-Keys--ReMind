@@ -5,11 +5,15 @@
 
 ---
 ### ___General Changes/Fixes___
-- **[FIX]** ??????????? would crash saying it requires EFM.
-- **[FIX]** Silence is fixed and works. 
 - **[QoL]** Silence now has an audio cue when trying to cast Magic to let afflicted players know they are Silenced.
 - **[Form Loadout]** Limit Form now has Strike Raid included.
+- **[FIX]** ??????????? would crash saying it requires EFM.
+- **[FIX]** Silence is fixed and works.
 - **[FIX]** Turned off Debug from the Situation Gauge to prevent console spam.
+- **[FIX]** Comet/Meteor no longer damage or affect the caster.
+- **[FIX?]** Ars Arcanum RC not showing consistently on Servers.
+- **[FIX?]** Aerial Slam RC not showing consistently on Servers.
+- **[FIX]** Walker Abilities should work better and more consistently.
 
 ---
 
@@ -45,10 +49,10 @@
 ### New Status Effects
 
 - Protect
-  - Grants the user flat KK DEF, scaling with amplifier. (15/30/45)
+  - Grants the user flat KK DEF, scaling with tier. (15/30/45)
 - Shell
-  - Reduces incoming damage from Magic by a % scaling with amplifier. (10%/15%/20%)
-  - Reduces incoming healing from any source by a % scaling with amplifier. (20%/25%/30%)
+  - Reduces incoming damage from Magic by a % scaling with tier. (10%/15%/20%)
+  - Reduces incoming healing from any source by a % scaling with tier. (20%/25%/30%)
 ---
 
 ---

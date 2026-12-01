@@ -37,6 +37,7 @@ public class AerialSlamSequenceHandler {
     private static final double ATTACK_DISTANCE = 2.75D;
     private static final int APPROACH_TIMEOUT = 14;
     private static final int SLAM_RC_DURATION = 40;
+    private static final int SLAM_RC_TIMEOUT = 45;
 
     private static final float LAUNCH_DAMAGE_MULTIPLIER = 0.90F;
     private static final float SLAM_DAMAGE_MULTIPLIER = 1.60F;
@@ -181,7 +182,7 @@ public class AerialSlamSequenceHandler {
                     target.resetFallDistance();
                 }
 
-                if (state.waitTicks > SLAM_RC_DURATION) {
+                if (state.waitTicks > SLAM_RC_TIMEOUT) {
                     PlayerData.get(player).removeReactionCommand(ResourceLocation.parse(StringsRM.AerialSlamRC));
                     iterator.remove();
                 }

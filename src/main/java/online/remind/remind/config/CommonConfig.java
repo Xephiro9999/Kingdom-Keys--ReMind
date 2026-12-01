@@ -81,7 +81,7 @@ public class CommonConfig {
         statBonus = builder
                 .comment("Sets the stat bonus per NG+ cycle.")
                 .comment("Default: 1")
-                .defineInRange("Stat Bonus:", 0, 0, 9999);
+                .defineInRange("Stat Bonus:", 1, 0, 9999);
         hpCap = builder
                 .comment("Sets the maximum HP that NG+ can give you.")
                 .comment("Default: 100")
