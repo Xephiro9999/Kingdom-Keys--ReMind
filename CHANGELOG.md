@@ -18,6 +18,7 @@
 - **[FIX]** Confuse/Confusera/Confusega no longer affect party members.
 - **[REWORK / QoL]** NG+ Rewards are now **DATA DRIVEN**! Meaning you can make a datapack to customize NG+'s ability paths! 
   - The files are split as `common.json`, `warrior.json`, `mystic.json`, and `guardian.json`. All can be found in `..\data\kkremind\ng_plus\`
+- **[REWORK]** Steal now can take items from mobs alongside munny!
 
 ---
 
