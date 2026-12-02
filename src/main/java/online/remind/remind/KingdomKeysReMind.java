@@ -172,6 +172,8 @@ public class KingdomKeysReMind {
             .displayItems(((params, output) -> {
                 rmMisc.get().forEach(output::accept);
 
+                output.accept(ModEntitiesRM.CACTUAR_SPAWN_EGG.get());
+                output.accept(ModEntitiesRM.TONBERRY_SPAWN_EGG.get());
                 output.accept(ModEntitiesRM.BOMB_SPAWN_EGG.get());
                 output.accept(ModEntitiesRM.GRENADE_SPAWN_EGG.get());
                 output.accept(ModEntitiesRM.VOLCANO_SPAWN_EGG.get());

@@ -248,6 +248,28 @@ public class ModEntitiesRM {
                             .build("bomb")
             );
 
+    public static final Supplier<Item> TONBERRY_SPAWN_EGG =
+            ITEMS.register(
+                    "tonberry_spawn_egg",
+                    () -> new DeferredSpawnEggItem(
+                            ModEntitiesRM.TYPE_TONBERRY,
+                            0xFFFFFF,
+                            0xFFFFFF,
+                            new Item.Properties()
+                    )
+            );
+
+    public static final Supplier<Item> CACTUAR_SPAWN_EGG =
+            ITEMS.register(
+                    "cactuar_spawn_egg",
+                    () -> new DeferredSpawnEggItem(
+                            ModEntitiesRM.TYPE_CACTUAR,
+                            0xFFFFFF,
+                            0xFFFFFF,
+                            new Item.Properties()
+                    )
+            );
+
     public static final Supplier<Item> BOMB_SPAWN_EGG =
             ITEMS.register(
                     "bomb_spawn_egg",
