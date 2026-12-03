@@ -1,4 +1,4 @@
-## __11.26.1__
+## __12.26.1__
 *(Month.Year.Iteration)*
 
 ---
@@ -20,6 +20,8 @@
   - The files are split as `common.json`, `warrior.json`, `mystic.json`, and `guardian.json`. All can be found in `..\data\kkremind\ng_plus\`
 - **[REWORK]** Steal now can take items from the mob's loot pool alongside munny!
 - **[CHANGE]** Spellblade has a better visual now.
+- **[ADDED]** Tonberry Spawn Egg
+- **[ADDED]** Cactuar Spawn Egg
 
 ---
 
@@ -96,6 +98,12 @@ __*Examples*__
 #### Guardian = Terra's Lv.1
 
 ### **Added Finish Commands**
+- Lv.1
+  - Finish (Terra), default and usable only by Guardian only.
+  - Finish (Aqua), default and usable only by Mystic only.
+  - Finish (Ventus), default and usable only by Warrior only.
+
+
 - Lv.2 - All Equipable regardless of Starting Choice.
   - Rising Rock 1 
   - Air Flair 1 
