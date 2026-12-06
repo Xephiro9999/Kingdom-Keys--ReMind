@@ -14,7 +14,9 @@ public class ClientFovEvents {
 
     @SubscribeEvent
     public static void onComputeFov(ComputeFovModifierEvent event) {
-        LocalPlayer player = (LocalPlayer) event.getPlayer();
+        if (!(event.getPlayer() instanceof LocalPlayer player)) {
+            return;
+        }
 
         if (player == null) {
             return;

@@ -16,6 +16,8 @@
 - **[FIX]** Walker Abilities should work better and more consistently.
 - **[FIX]** Komory Bat no longer has ESP/Wall Hacks.
 - **[FIX]** Confuse/Confusera/Confusega no longer affect party members.
+- **[FIX]** Crash when trying to get into someone's POV while in Spectator.
+- **[FIX]** Dark Step no longer stops all momentum.
 - **[REWORK / QoL]** NG+ Rewards are now **DATA DRIVEN**! Meaning you can make a datapack to customize NG+'s ability paths! 
   - The files are split as `common.json`, `warrior.json`, `mystic.json`, and `guardian.json`. All can be found in `..\data\kkremind\ng_plus\`
 - **[REWORK]** Steal now can take items from the mob's loot pool alongside munny!

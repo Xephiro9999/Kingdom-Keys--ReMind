@@ -9,8 +9,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -31,6 +33,8 @@ import online.remind.remind.network.PacketHandlerRM;
 import online.remind.remind.network.cts.CSSetStepTicksPacket;
 import online.remind.remind.network.cts.CSSummonSpiritPacket;
 import org.lwjgl.glfw.GLFW;
+
+import java.util.Set;
 
 public class InputHandlerRM {
 
@@ -704,19 +708,21 @@ public class InputHandlerRM {
 			 * True teleport:
 			 * move instantly and kill horizontal momentum.
 			 */
-			player.teleportTo(
+
+			player.connection.teleport(
 					bestX,
 					startY,
-					bestZ
+					bestZ,
+					player.getYRot(),
+					player.getXRot(),
+					Set.of(
+							RelativeMovement.X,
+							RelativeMovement.Y,
+							RelativeMovement.Z,
+							RelativeMovement.Y_ROT,
+							RelativeMovement.X_ROT
+					)
 			);
-
-			player.setDeltaMovement(
-					0.0D,
-					player.getDeltaMovement().y,
-					0.0D
-			);
-
-			player.hurtMarked = true;
 		}
 
 		@Override
