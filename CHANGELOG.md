@@ -82,6 +82,36 @@
 
 ---
 
+## Keyblade Adjustments
+*Why?* Simple: Too strong. Too over-tuned. Long time coming.
+
+Affected Keyblades:
+- Blitzer's Dream
+  - Stats: 6/2 -> 13/8, 5 Abilities
+- Crystal's Light
+  - Stats: 4/4 -> 10/10, 5 Abilities
+- Legend's Fang
+  - Stats: 7/0 -> 13/5, 5 Abilities
+- Wrongful Inheritor
+  - Stats: 4/4 -> 10/10, 7 Abilities
+- Pureblood
+  - Stats: 5/3 -> 11/9, 5 Abilities
+- Voidlight
+  - Stats: 4/4 -> 9/9, 3 Abilities
+- Gazing Omen
+  - Stats: 0/5 -> 4/13, 5 Abilities
+- Callous Cavaloir
+  - Stats: 3/5 -> 8/12, 7 Abilities
+- Sanguine Gaze
+  - Stats: 6/2 -> 13/7, 8 Abilities
+- Guardian's Hope
+  - Stats: 2/6 -> 7/12, 8 Abilities
+- 
+
+---
+
+---
+
 #### *Saving the best for last...*
 ## Birth By Sleep's Finish Commands
 I figured it was time to spice up the Finish RC. And what better way to do so than new Finish Commands?

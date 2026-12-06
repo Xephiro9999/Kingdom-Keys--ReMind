@@ -2,7 +2,7 @@
   "ability": "kkremind:ability_jecht",
   "base_stats": {
     "mag": 0,
-    "str": 10
+    "str": 7
   },
   "description": "Fashioned from Jecht's Iconic Sword -- this keyblade excels in powerful strikes with a fiery rage!",
   "keychain": "kkremind:legends_fang_chain",
@@ -19,7 +19,7 @@
           "quantity": 2
         }
       ],
-      "str": 11
+      "str": 8
     },
     {
       "mag": 0,
@@ -33,11 +33,11 @@
           "quantity": 3
         }
       ],
-      "str": 12,
+      "str": 8,
       "ability": "kingdomkeys:ability_critical_boost"
     },
     {
-      "mag": 0,
+      "mag": 1,
       "recipe": [
         {
           "material": "kingdomkeys:fluorite",
@@ -46,210 +46,208 @@
         {
           "material": "kingdomkeys:wellspring_shard",
           "quantity": 4
+        }
+      ],
+      "str": 8
+    },
+    {
+      "mag": 1,
+      "recipe": [
+        {
+          "material": "kingdomkeys:damascus",
+          "quantity": 1
+        },
+        {
+          "material": "kingdomkeys:wellspring_stone",
+          "quantity": 1
+        }
+      ],
+      "str": 9
+    },
+    {
+      "mag": 1,
+      "recipe": [
+        {
+          "material": "kingdomkeys:damascus",
+          "quantity": 1
+        },
+        {
+          "material": "kingdomkeys:wellspring_stone",
+          "quantity": 2
+        },
+        {
+          "material": "kingdomkeys:writhing_stone",
+          "quantity": 2
+        }
+      ],
+      "str": 9,
+      "ability": "kingdomkeys:ability_fire_boost"
+    },
+    {
+      "mag": 2,
+      "recipe": [
+        {
+          "material": "kingdomkeys:damascus",
+          "quantity": 1
+        },
+        {
+          "material": "kingdomkeys:wellspring_stone",
+          "quantity": 3
+        },
+        {
+          "material": "kingdomkeys:writhing_stone",
+          "quantity": 2
+        }
+      ],
+      "str": 9
+    },
+    {
+      "mag": 2,
+      "recipe": [
+        {
+          "material": "kingdomkeys:adamantite",
+          "quantity": 1
+        },
+        {
+          "material": "kingdomkeys:wellspring_gem",
+          "quantity": 1
+        },
+        {
+          "material": "kingdomkeys:writhing_gem",
+          "quantity": 1
+        }
+      ],
+      "str": 10
+    },
+    {
+      "mag": 3,
+      "recipe": [
+        {
+          "material": "kingdomkeys:adamantite",
+          "quantity": 1
+        },
+        {
+          "material": "kingdomkeys:wellspring_gem",
+          "quantity": 2
+        },
+        {
+          "material": "kingdomkeys:writhing_gem",
+          "quantity": 2
+        }
+      ],
+      "str": 10
+    },
+    {
+      "mag": 3,
+      "recipe": [
+        {
+          "material": "kingdomkeys:adamantite",
+          "quantity": 1
+        },
+        {
+          "material": "kingdomkeys:wellspring_gem",
+          "quantity": 3
+        },
+        {
+          "material": "kingdomkeys:writhing_gem",
+          "quantity": 2
+        }
+      ],
+      "str": 10,
+      "ability": "kingdomkeys:ability_critical_boost"
+    },
+    {
+      "mag": 3,
+      "recipe": [
+        {
+          "material": "kingdomkeys:electrum",
+          "quantity": 1
+        },
+        {
+          "material": "kingdomkeys:wellspring_crystal",
+          "quantity": 1
+        },
+        {
+          "material": "kingdomkeys:writhing_crystal",
+          "quantity": 1
+        }
+      ],
+      "str": 11
+    },
+    {
+      "mag": 4,
+      "recipe": [
+        {
+          "material": "kingdomkeys:electrum",
+          "quantity": 1
+        },
+        {
+          "material": "kingdomkeys:wellspring_crystal",
+          "quantity": 2
+        },
+        {
+          "material": "kingdomkeys:writhing_crystal",
+          "quantity": 2
+        }
+      ],
+      "str": 11
+    },
+    {
+      "mag": 4,
+      "recipe": [
+        {
+          "material": "kingdomkeys:electrum",
+          "quantity": 2
+        },
+        {
+          "material": "kingdomkeys:wellspring_crystal",
+          "quantity": 2
+        },
+        {
+          "material": "kingdomkeys:writhing_crystal",
+          "quantity": 2
+        }
+      ],
+      "str": 12
+    },
+    {
+      "mag": 5,
+      "recipe": [
+        {
+          "material": "kingdomkeys:electrum",
+          "quantity": 3
+        },
+        {
+          "material": "kingdomkeys:wellspring_crystal",
+          "quantity": 2
+        },
+        {
+          "material": "kingdomkeys:writhing_crystal",
+          "quantity": 2
+        }
+      ],
+      "str": 12
+    },
+    {
+      "mag": 5,
+      "recipe": [
+        {
+          "material": "kingdomkeys:electrum",
+          "quantity": 4
+        },
+        {
+          "material": "kingdomkeys:wellspring_crystal",
+          "quantity": 2
+        },
+        {
+          "material": "kingdomkeys:writhing_crystal",
+          "quantity": 2
         }
       ],
       "str": 13
     },
     {
-      "mag": 0,
-      "recipe": [
-        {
-          "material": "kingdomkeys:damascus",
-          "quantity": 1
-        },
-        {
-          "material": "kingdomkeys:wellspring_stone",
-          "quantity": 1
-        }
-      ],
-      "str": 14,
-      "ability": "kingdomkeys:ability_fire_boost"
-    },
-    {
-      "mag": 0,
-      "recipe": [
-        {
-          "material": "kingdomkeys:damascus",
-          "quantity": 1
-        },
-        {
-          "material": "kingdomkeys:wellspring_stone",
-          "quantity": 2
-        },
-        {
-          "material": "kingdomkeys:writhing_stone",
-          "quantity": 2
-        }
-      ],
-      "str": 15
-    },
-    {
-      "mag": 0,
-      "recipe": [
-        {
-          "material": "kingdomkeys:damascus",
-          "quantity": 1
-        },
-        {
-          "material": "kingdomkeys:wellspring_stone",
-          "quantity": 3
-        },
-        {
-          "material": "kingdomkeys:writhing_stone",
-          "quantity": 2
-        }
-      ],
-      "str": 16,
-      "ability": "kingdomkeys:ability_critical_boost"
-    },
-    {
-      "mag": 0,
-      "recipe": [
-        {
-          "material": "kingdomkeys:adamantite",
-          "quantity": 1
-        },
-        {
-          "material": "kingdomkeys:wellspring_gem",
-          "quantity": 1
-        },
-        {
-          "material": "kingdomkeys:writhing_gem",
-          "quantity": 1
-        }
-      ],
-      "str": 17
-    },
-    {
-      "mag": 0,
-      "recipe": [
-        {
-          "material": "kingdomkeys:adamantite",
-          "quantity": 1
-        },
-        {
-          "material": "kingdomkeys:wellspring_gem",
-          "quantity": 2
-        },
-        {
-          "material": "kingdomkeys:writhing_gem",
-          "quantity": 2
-        }
-      ],
-      "str": 18
-    },
-    {
-      "mag": 0,
-      "recipe": [
-        {
-          "material": "kingdomkeys:adamantite",
-          "quantity": 1
-        },
-        {
-          "material": "kingdomkeys:wellspring_gem",
-          "quantity": 3
-        },
-        {
-          "material": "kingdomkeys:writhing_gem",
-          "quantity": 2
-        }
-      ],
-      "str": 19
-    },
-    {
-      "mag": 0,
-      "recipe": [
-        {
-          "material": "kingdomkeys:electrum",
-          "quantity": 1
-        },
-        {
-          "material": "kingdomkeys:wellspring_crystal",
-          "quantity": 1
-        },
-        {
-          "material": "kingdomkeys:writhing_crystal",
-          "quantity": 1
-        }
-      ],
-      "str": 20,
-      "ability": "kingdomkeys:ability_critical_boost"
-    },
-    {
-      "mag": 0,
-      "recipe": [
-        {
-          "material": "kingdomkeys:electrum",
-          "quantity": 1
-        },
-        {
-          "material": "kingdomkeys:wellspring_crystal",
-          "quantity": 2
-        },
-        {
-          "material": "kingdomkeys:writhing_crystal",
-          "quantity": 2
-        }
-      ],
-      "str": 21,
-      "ability": "kingdomkeys:ability_fire_boost"
-    },
-    {
-      "mag": 0,
-      "recipe": [
-        {
-          "material": "kingdomkeys:electrum",
-          "quantity": 2
-        },
-        {
-          "material": "kingdomkeys:wellspring_crystal",
-          "quantity": 2
-        },
-        {
-          "material": "kingdomkeys:writhing_crystal",
-          "quantity": 2
-        }
-      ],
-      "str": 22
-    },
-    {
-      "mag": 0,
-      "recipe": [
-        {
-          "material": "kingdomkeys:electrum",
-          "quantity": 3
-        },
-        {
-          "material": "kingdomkeys:wellspring_crystal",
-          "quantity": 2
-        },
-        {
-          "material": "kingdomkeys:writhing_crystal",
-          "quantity": 2
-        }
-      ],
-      "str": 23
-    },
-    {
-      "mag": 0,
-      "recipe": [
-        {
-          "material": "kingdomkeys:electrum",
-          "quantity": 4
-        },
-        {
-          "material": "kingdomkeys:wellspring_crystal",
-          "quantity": 2
-        },
-        {
-          "material": "kingdomkeys:writhing_crystal",
-          "quantity": 2
-        }
-      ],
-      "str": 24
-    },
-    {
-      "mag": 0,
+      "mag": 5,
       "recipe": [
         {
           "material": "kingdomkeys:electrum",
@@ -264,9 +262,9 @@
           "quantity": 2
         }
       ],
-      "str": 25,
-      "ability": "kingdomkeys:ability_critical_boost"
+      "str": 13,
+      "ability": "kingdomkeys:ability_fire_boost"
     }
   ],
-  "reach": 6.0
+  "reach": 5.5
 }

@@ -1,14 +1,14 @@
 {
   "ability": "kkremind:ability_tidus",
   "base_stats": {
-    "mag": 8,
-    "str": 4
+    "mag": 2,
+    "str": 6
   },
   "description": "Tidus' Brotherhood turned into a keyblade! This keyblade excels in fast strikes and has a special effect when underwater!",
   "keychain": "kkremind:blitzers_dream_chain",
   "levels": [
     {
-      "mag": 4,
+      "mag": 2,
       "recipe": [
         {
           "material": "kingdomkeys:fluorite",
@@ -19,11 +19,10 @@
           "quantity": 2
         }
       ],
-      "str": 9,
-      "ability": "kkremind:ability_attack_haste"
+      "str": 7
     },
     {
-      "mag": 4,
+      "mag": 3,
       "recipe": [
         {
           "material": "kingdomkeys:fluorite",
@@ -34,11 +33,10 @@
           "quantity": 3
         }
       ],
-      "str": 10,
-      "ability": "kingdomkeys:ability_critical_boost"
+      "str": 7
     },
     {
-      "mag": 4,
+      "mag": 3,
       "recipe": [
         {
           "material": "kingdomkeys:fluorite",
@@ -49,10 +47,10 @@
           "quantity": 4
         }
       ],
-      "str": 11
+      "str": 8
     },
     {
-      "mag": 4,
+      "mag": 3,
       "recipe": [
         {
           "material": "kingdomkeys:damascus",
@@ -63,7 +61,7 @@
           "quantity": 1
         }
       ],
-      "str": 12,
+      "str": 8,
       "ability": "kingdomkeys:ability_water_boost"
     },
     {
@@ -82,7 +80,7 @@
           "quantity": 2
         }
       ],
-      "str": 13
+      "str": 9
     },
     {
       "mag": 5,
@@ -100,8 +98,44 @@
           "quantity": 2
         }
       ],
-      "str": 13,
-      "ability": "kingdomkeys:ability_mp_hastega"
+      "str": 9
+    },
+    {
+      "mag": 5,
+      "recipe": [
+        {
+          "material": "kingdomkeys:adamantite",
+          "quantity": 1
+        },
+        {
+          "material": "kingdomkeys:wellspring_gem",
+          "quantity": 1
+        },
+        {
+          "material": "kingdomkeys:writhing_gem",
+          "quantity": 1
+        }
+      ],
+      "str": 10
+    },
+    {
+      "mag": 5,
+      "recipe": [
+        {
+          "material": "kingdomkeys:adamantite",
+          "quantity": 1
+        },
+        {
+          "material": "kingdomkeys:wellspring_gem",
+          "quantity": 2
+        },
+        {
+          "material": "kingdomkeys:writhing_gem",
+          "quantity": 2
+        }
+      ],
+      "str": 10,
+      "ability": "kingdomkeys:ability_water_boost"
     },
     {
       "mag": 6,
@@ -112,111 +146,74 @@
         },
         {
           "material": "kingdomkeys:wellspring_gem",
-          "quantity": 1
+          "quantity": 3
         },
         {
           "material": "kingdomkeys:writhing_gem",
-          "quantity": 1
+          "quantity": 2
         }
       ],
-      "str": 13
+      "str": 11
     },
     {
       "mag": 7,
       "recipe": [
         {
-          "material": "kingdomkeys:adamantite",
+          "material": "kingdomkeys:electrum",
           "quantity": 1
         },
         {
-          "material": "kingdomkeys:wellspring_gem",
+          "material": "kingdomkeys:wellspring_crystal",
+          "quantity": 1
+        },
+        {
+          "material": "kingdomkeys:writhing_crystal",
+          "quantity": 1
+        }
+      ],
+      "str": 11
+    },
+    {
+      "mag": 7,
+      "recipe": [
+        {
+          "material": "kingdomkeys:electrum",
+          "quantity": 1
+        },
+        {
+          "material": "kingdomkeys:wellspring_crystal",
           "quantity": 2
         },
         {
-          "material": "kingdomkeys:writhing_gem",
+          "material": "kingdomkeys:writhing_crystal",
           "quantity": 2
         }
       ],
-      "str": 13
+      "str": 12
+    },
+    {
+      "mag": 7,
+      "recipe": [
+        {
+          "material": "kingdomkeys:electrum",
+          "quantity": 2
+        },
+        {
+          "material": "kingdomkeys:wellspring_crystal",
+          "quantity": 2
+        },
+        {
+          "material": "kingdomkeys:writhing_crystal",
+          "quantity": 2
+        }
+      ],
+      "str": 12,
+      "ability": "kingdomkeys:ability_water_boost"
     },
     {
       "mag": 8,
       "recipe": [
         {
-          "material": "kingdomkeys:adamantite",
-          "quantity": 1
-        },
-        {
-          "material": "kingdomkeys:wellspring_gem",
-          "quantity": 3
-        },
-        {
-          "material": "kingdomkeys:writhing_gem",
-          "quantity": 2
-        }
-      ],
-      "str": 13
-    },
-    {
-      "mag": 9,
-      "recipe": [
-        {
-          "material": "kingdomkeys:electrum",
-          "quantity": 1
-        },
-        {
-          "material": "kingdomkeys:wellspring_crystal",
-          "quantity": 1
-        },
-        {
-          "material": "kingdomkeys:writhing_crystal",
-          "quantity": 1
-        }
-      ],
-      "str": 13,
-      "ability": "kingdomkeys:ability_water_boost"
-    },
-    {
-      "mag": 10,
-      "recipe": [
-        {
-          "material": "kingdomkeys:electrum",
-          "quantity": 1
-        },
-        {
-          "material": "kingdomkeys:wellspring_crystal",
-          "quantity": 2
-        },
-        {
-          "material": "kingdomkeys:writhing_crystal",
-          "quantity": 2
-        }
-      ],
-      "str": 13,
-      "ability": "kingdomkeys:ability_water_boost"
-    },
-    {
-      "mag": 10,
-      "recipe": [
-        {
-          "material": "kingdomkeys:electrum",
-          "quantity": 2
-        },
-        {
-          "material": "kingdomkeys:wellspring_crystal",
-          "quantity": 2
-        },
-        {
-          "material": "kingdomkeys:writhing_crystal",
-          "quantity": 2
-        }
-      ],
-      "str": 14
-    },
-    {
-      "mag": 11,
-      "recipe": [
-        {
           "material": "kingdomkeys:electrum",
           "quantity": 3
         },
@@ -229,10 +226,10 @@
           "quantity": 2
         }
       ],
-      "str": 14
+      "str": 12
     },
     {
-      "mag": 11,
+      "mag": 8,
       "recipe": [
         {
           "material": "kingdomkeys:electrum",
@@ -247,10 +244,10 @@
           "quantity": 2
         }
       ],
-      "str": 15
+      "str": 13
     },
     {
-      "mag": 12,
+      "mag": 8,
       "recipe": [
         {
           "material": "kingdomkeys:electrum",
@@ -265,9 +262,9 @@
           "quantity": 2
         }
       ],
-      "str": 15,
+      "str": 13,
       "ability": "kkremind:ability_attack_haste"
     }
   ],
-  "reach": 6.0
+  "reach": 3.0
 }

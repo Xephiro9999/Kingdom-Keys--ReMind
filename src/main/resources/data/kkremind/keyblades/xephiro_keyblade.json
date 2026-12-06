@@ -1,14 +1,14 @@
 {
   "ability": "kkremind:ability_xephiro",
   "base_stats": {
-    "mag": 5,
-    "str": 10
+    "mag": 2,
+    "str": 6
   },
   "description": "A keyblade belonging to Xephiro, even looking at it gives you a sense of powerful Darkness and Bloodthirst... \nIt denies any wielder that isn't Xephiro it's full power.",
   "keychain": "kkremind:xephiro_keyblade_chain",
   "levels": [
     {
-      "mag": 5,
+      "mag": 2,
       "recipe": [
         {
           "material": "kingdomkeys:fluorite",
@@ -19,10 +19,10 @@
           "quantity": 2
         }
       ],
-      "str": 11
+      "str": 7
     },
     {
-      "mag": 5,
+      "mag": 3,
       "recipe": [
         {
           "material": "kingdomkeys:fluorite",
@@ -33,10 +33,10 @@
           "quantity": 3
         }
       ],
-      "str": 12
+      "str": 7
     },
     {
-      "mag": 5,
+      "mag": 3,
       "recipe": [
         {
           "material": "kingdomkeys:fluorite",
@@ -47,11 +47,11 @@
           "quantity": 4
         }
       ],
-      "str": 13,
+      "str": 7,
       "ability": "kkremind:ability_darkness_boost"
     },
     {
-      "mag": 5,
+      "mag": 3,
       "recipe": [
         {
           "material": "kingdomkeys:damascus",
@@ -62,10 +62,10 @@
           "quantity": 1
         }
       ],
-      "str": 14
+      "str": 8
     },
     {
-      "mag": 5,
+      "mag": 3,
       "recipe": [
         {
           "material": "kingdomkeys:damascus",
@@ -80,11 +80,11 @@
           "quantity": 2
         }
       ],
-      "str": 15,
+      "str": 8,
       "ability": "kkremind:ability_darkness_boost"
     },
     {
-      "mag": 5,
+      "mag": 3,
       "recipe": [
         {
           "material": "kingdomkeys:damascus",
@@ -99,10 +99,10 @@
           "quantity": 2
         }
       ],
-      "str": 16
+      "str": 9
     },
     {
-      "mag": 5,
+      "mag": 4,
       "recipe": [
         {
           "material": "kingdomkeys:adamantite",
@@ -117,11 +117,11 @@
           "quantity": 1
         }
       ],
-      "str": 17,
+      "str": 9,
       "ability": "kkremind:ability_dark_power"
     },
     {
-      "mag": 5,
+      "mag": 4,
       "recipe": [
         {
           "material": "kingdomkeys:adamantite",
@@ -136,11 +136,11 @@
           "quantity": 2
         }
       ],
-      "str": 18,
+      "str": 9,
       "ability": "kkremind:ability_attack_haste"
     },
     {
-      "mag": 5,
+      "mag": 4,
       "recipe": [
         {
           "material": "kingdomkeys:adamantite",
@@ -155,7 +155,7 @@
           "quantity": 2
         }
       ],
-      "str": 19
+      "str": 10
     },
     {
       "mag": 5,
@@ -173,13 +173,12 @@
           "quantity": 1
         }
       ],
-      "str": 20,
+      "str": 10,
       "ability": "kingdomkeys:ability_critical_boost"
     },
     {
-      "str": 21,
-      "mag": 6,
-      "ability": "kkremind:ability_attack_haste",
+      "str": 11,
+      "mag": 5,
       "recipe": [
         {
           "material": "kingdomkeys:electrum",
@@ -204,8 +203,8 @@
       ]
     },
     {
-      "str": 22,
-      "mag": 7,
+      "str": 11,
+      "mag": 6,
       "ability": "kkremind:ability_darkness_boost",
       "recipe": [
         {
@@ -231,9 +230,8 @@
       ]
     },
     {
-      "str": 23,
-      "mag": 8,
-      "ability": "kkremind:ability_attack_haste",
+      "str": 12,
+      "mag": 6,
       "recipe": [
         {
           "material": "kingdomkeys:electrum",
@@ -258,8 +256,8 @@
       ]
     },
     {
-      "str": 24,
-      "mag": 9,
+      "str": 13,
+      "mag": 6,
       "recipe": [
         {
           "material": "kingdomkeys:electrum",
@@ -284,8 +282,8 @@
       ]
     },
     {
-      "str": 25,
-      "mag": 10,
+      "str": 13,
+      "mag": 7,
       "ability": "kingdomkeys:ability_lucky_lucky",
       "recipe": [
         {
@@ -311,7 +309,7 @@
       ]
     }
   ],
-  "reach": 4.0,
+  "reach": 3.75,
   "sound": "kingdomkeys:keyblade_hit/way_to_dawn_hit",
   "hit_particles": [
     "kingdomkeys:textures/particle/kiblade_hit.png"

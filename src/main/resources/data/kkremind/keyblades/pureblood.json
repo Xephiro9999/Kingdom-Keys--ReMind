@@ -1,14 +1,14 @@
 {
   "ability": "kkremind:ability_darkness_boost",
   "base_stats": {
-    "mag": 8,
-    "str": 10
+    "mag": 3,
+    "str": 5
   },
   "description": "A keyblade that thrives in Darkness... You can feel your dark powers swell and burst by holding this weapon...",
   "keychain": "kkremind:pureblood_chain",
   "levels": [
     {
-      "mag": 8,
+      "mag": 3,
       "recipe": [
         {
           "material": "kingdomkeys:fluorite",
@@ -19,10 +19,10 @@
           "quantity": 2
         }
       ],
-      "str": 11
+      "str": 6
     },
     {
-      "mag": 9,
+      "mag": 4,
       "recipe": [
         {
           "material": "kingdomkeys:fluorite",
@@ -33,11 +33,10 @@
           "quantity": 3
         }
       ],
-      "str": 11,
-      "ability": "kkremind:ability_darkness_boost"
+      "str": 6
     },
     {
-      "mag": 9,
+      "mag": 4,
       "recipe": [
         {
           "material": "kingdomkeys:fluorite",
@@ -48,11 +47,11 @@
           "quantity": 4
         }
       ],
-      "str": 12,
+      "str": 7,
       "ability": "kkremind:ability_darkness_boost"
     },
     {
-      "mag": 10,
+      "mag": 5,
       "recipe": [
         {
           "material": "kingdomkeys:damascus",
@@ -63,10 +62,10 @@
           "quantity": 1
         }
       ],
-      "str": 12
+      "str": 7
     },
     {
-      "mag": 10,
+      "mag": 5,
       "recipe": [
         {
           "material": "kingdomkeys:damascus",
@@ -81,11 +80,10 @@
           "quantity": 2
         }
       ],
-      "str": 13,
-      "ability": "kkremind:ability_darkness_boost"
+      "str": 8
     },
     {
-      "mag": 11,
+      "mag": 6,
       "recipe": [
         {
           "material": "kingdomkeys:damascus",
@@ -100,10 +98,11 @@
           "quantity": 2
         }
       ],
-      "str": 13
+      "str": 8,
+      "ability": "kkremind:ability_darkness_boost"
     },
     {
-      "mag": 11,
+      "mag": 7,
       "recipe": [
         {
           "material": "kingdomkeys:adamantite",
@@ -118,10 +117,10 @@
           "quantity": 1
         }
       ],
-      "str": 14
+      "str": 9
     },
     {
-      "mag": 12,
+      "mag": 7,
       "recipe": [
         {
           "material": "kingdomkeys:adamantite",
@@ -136,11 +135,11 @@
           "quantity": 2
         }
       ],
-      "str": 14,
+      "str": 10,
       "ability": "kkremind:ability_adrenaline"
     },
     {
-      "mag": 12,
+      "mag": 8,
       "recipe": [
         {
           "material": "kingdomkeys:adamantite",
@@ -155,10 +154,10 @@
           "quantity": 2
         }
       ],
-      "str": 15
+      "str": 10
     },
     {
-      "mag": 13,
+      "mag": 9,
       "recipe": [
         {
           "material": "kingdomkeys:electrum",
@@ -173,7 +172,7 @@
           "quantity": 1
         }
       ],
-      "str": 15,
+      "str": 11,
       "ability": "kingdomkeys:ability_damage_control"
     }
   ],
