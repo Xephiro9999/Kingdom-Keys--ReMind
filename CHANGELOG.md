@@ -84,6 +84,38 @@
 
 ---
 
+
+### Ability Adjustments
+
+**[REWORK / NERF] MP Shield**
+
+MP Shield was providing far more survivability than originally intended, especially when paired with multiple instances of MP Rage.
+
+- Damage absorption reduced from 100% to 50%.
+- MP consumption increased from 1.5 to 2 MP per point of damage absorbed.
+- Fixed an issue where damage could be partially absorbed without consuming MP.
+- Fixed an issue where the shield could absorb more damage than the user's remaining MP could afford.
+- MP Shield remains inactive during MP Recharge.
+
+**MP Shield + MP Rage Interaction**
+
+MP Rage now has diminishing returns when used alongside an active MP Shield. Previously, stacking enough instances of MP Rage could effectively eliminate the MP cost of the shield.
+
+- 1 MP Rage — 20% MP cost reduction.
+- 2 MP Rages — 30% MP cost reduction.
+- 3 MP Rages — 40% MP cost reduction.
+- 4 MP Rages — 45% MP cost reduction.
+- 5+ MP Rages — 50% MP cost reduction.
+
+MP Rage's normal functionality remains unchanged outside of MP Shield.
+
+***Why?*** MP Shield is intended to allow players to sacrifice their magical resources for additional survivability. It was never intended to provide practically free damage reduction. Players who invest in this combination will still be rewarded, but can no longer completely negate its intended resource cost.
+
+
+---
+
+---
+
 ## Keyblade Adjustments
 *Why?* Simple: Too strong. Too over-tuned. Long time coming.
 

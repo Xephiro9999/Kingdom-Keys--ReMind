@@ -2322,21 +2322,72 @@ public class EntityEventsRM {
 
 			// MP Shield
 			if (playerData.isAbilityEquipped(ModAbilitiesRM.MP_SHIELD) && playerData.getMP() > 0 && !playerData.getRecharge()) {
-				float DMGTaken = event.getNewDamage();
-				if (DMGTaken > playerData.getMP()) {
-					float overflowDMG = (float) (DMGTaken - playerData.getMP());
-					event.setNewDamage(overflowDMG);
-				} else {
-					event.setNewDamage(0);
-					playerData.remMP(DMGTaken * 1.5);
-					float mpRageModifier = DMGTaken * (0.1f * playerData.getNumberOfAbilitiesEquipped(ModAbilities.MP_RAGE));
-					if (playerData.isAbilityEquipped(ModAbilities.MP_RAGE) && playerData.getMP() > 11) {
-						playerData.addMP(mpRageModifier);
-						PacketHandler.sendTo(new SCSyncPlayerData(player), (ServerPlayer) player);
-					}
-					if (playerData.isAbilityEquipped(ModAbilities.DAMAGE_DRIVE)) {
-						playerData.addDP(DMGTaken * (0.1F * playerData.getNumberOfAbilitiesEquipped(ModAbilities.DAMAGE_DRIVE)));
-						PacketHandler.sendTo(new SCSyncPlayerData(player), (ServerPlayer) player);
+
+				final float ABSORPTION_RATE = 0.50F;
+				final float MP_COST_PER_DAMAGE = 2.0F;
+
+				float damageTaken = event.getNewDamage();
+
+				if (damageTaken > 0 && Float.isFinite(damageTaken)) {
+
+					double mpBefore = playerData.getMP();
+
+					float desiredAbsorption =
+							damageTaken * ABSORPTION_RATE;
+
+					float affordableAbsorption =
+							(float) (mpBefore / MP_COST_PER_DAMAGE);
+
+					float absorbedDamage = Math.min(
+							desiredAbsorption,
+							affordableAbsorption
+					);
+
+					if (absorbedDamage > 0) {
+
+						double mpCost =
+								absorbedDamage * MP_COST_PER_DAMAGE;
+
+						float remainingDamage =
+								damageTaken - absorbedDamage;
+
+						// MP Rage diminishing returns
+						int mpRageStacks =
+								playerData.getNumberOfAbilitiesEquipped(
+										ModAbilities.MP_RAGE
+								);
+
+						double refundMultiplier = switch (mpRageStacks) {
+							case 0 -> 0.0;
+							case 1 -> 0.20;
+							case 2 -> 0.30;
+							case 3 -> 0.40;
+							case 4 -> 0.45;
+							default -> 0.50;
+						};
+
+						// No MP Rage activation while using Reflect.
+						if (playerData.getReflectTicks() > 0) {
+							refundMultiplier = 0.0;
+						}
+
+						double mpRefund = mpCost * refundMultiplier;
+
+						double netMPCost = mpCost - mpRefund;
+
+						// Deduct the actual cost.
+						playerData.setMP(
+								Math.max(0.0, mpBefore - netMPCost)
+						);
+
+						event.setNewDamage(
+								Math.max(0.0F, remainingDamage)
+						);
+
+						PacketHandler.sendTo(
+								new SCSyncPlayerData(player),
+								(ServerPlayer) player
+						);
 					}
 				}
 			}
