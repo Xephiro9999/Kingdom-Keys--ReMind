@@ -6,10 +6,10 @@
   "str_mult": 1,
   "mag_mult": 1,
   "speed_mult": 1.15,
-  "level_up":[ 0, 150, 300, 450, 600, 750, 900 ],
+  "level_up":[ 0, 80, 240, 520, 968, 1528, 2200 ],
   "abilities": [
     "kingdomkeys:ability_fire_boost","kingdomkeys:ability_fire_boost","kingdomkeys:ability_form_boost","kingdomkeys:ability_form_boost","kkremind:ability_trick"
   ],
-  "base_levelup_abilities":[ "", "", "", "", "", "", "" ],
-  "driveform_levelup_abilities":[ "", "", "kkremind:ability_trick", "","kkremind:ability_trick","","kkremind:ability_trick" ]
+  "base_levelup_abilities":[ "", "kingdomkeys:ability_fire_boost", "", "kingdomkeys:ability_fire_boost", "", "kingdomkeys:ability_form_boost", "" ],
+  "driveform_levelup_abilities":[ "", "", "kkremind:ability_trick", "","kkremind:ability_trick","kingdomkeys:ability_form_boost","kkremind:ability_trick" ]
 }
