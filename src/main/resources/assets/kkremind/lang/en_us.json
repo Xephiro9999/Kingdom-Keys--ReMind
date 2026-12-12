@@ -384,6 +384,11 @@
   "ability.ability_rose.desc": "☆Exclusive☆ \nAllows you to summon 2 Shadows to your party.",
   "ability.ability_flame_mirage.name": "Flame Mirage",
   "ability.ability_flame_mirage.desc": "☆Exclusive☆ \nEvade every third incoming attack by teleporting behind the attacker and igniting them. \nEvery seventh successful melee strike triggers an empowered fiery counterattack. \nGrants access to 'Kitsune's Rage' Form.",
+  "ability.ability_trick_0.name": "Trick LV.1",
+  "ability.ability_trick_1.name": "Trick LV.2",
+  "ability.ability_trick_2.name": "Trick LV.3",
+  "ability.ability_trick_3.name": "Trick LV.MAX",
+  "ability.ability_trick.desc": "☆Exclusive☆ \nPress the Action Key to teleport behind the target.",
 
   "shotlock.flame_salvo.name": "Flame Salvo",
   "shotlock.bubble_blaster.name": "Bubble Blaster",
@@ -408,6 +413,7 @@
   "form.form_twilight.name": "Twilight",
   "form.form_regen.name": "????",
   "form.form_draconic_liberation.name": "Draconic Liberation",
+  "form.form_kitsunes_rage.name": "Kitsune's Rage",
 
   "form.form_firestorm.name": "Firestorm",
   "form.form_diamond_dust.name": "Diamond Dust",

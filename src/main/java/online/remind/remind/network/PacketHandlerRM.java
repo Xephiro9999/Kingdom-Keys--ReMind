@@ -42,6 +42,7 @@ public class PacketHandlerRM {
         registrar.playToServer(CSBuyOrganizationPanelPacket.TYPE, CSBuyOrganizationPanelPacket.STREAM_CODEC, CSBuyOrganizationPanelPacket::handle);
         registrar.playToServer(CSGrowthPanelActionPacket.TYPE, CSGrowthPanelActionPacket.STREAM_CODEC, CSGrowthPanelActionPacket::handle);
         registrar.playToServer(InputHandlerRM.CSDarkStepPacket.TYPE, InputHandlerRM.CSDarkStepPacket.STREAM_CODEC, InputHandlerRM.CSDarkStepPacket::handle);
+        registrar.playToServer(InputHandlerRM.CSTrickPacket.TYPE, InputHandlerRM.CSTrickPacket.STREAM_CODEC, InputHandlerRM.CSTrickPacket::handle);
 
 
         registrar.playToClient(

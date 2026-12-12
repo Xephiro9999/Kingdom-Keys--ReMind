@@ -65,6 +65,7 @@ import online.remind.remind.capabilities.GlobalDataRM;
 import online.remind.remind.capabilities.ModDataRM;
 import online.remind.remind.client.sound.ModSoundsRM;
 import online.remind.remind.config.ModConfigs;
+import online.remind.remind.driveform.DriveFormKitsunesRage;
 import online.remind.remind.driveform.ModDriveFormsRM;
 import online.remind.remind.effect.DoomEffect;
 import online.remind.remind.effect.ModMobEffectsRM;
@@ -495,7 +496,8 @@ public class EntityEventsRM {
 				ModDriveFormsRM.SPELLWEAVER.location(),
 				ModDriveFormsRM.BLOOSTLUST.location(),
 				ModDriveFormsRM.EXSOLDIER.location(),
-				ModDriveFormsRM.DRACONIC_LIBERATION.location()
+				ModDriveFormsRM.DRACONIC_LIBERATION.location(),
+				ModDriveFormsRM.KITSUNES_RAGE.location()
 		};
 
 		for (ResourceLocation form : formchanges) {

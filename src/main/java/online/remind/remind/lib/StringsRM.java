@@ -223,6 +223,7 @@ public class StringsRM {
         Exceed = KingdomKeysReMind.MODID+":"+ StringsRM.ABMA_Prefix+"exceed",
         SilenceHeart = KingdomKeysReMind.MODID+":"+ StringsRM.ABMA_Prefix+"silence_heart",
         FlameMirage = KingdomKeysReMind.MODID+":"+ StringsRM.ABMA_Prefix+"flame_mirage",
+        Trick = KingdomKeysReMind.MODID+":"+StringsRM.ABMA_Prefix+"trick",
 
         // Reprisals
         counterHammer = KingdomKeysReMind.MODID+":"+ StringsRM.ABMA_Prefix+"counter_hammer",

@@ -46,11 +46,24 @@ public class InputHandlerRM {
 
 		Player player = event.getHandler().player;
 		PlayerData playerData = event.getHandler().playerData;
-		GlobalDataRM globalData = ModDataRM.getGlobal(player);
+		if (player == null || playerData == null) return;
 
-		if (player == null || playerData == null || globalData == null) {
+		// Trick takes priority over all native ACTION movement abilities.
+		int trickLevel = TrickHandler.getLevel(playerData);
+		/*player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+				"[Trick Client] ACTION | Level: " + trickLevel
+						+ " | Cooldown: " + InputHandler.qrCooldown));*/
+		if (trickLevel > 0) {
+			event.setCanceled(true);
+			if (InputHandler.qrCooldown <= 0) {
+				PacketHandlerRM.sendToServer(new CSTrickPacket());
+				InputHandler.qrCooldown = TrickHandler.getCooldown(trickLevel);
+			}
 			return;
 		}
+
+		GlobalDataRM globalData = ModDataRM.getGlobal(player);
+		if (globalData == null) return;
 
 		/*
 		 * Step movement
@@ -729,5 +742,17 @@ public class InputHandlerRM {
 		public Type<? extends CustomPacketPayload> type() {
 			return TYPE;
 		}
+	}
+	public record CSTrickPacket() implements CustomPacketPayload {
+		public static final Type<CSTrickPacket> TYPE = new Type<>(
+				ResourceLocation.fromNamespaceAndPath(KingdomKeysReMind.MODID, "cs_trick"));
+		public static final StreamCodec<FriendlyByteBuf, CSTrickPacket> STREAM_CODEC =
+				StreamCodec.of((buf, packet) -> {}, buf -> new CSTrickPacket());
+		public static void handle(CSTrickPacket packet, IPayloadContext ctx) {
+			ctx.enqueueWork(() -> {
+				if (ctx.player() instanceof ServerPlayer player) TrickHandler.tryTrick(player);
+			});
+		}
+		@Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 	}
 }

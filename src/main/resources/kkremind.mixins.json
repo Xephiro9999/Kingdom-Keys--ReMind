@@ -8,7 +8,9 @@
     "GuardSkillMixin",
     "KKDriveFormMixin",
     "PartyAllyGoalsMixin",
-    "EntityEventsMixin"
+    "EntityEventsMixin",
+    "FlameMirageDamageMixin",
+    "KitsunesRageRechargeMixin"
   ],
   "client": [],
   "minVersion": "0.8"

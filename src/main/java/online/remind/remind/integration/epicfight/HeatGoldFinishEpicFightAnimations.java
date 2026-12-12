@@ -11,7 +11,7 @@ import yesman.epicfight.world.capabilities.entitypatch.player.ServerPlayerPatch;
 /** Existing EFM actions only; scripted damage belongs to the finish handler. */
 public final class HeatGoldFinishEpicFightAnimations {
     private HeatGoldFinishEpicFightAnimations() {}
-    private static final boolean DEBUG = true; // temporary diagnostic output
+    private static final boolean DEBUG = false; // temporary diagnostic output
 
     public static void playHeatSlash(ServerPlayer player, int phase) {
         play(player, switch (phase) {
