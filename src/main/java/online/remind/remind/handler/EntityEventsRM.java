@@ -360,35 +360,35 @@ public class EntityEventsRM {
 
 		if (playerData != null) {
 
-				if (!playerData.getAbilityMap().containsKey(ModAbilitiesRM.FOCUS_BLOCK.location())) {
-					playerData.addAbility(ModAbilitiesRM.FOCUS_BLOCK.location(), true);
-				}
+			if (!playerData.getAbilityMap().containsKey(ModAbilitiesRM.FOCUS_BLOCK.location())) {
+				playerData.addAbility(ModAbilitiesRM.FOCUS_BLOCK.location(), true);
+			}
 
-				if (!playerData.getAbilityMap().containsKey(ModAbilitiesRM.ROYAL_GUARD.location())) {
-					playerData.addAbility(ModAbilitiesRM.ROYAL_GUARD.location(), true);
-				}
+			if (!playerData.getAbilityMap().containsKey(ModAbilitiesRM.ROYAL_GUARD.location())) {
+				playerData.addAbility(ModAbilitiesRM.ROYAL_GUARD.location(), true);
+			}
 
-				if (!playerData.getAbilityMap().containsKey(ModAbilitiesRM.STOP_BLOCK.location())) {
-					playerData.addAbility(ModAbilitiesRM.STOP_BLOCK.location(), true);
-				}
-
-
-				if (!playerData.getAbilityMap().containsKey(ModAbilitiesRM.BLOCK_REPLENISHER.location())) {
-					playerData.addAbility(ModAbilitiesRM.BLOCK_REPLENISHER.location(), true);
-				}
+			if (!playerData.getAbilityMap().containsKey(ModAbilitiesRM.STOP_BLOCK.location())) {
+				playerData.addAbility(ModAbilitiesRM.STOP_BLOCK.location(), true);
+			}
 
 
-				if (!playerData.getAbilityMap().containsKey(ModAbilitiesRM.COUNTER_HAMMER.location())) {
-					playerData.addAbility(ModAbilitiesRM.COUNTER_HAMMER.location(), true);
-				}
+			if (!playerData.getAbilityMap().containsKey(ModAbilitiesRM.BLOCK_REPLENISHER.location())) {
+				playerData.addAbility(ModAbilitiesRM.BLOCK_REPLENISHER.location(), true);
+			}
 
-				if (!playerData.getAbilityMap().containsKey(ModAbilitiesRM.COUNTER_BLAST.location())) {
-					playerData.addAbility(ModAbilitiesRM.COUNTER_BLAST.location(), true);
-				}
 
-				if (!playerData.getAbilityMap().containsKey(ModAbilitiesRM.COUNTER_RUSH.location())) {
-					playerData.addAbility(ModAbilitiesRM.COUNTER_RUSH.location(), true);
-				}
+			if (!playerData.getAbilityMap().containsKey(ModAbilitiesRM.COUNTER_HAMMER.location())) {
+				playerData.addAbility(ModAbilitiesRM.COUNTER_HAMMER.location(), true);
+			}
+
+			if (!playerData.getAbilityMap().containsKey(ModAbilitiesRM.COUNTER_BLAST.location())) {
+				playerData.addAbility(ModAbilitiesRM.COUNTER_BLAST.location(), true);
+			}
+
+			if (!playerData.getAbilityMap().containsKey(ModAbilitiesRM.COUNTER_RUSH.location())) {
+				playerData.addAbility(ModAbilitiesRM.COUNTER_RUSH.location(), true);
+			}
 
 			// To initialize the toggle feature
 			if (playerData != null && playerData.getAlignment() == Utils.OrgMember.NONE) {
@@ -684,34 +684,34 @@ public class EntityEventsRM {
 	}
 
 	// Helper Method for the Situation Gauge System
-	/*public enum SpellElement {
-		FIRE,
-		BLIZZARD,
-		THUNDER,
-		WATER,
-		AIR,
-		LIGHT,
-		DARK,
-		PHYSICAL,
-		MAGIC,
-		NONE
-	}*/
+    /*public enum SpellElement {
+       FIRE,
+       BLIZZARD,
+       THUNDER,
+       WATER,
+       AIR,
+       LIGHT,
+       DARK,
+       PHYSICAL,
+       MAGIC,
+       NONE
+    }*/
 
-	/*private SpellElement getElement(String spellID){
+    /*private SpellElement getElement(String spellID){
 
-		if (spellID.contains("fire") || spellID.contains("mine")) return SpellElement.FIRE;
-		if (spellID.contains("blizzard")) return SpellElement.BLIZZARD;
-		if (spellID.contains("thunder") ) return SpellElement.THUNDER;
-		if (spellID.contains("water") || spellID.contains("balloon")) return SpellElement.WATER;
-		if (spellID.contains("aero")) return SpellElement.AIR;
-		if (spellID.contains("holy") || spellID.contains("faith") || spellID.contains("light") || spellID.contains("spark")) return SpellElement.LIGHT;
-		if (spellID.contains("ruin") || spellID.contains("comet") || spellID.contains("dark") || spellID.contains("zantetsuken")) return SpellElement.DARK;
-		if (spellID.contains("quick") || spellID.contains("sliding") || spellID.contains("blitz")) return SpellElement.PHYSICAL;
-		if (spellID.contains("cure") || spellID.contains("auto-life") || spellID.contains("regen") || spellID.contains("stop")|| spellID.contains("gravity") || spellID.contains("magnet") || spellID.contains("reflect")) return SpellElement.MAGIC;
+       if (spellID.contains("fire") || spellID.contains("mine")) return SpellElement.FIRE;
+       if (spellID.contains("blizzard")) return SpellElement.BLIZZARD;
+       if (spellID.contains("thunder") ) return SpellElement.THUNDER;
+       if (spellID.contains("water") || spellID.contains("balloon")) return SpellElement.WATER;
+       if (spellID.contains("aero")) return SpellElement.AIR;
+       if (spellID.contains("holy") || spellID.contains("faith") || spellID.contains("light") || spellID.contains("spark")) return SpellElement.LIGHT;
+       if (spellID.contains("ruin") || spellID.contains("comet") || spellID.contains("dark") || spellID.contains("zantetsuken")) return SpellElement.DARK;
+       if (spellID.contains("quick") || spellID.contains("sliding") || spellID.contains("blitz")) return SpellElement.PHYSICAL;
+       if (spellID.contains("cure") || spellID.contains("auto-life") || spellID.contains("regen") || spellID.contains("stop")|| spellID.contains("gravity") || spellID.contains("magnet") || spellID.contains("reflect")) return SpellElement.MAGIC;
 
 
-		return SpellElement.NONE;
-	}*/
+       return SpellElement.NONE;
+    }*/
 
 	@SubscribeEvent
 	public void onRCCast(ReactionCommandCastEvent e) {
@@ -745,50 +745,50 @@ public class EntityEventsRM {
 
 
 				//System.out.println(e.getSpellID());
-				/*String spellID = e.getSpellID().toString();
-				int spellLvl = e.getLevel() + 1;
-				int cureConverterCount = playerData.getNumberOfAbilitiesEquipped(StringsRM.cure_converter);
+             /*String spellID = e.getSpellID().toString();
+             int spellLvl = e.getLevel() + 1;
+             int cureConverterCount = playerData.getNumberOfAbilitiesEquipped(StringsRM.cure_converter);
 
 
 
-				float situationBoost = playerData.getNumberOfAbilitiesEquipped(StringsRM.situationBoost);
-				double situationValue = 5 * spellLvl;*/
-				/*switch (spellID){
-					case "default":
+             float situationBoost = playerData.getNumberOfAbilitiesEquipped(StringsRM.situationBoost);
+             double situationValue = 5 * spellLvl;*/
+             /*switch (spellID){
+                case "default":
                         break;
-					case "kkremind:magic_ultima":
-						situationValue += 10;
-						//System.out.println("Added "+situationValue);
-						break;
-					case "kkremind:warp":
-						situationValue += 10;
-						break;
-					case "kkremind:magic_death":
-						situationValue += 20;
-						break;
-					case "kkremind:magic_auto-life":
-						situationValue = 0;
-						break;
-					case "kkremind:magic_comet":
-						if (spellLvl == 2){
-							situationValue += 5;
-						}
-					case "kingdomkeys:magic_cure":
-						if (playerData.isAbilityEquipped(StringsRM.cure_converter)){
-							situationValue = 35 + ((playerData.getNumberOfAbilitiesEquipped(StringsRM.cure_converter) - 1) * 15);
-							//System.out.println("Cure Converters Equipped: "+cureConverterCount);
-							//System.out.println(situationValue);
-							break;
-						} else {
-							situationValue = 0;
-						}
-						break;
-				}*/
+                case "kkremind:magic_ultima":
+                   situationValue += 10;
+                   //System.out.println("Added "+situationValue);
+                   break;
+                case "kkremind:warp":
+                   situationValue += 10;
+                   break;
+                case "kkremind:magic_death":
+                   situationValue += 20;
+                   break;
+                case "kkremind:magic_auto-life":
+                   situationValue = 0;
+                   break;
+                case "kkremind:magic_comet":
+                   if (spellLvl == 2){
+                      situationValue += 5;
+                   }
+                case "kingdomkeys:magic_cure":
+                   if (playerData.isAbilityEquipped(StringsRM.cure_converter)){
+                      situationValue = 35 + ((playerData.getNumberOfAbilitiesEquipped(StringsRM.cure_converter) - 1) * 15);
+                      //System.out.println("Cure Converters Equipped: "+cureConverterCount);
+                      //System.out.println(situationValue);
+                      break;
+                   } else {
+                      situationValue = 0;
+                   }
+                   break;
+             }*/
 
 
 				//remindData.addSituationSpell(spellID);
-				/*remindData.addSituationValue(situationValue + (situationBoost * 1.25f)); //Magic increase
-				addSituationRCs(player);*/
+             /*remindData.addSituationValue(situationValue + (situationBoost * 1.25f)); //Magic increase
+             addSituationRCs(player);*/
 
 				//System.out.println("Situation Gauge: "+ remindData.getSituationValue());
 				//System.out.println("Situation Spells: "+ remindData.getSituationSpells());
@@ -798,57 +798,57 @@ public class EntityEventsRM {
 					remindData.setStyleTicks(100);
 				}
 
-				/*if (remindData.getSituationValue() >= 100) {
-					Map<SpellElement, Integer> counts = new HashMap<>();
-					for (String s : remindData.getSituationSpells()) {
-						SpellElement element = getElement(s);
-						counts.put(element, counts.getOrDefault(element, 0) + 1);
-					}
+             /*if (remindData.getSituationValue() >= 100) {
+                Map<SpellElement, Integer> counts = new HashMap<>();
+                for (String s : remindData.getSituationSpells()) {
+                   SpellElement element = getElement(s);
+                   counts.put(element, counts.getOrDefault(element, 0) + 1);
+                }
 
-					SpellElement majority = SpellElement.NONE;
-					int highest = 0;
+                SpellElement majority = SpellElement.NONE;
+                int highest = 0;
 
-					for (Map.Entry<SpellElement, Integer> entry : counts.entrySet()) {
-						if (entry.getValue() > highest) {
-							highest = entry.getValue();
-							majority = entry.getKey();
-						}
-					}
-					//System.out.println(majority);
+                for (Map.Entry<SpellElement, Integer> entry : counts.entrySet()) {
+                   if (entry.getValue() > highest) {
+                      highest = entry.getValue();
+                      majority = entry.getKey();
+                   }
+                }
+                //System.out.println(majority);
 
-					switch (majority) {
-						case FIRE:
-							remindData.setStyle(majority.toString());
-							break;
-						case BLIZZARD:
-							remindData.setStyle(majority.toString());
-							break;
-						case THUNDER:
-							remindData.setStyle(majority.toString());
-							break;
-						case WATER:
-							remindData.setStyle(majority.toString());
-							break;
-						case AIR:
-							remindData.setStyle(majority.toString());
-							break;
-						case LIGHT:
-							remindData.setStyle(majority.toString());
-							break;
-						case DARK:
-							remindData.setStyle(majority.toString());
-							break;
-						case PHYSICAL:
-							remindData.setStyle(majority.toString());
-							break;
-						case MAGIC:
-							remindData.setStyle(majority.toString());
-							break;
-						case NONE:
-							remindData.setStyle(majority.toString());
-							break;
-					}
-				}*/
+                switch (majority) {
+                   case FIRE:
+                      remindData.setStyle(majority.toString());
+                      break;
+                   case BLIZZARD:
+                      remindData.setStyle(majority.toString());
+                      break;
+                   case THUNDER:
+                      remindData.setStyle(majority.toString());
+                      break;
+                   case WATER:
+                      remindData.setStyle(majority.toString());
+                      break;
+                   case AIR:
+                      remindData.setStyle(majority.toString());
+                      break;
+                   case LIGHT:
+                      remindData.setStyle(majority.toString());
+                      break;
+                   case DARK:
+                      remindData.setStyle(majority.toString());
+                      break;
+                   case PHYSICAL:
+                      remindData.setStyle(majority.toString());
+                      break;
+                   case MAGIC:
+                      remindData.setStyle(majority.toString());
+                      break;
+                   case NONE:
+                      remindData.setStyle(majority.toString());
+                      break;
+                }
+             }*/
 
 				//PacketHandlerRM.syncGlobalToAllAround(caster, remindData);
 			}
@@ -2127,31 +2127,31 @@ public class EntityEventsRM {
 		if (!(event.getEntity() instanceof ServerPlayer player)) {
 			return;
 		}
-			if (player.hasEffect(ModMobEffectsRM.STONE)) {
-				event.setCanceled(true);
-			}
-			if (player.hasEffect(ModMobEffectsRM.RM_ANIMATION_LOCK)) {
-				event.setCanceled(true);
-			}
-			openFortunaExceedWindow(player);
+		if (player.hasEffect(ModMobEffectsRM.STONE)) {
+			event.setCanceled(true);
+		}
+		if (player.hasEffect(ModMobEffectsRM.RM_ANIMATION_LOCK)) {
+			event.setCanceled(true);
+		}
+		openFortunaExceedWindow(player);
 
-			// Don't count attacking item frames, boats, etc.
-			if (!(event.getTarget() instanceof LivingEntity target)) {
-				return;
-			}
+		// Don't count attacking item frames, boats, etc.
+		if (!(event.getTarget() instanceof LivingEntity target)) {
+			return;
+		}
 
-			// Don't count already-dead entities
-			if (!target.isAlive()) {
-				return;
-			}
+		// Don't count already-dead entities
+		if (!target.isAlive()) {
+			return;
+		}
 
-			GlobalDataRM globalData = ModDataRM.getGlobal(player);
+		GlobalDataRM globalData = ModDataRM.getGlobal(player);
 
-            SGaugeHandler.addNormalAttackContribution(player);
-			SGaugeHandler.addContribution(player,  ResourceLocation.parse("kkremind:normal_attack"), Set.of(),Set.of(),1 );
-			globalData.setStyleTicks(120);
-			globalData.setSCooldownTicks(120);
-			PacketHandlerRM.syncGlobalToAllAround(player, globalData);
+		SGaugeHandler.addNormalAttackContribution(player);
+		SGaugeHandler.addContribution(player,  ResourceLocation.parse("kkremind:normal_attack"), Set.of(),Set.of(),1 );
+		globalData.setStyleTicks(120);
+		globalData.setSCooldownTicks(120);
+		PacketHandlerRM.syncGlobalToAllAround(player, globalData);
 
 	}
 
@@ -2199,23 +2199,23 @@ public class EntityEventsRM {
 
 
 
-	
+
 	@SubscribeEvent
 	public void onDeath(LivingDeathEvent event){
 		GlobalDataRM globalData = ModDataRM.getGlobal(event.getEntity());
 		if (event.getEntity() instanceof Player){
 			Player player = (Player) event.getEntity();
-				if (player.hasEffect(ModMobEffectsRM.AUTO_LIFE)){
-					if(player.getHealth() <= 0){
-						event.setCanceled(true);
-						player.setHealth(0.1F);
-						player.invulnerableTime = 10;
-						player.removeAllEffects();
-						player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 10));
-						player.level().playSound(null, player.blockPosition(), ModSoundsRM.AUTOLIFE.get(), SoundSource.PLAYERS, 1F, 1F);
-					}
+			if (player.hasEffect(ModMobEffectsRM.AUTO_LIFE)){
+				if(player.getHealth() <= 0){
+					event.setCanceled(true);
+					player.setHealth(0.1F);
+					player.invulnerableTime = 10;
+					player.removeAllEffects();
+					player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 10));
+					player.level().playSound(null, player.blockPosition(), ModSoundsRM.AUTOLIFE.get(), SoundSource.PLAYERS, 1F, 1F);
 				}
 			}
+		}
 		// Dream Eater Death Event
 
 	}
@@ -2296,13 +2296,13 @@ public class EntityEventsRM {
 			if (playerData.isAbilityEquipped(ModAbilitiesRM.ADRENALINE)) {
 				if (player.getHealth() - event.getNewDamage() <= player.getMaxHealth() / 4){
 					playerData.getStrengthStat().addModifier("adrenaline", 5, false, false);
-					PacketHandler.sendTo(new SCSyncPlayerData(player), (ServerPlayer) player);				}
+					PacketHandler.sendTo(new SCSyncPlayerData(player), (ServerPlayer) player);          }
 			}
 			// Critical Surge
 			if (playerData.isAbilityEquipped(ModAbilitiesRM.CRITICAL_SURGE)){
 				if (player.getHealth() - event.getNewDamage() <= player.getMaxHealth() / 4){
 					playerData.getMagicStat().addModifier("critical_surge", 5, false, false);
-					PacketHandler.sendTo(new SCSyncPlayerData(player), (ServerPlayer) player);				}
+					PacketHandler.sendTo(new SCSyncPlayerData(player), (ServerPlayer) player);          }
 			}
 			if (player.getHealth() + 1 >= player.getMaxHealth() / 4) {
 				playerData.getStrengthStat().removeModifier("adrenaline");
@@ -2318,7 +2318,16 @@ public class EntityEventsRM {
 				}
 			}
 
-			//Protect Abilities
+			// Flame Mirage - Defensive (before MP Shield)
+			if (player instanceof ServerPlayer serverPlayer) {
+				if (playerData.isAbilityEquipped(ModAbilitiesRM.FLAME_MIRAGE)) {
+					if (FlameMirageHandler.handleIncoming(serverPlayer, event)) {
+						return;
+					}
+				} else {
+					FlameMirageHandler.clearState(serverPlayer);
+				}
+			}
 
 			// MP Shield
 			if (playerData.isAbilityEquipped(ModAbilitiesRM.MP_SHIELD) && playerData.getMP() > 0 && !playerData.getRecharge()) {
@@ -2390,6 +2399,19 @@ public class EntityEventsRM {
 						);
 					}
 				}
+			}
+		}
+
+		// Flame Mirage - Offensive (victim can be any LivingEntity)
+		if (event.getSource().getEntity() instanceof ServerPlayer attacker) {
+			PlayerData attackerData = PlayerData.get(attacker);
+			boolean equipped = attackerData != null
+					&& attackerData.isAbilityEquipped(ModAbilitiesRM.FLAME_MIRAGE);
+			FlameMirageHandler.debugHook(attacker, equipped, event);
+			if (equipped) {
+				FlameMirageHandler.handleOutgoing(attacker, event);
+			} else {
+				FlameMirageHandler.clearState(attacker);
 			}
 		}
 
@@ -2614,18 +2636,18 @@ public class EntityEventsRM {
 						if (!event.getSource().type().msgId().equals("light")){
 							//player.sendSystemMessage(Component.literal("Light Infusion Applied!"));
 							event.getEntity().hurt(KKDamageTypes.getElementalDamage(KKDamageTypes.LIGHT, event.getEntity(), null), (((float) lightBoosts / 2) * dmg));
-							}
 						}
 					}
+				}
 				if (playerData.isAbilityEquipped(ModAbilitiesRM.DARK_INFUSION)){
 					if (!event.getSource().type().msgId().equals("darkness") && !event.getSource().type().msgId().equals("explosion.player")){
 						event.getEntity().hurt(KKDamageTypes.getElementalDamage(KKDamageTypes.DARKNESS, event.getEntity(), null), (((float) darkBoosts / 2) * dmg));
 					}
 				}
 				if (playerData.isAbilityEquipped(ModAbilitiesRM.TWILIGHT_INFUSION)) {
-						event.getEntity().hurt(KKDamageTypes.getElementalDamage(KKDamageTypes.LIGHT, event.getEntity(), null), (((float) darkBoosts / 2) * dmg)/2);
-						event.getEntity().invulnerableTime = 0;
-						event.getEntity().hurt(KKDamageTypes.getElementalDamage(KKDamageTypes.DARKNESS, event.getEntity(), null), (((float) darkBoosts / 2) * dmg)/2);
+					event.getEntity().hurt(KKDamageTypes.getElementalDamage(KKDamageTypes.LIGHT, event.getEntity(), null), (((float) darkBoosts / 2) * dmg)/2);
+					event.getEntity().invulnerableTime = 0;
+					event.getEntity().hurt(KKDamageTypes.getElementalDamage(KKDamageTypes.DARKNESS, event.getEntity(), null), (((float) darkBoosts / 2) * dmg)/2);
 				}
 
 				// Silence Heart
@@ -2668,10 +2690,10 @@ public class EntityEventsRM {
 				float lightBoosts = playerData.getNumberOfAbilitiesEquipped(ModAbilitiesRM.LIGHT_BOOST) * 0.025F;
 				float damage = event.getNewDamage();
 
-					/*
-					System.out.println("Dark Bonus Res? "+darkBoosts);
-					System.out.println("Light Bonus Res? "+lightBoosts);
-					 */
+                /*
+                System.out.println("Dark Bonus Res? "+darkBoosts);
+                System.out.println("Light Bonus Res? "+lightBoosts);
+                 */
 				//System.out.println("Before Negation: "+damage);
 
 
@@ -2682,15 +2704,15 @@ public class EntityEventsRM {
 						damage += (damage * lightBoosts);
 					}
 				}
-				/*
-				if (!event.getSource().getMsgId().equals(DamageTypes.PLAYER_EXPLOSION.toString())){
-					System.out.println("Explosion");
-					damage -= (damage * darkBoosts);
-					if (playerData.isAbilityEquipped(StringsRM.lightBoost)){
-						damage += (damage * lightBoosts);
-					}
-				}
-				 */
+             /*
+             if (!event.getSource().getMsgId().equals(DamageTypes.PLAYER_EXPLOSION.toString())){
+                System.out.println("Explosion");
+                damage -= (damage * darkBoosts);
+                if (playerData.isAbilityEquipped(StringsRM.lightBoost)){
+                   damage += (damage * lightBoosts);
+                }
+             }
+              */
 
 				if (event.getSource().getMsgId().equals(KKResistanceType.light.toString())) {
 					//System.out.println("Light");
@@ -2749,12 +2771,12 @@ public class EntityEventsRM {
 		if(source instanceof LivingEntity livingEntity) {
 			// Stop Block Code? :)
 			if (playerData.isAbilityEquipped(ModAbilitiesRM.STOP_BLOCK)) {
-					if (playerData.getMP() >= 10 && !playerData.getRecharge()) {
-						livingEntity.addEffect(new MobEffectInstance(ModMobEffects.STOP, 60, 2, false, false, false));
-						player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.stop.get(), SoundSource.PLAYERS, 1F, 1F);
+				if (playerData.getMP() >= 10 && !playerData.getRecharge()) {
+					livingEntity.addEffect(new MobEffectInstance(ModMobEffects.STOP, 60, 2, false, false, false));
+					player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.stop.get(), SoundSource.PLAYERS, 1F, 1F);
 
-						playerData.remMP(10);
-					}
+					playerData.remMP(10);
+				}
 			}
 
 			if (playerData.isAbilityEquipped(ModAbilitiesRM.POISON_BLOCK)) {
@@ -2762,7 +2784,7 @@ public class EntityEventsRM {
 			}
 
 			if (playerData.isAbilityEquipped(ModAbilitiesRM.CONFUSION_BLOCK)) {
-					livingEntity.addEffect(new MobEffectInstance(ModMobEffectsRM.CONFUSE, 20 * 5, 1, true, true, true));
+				livingEntity.addEffect(new MobEffectInstance(ModMobEffectsRM.CONFUSE, 20 * 5, 1, true, true, true));
 			}
 		}
 
@@ -2782,7 +2804,7 @@ public class EntityEventsRM {
 
 			PacketHandler.sendTo(new SCSyncPlayerData(player), (ServerPlayer) player);
 		}
-    }
+	}
 
 	// MC XP -> KK EXP
 	@SubscribeEvent

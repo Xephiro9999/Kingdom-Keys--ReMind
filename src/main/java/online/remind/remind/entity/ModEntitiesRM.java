@@ -30,6 +30,7 @@ import online.remind.remind.client.render.reactioncommand.DarkMineEntityRenderer
 import online.remind.remind.client.render.reactioncommand.LightBeamEntityRenderer;
 import online.remind.remind.client.render.shotlock.BioShotEntityRenderer;
 import online.remind.remind.entity.attacks.*;
+import online.remind.remind.entity.effects.FlameMirageAfterimageEntity;
 import online.remind.remind.entity.enemies.*;
 import online.remind.remind.entity.limits.firagaPillarEntity;
 import online.remind.remind.entity.magic.*;
@@ -124,6 +125,19 @@ public class ModEntitiesRM {
 
     public static final Supplier<EntityType<CounterRushCore>> TYPE_COUNTER_RUSH = createEntityType(CounterRushCore::new, MobCategory.MISC,"entity_counter_rush", 1f, 1f);
 
+    // VFX
+    public static final Supplier<EntityType<DreamEaterLevelUpEffectEntity>>
+            TYPE_DREAM_EATER_LEVEL_UP_EFFECT =
+            createEntityType(
+                    DreamEaterLevelUpEffectEntity::new,
+                    MobCategory.MISC,
+                    "dream_eater_level_up_effect",
+                    0.1F,
+                    0.1F
+            );
+
+    public static final Supplier<EntityType<FlameMirageAfterimageEntity>> TYPE_FLAME_MIRAGE_AFTERIMAGE = ENTITIES.register("flame_mirage_afterimage", () -> EntityType.Builder.of(FlameMirageAfterimageEntity::new, MobCategory.MISC).sized(0.6F, 1.8F).clientTrackingRange(8).updateInterval(1).noSave().noSummon().fireImmune().build("kkremind:flame_mirage_afterimage"));
+
     // Dream Eaters
     public static final Item.Properties PROPERTIES = new Item.Properties();
 
@@ -180,15 +194,7 @@ public class ModEntitiesRM {
             );
 
 
-    public static final Supplier<EntityType<DreamEaterLevelUpEffectEntity>>
-            TYPE_DREAM_EATER_LEVEL_UP_EFFECT =
-            createEntityType(
-                    DreamEaterLevelUpEffectEntity::new,
-                    MobCategory.MISC,
-                    "dream_eater_level_up_effect",
-                    0.1F,
-                    0.1F
-            );
+
 
 
     // Enemies
@@ -464,10 +470,8 @@ public class ModEntitiesRM {
                 ZettaflareBeamRenderer::new
         );
 
-        event.registerEntityRenderer(
-                ModEntitiesRM.CROSS_SLASH_EFFECT.get(),
-                CrossSlashEffectRenderer::new
-        );
+        event.registerEntityRenderer(TYPE_FLAME_MIRAGE_AFTERIMAGE.get(), FlameMirageAfterimageRenderer::new);
+        event.registerEntityRenderer(ModEntitiesRM.CROSS_SLASH_EFFECT.get(), CrossSlashEffectRenderer::new);
 
         event.registerEntityRenderer(TYPE_LIGHT_BEAM.get(), LightBeamEntityRenderer::new);
         event.registerEntityRenderer(TYPE_DARK_MINE.get(), DarkMineEntityRenderer::new);

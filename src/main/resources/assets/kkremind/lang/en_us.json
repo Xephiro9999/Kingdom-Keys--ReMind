@@ -382,6 +382,8 @@
   "ability.ability_silence_heart.desc": "☆Exclusive☆ \n[On-hit] Chance to inflict Silence for 5 seconds. Scales with Critical Boost.",
   "ability.ability_rose.name": "Dark Entourage",
   "ability.ability_rose.desc": "☆Exclusive☆ \nAllows you to summon 2 Shadows to your party.",
+  "ability.ability_flame_mirage.name": "Flame Mirage",
+  "ability.ability_flame_mirage.desc": "☆Exclusive☆ \nEvade every third incoming attack by teleporting behind the attacker and igniting them. \nEvery seventh successful melee strike triggers an empowered fiery counterattack. \nGrants access to 'Kitsune's Rage' Form.",
 
   "shotlock.flame_salvo.name": "Flame Salvo",
   "shotlock.bubble_blaster.name": "Bubble Blaster",
@@ -436,6 +438,7 @@
   "item.kkremind.rose_keyblade": "Callous Cavaloir",
   "item.kkremind.union_ultima_l": "Union Ultima Weapon (Upright)",
   "item.kkremind.union_ultima_d": "Union Ultima Weapon (Reversed)",
+  "item.kkremind.kitami": "Kitami",
 
   "item.kkremind.xephiro_keyblade_chain": "Sanguine Gaze Chain",
   "item.kkremind.pureblood_chain": "Pureblood Chain",
@@ -457,6 +460,8 @@
   "item.kkremind.rose_keyblade_chain": "Callous Cavaloir Chain",
   "item.kkremind.union_ultima_l_chain": "Union Ultima Weapon (Upright) Chain",
   "item.kkremind.union_ultima_d_chain": "Union Ultima Weapon (Reversed) Chain",
+
+  "item.kkremind.kitami_chain": "Kitami Chain",
 
   "item.kkremind.aqua_chaplet": "Aqua Chaplet",
   "item.kkremind.heros_glove": "Hero's Glove",

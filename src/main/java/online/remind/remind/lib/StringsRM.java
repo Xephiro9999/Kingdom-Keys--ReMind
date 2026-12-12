@@ -46,6 +46,7 @@ public class StringsRM {
 
         regenForm = StringsRM.DFMA_Prefix+"regen",
         draconicLiberation = StringsRM.DFMA_Prefix+"draconic_liberation",
+        kitsunes_rage = StringsRM.DFMA_Prefix+"kitsunes_rage",
 
         // Magic
         Magic_Haste = StringsRM.MAMA_Prefix+"haste",
@@ -221,6 +222,7 @@ public class StringsRM {
         Regen = KingdomKeysReMind.MODID+":"+ StringsRM.ABMA_Prefix+"regen",
         Exceed = KingdomKeysReMind.MODID+":"+ StringsRM.ABMA_Prefix+"exceed",
         SilenceHeart = KingdomKeysReMind.MODID+":"+ StringsRM.ABMA_Prefix+"silence_heart",
+        FlameMirage = KingdomKeysReMind.MODID+":"+ StringsRM.ABMA_Prefix+"flame_mirage",
 
         // Reprisals
         counterHammer = KingdomKeysReMind.MODID+":"+ StringsRM.ABMA_Prefix+"counter_hammer",

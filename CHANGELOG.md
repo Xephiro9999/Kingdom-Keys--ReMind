@@ -175,4 +175,4 @@ __*Examples*__
   - Gold Rush
   - Heat Slash 1
 - Lv. 3
-  - TBD
+  - [WIP]

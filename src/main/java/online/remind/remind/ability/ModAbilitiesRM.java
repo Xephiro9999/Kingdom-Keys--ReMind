@@ -91,7 +91,8 @@ public class ModAbilitiesRM extends ModAbilities{
         ROSE = register(StringsRM.ABMA_Prefix+"rose", () -> new Ability(ResourceLocation.parse(StringsRM.Rose),0,Ability.AbilityType.SUPPORT, order++)),
         REGEN = register(StringsRM.ABMA_Prefix+"regen", () -> new Ability(ResourceLocation.parse(StringsRM.Regen),0,Ability.AbilityType.SUPPORT, order++)),
         EXCEED = register(StringsRM.ABMA_Prefix+"exceed", () -> new Ability(ResourceLocation.parse(StringsRM.Exceed),0,Ability.AbilityType.ACTION, order++)),
-        SILENCE_HEART = register(StringsRM.ABMA_Prefix+"silence_heart", () -> new Ability(ResourceLocation.parse(StringsRM.SilenceHeart),0,Ability.AbilityType.SUPPORT, order++));
+        SILENCE_HEART = register(StringsRM.ABMA_Prefix+"silence_heart", () -> new Ability(ResourceLocation.parse(StringsRM.SilenceHeart),0,Ability.AbilityType.SUPPORT, order++)),
+        FLAME_MIRAGE = register(StringsRM.ABMA_Prefix+"flame_mirage", () -> new Ability(ResourceLocation.parse(StringsRM.FlameMirage),0,Ability.AbilityType.SUPPORT, order++));
 
 
     // Twilight (Double) Form Exclusive Abilities

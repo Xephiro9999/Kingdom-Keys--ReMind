@@ -184,6 +184,8 @@ public class ModItemsRM{
         unionUltimaLight = ITEMS.register("union_ultima_l", () -> new KeybladeItem(new Item.Properties())),
         unionUltimaDark = ITEMS.register("union_ultima_d", () -> new KeybladeItem(new Item.Properties())),
 
+        kitami = ITEMS.register("kitami", () -> new KeybladeItem(new Item.Properties())),
+
 
         // Keychains
         xephiroKeybladeChain = ITEMS.register("xephiro_keyblade_chain", () -> new KeychainItem()),
@@ -204,6 +206,7 @@ public class ModItemsRM{
         roseKeybladeChain = ITEMS.register("rose_keyblade_chain", () -> new KeychainItem()),
         unionUltimaLightChain = ITEMS.register("union_ultima_l_chain", () -> new KeychainItem()),
         unionUltimaDarkChain = ITEMS.register("union_ultima_d_chain", () -> new KeychainItem()),
+        kitamiChain = ITEMS.register("kitami_chain", () -> new KeychainItem()),
 
 
         // And this is where I'd put my Org Weapons... IF I HAD ONE!
