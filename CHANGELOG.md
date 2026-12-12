@@ -45,6 +45,121 @@
 ---
 
 ---
+
+### New Commissioned Content
+
+#### Keyblade, Kitami
+*Commissioned by AngelDoesStuffs*
+
+An exclusive commissioned Keyblade specializing in Fire-element damage, evasive combat, and rapid repositioning.
+
+Keyblade Stats
+
+---
+
+- Base: 6/3
+- Max: 12/8
+- Reach: 3.5
+
+Abilities:
+- Flame Mirage (Unique)
+- Fire Boost ×2
+- Attack Haste
+- Critical Boost
+
+#### Ability
+***Flame Mirage***
+An offensive and defensive ability that allows the wielder to evade attacks and reposition themselves through fiery illusions.
+
+**Defensive Effect**
+- Activates upon every third eligible incoming hit.
+- Negates the triggering attack's damage.
+- Teleports the wielder behind the attacker.
+- Ignites the attacker for 3 seconds.
+- 5-second internal cooldown.
+
+**Offensive Effect**
+- Activates upon every seventh eligible melee hit.
+- Teleports the wielder behind their target.
+- Converts the triggering attack into Fire damage at 150% of calculated melee damage.
+- Ignites the target for 3 seconds.
+- 2-second internal cooldown.
+
+*Both effects feature fiery particles, afterimages, safe teleportation checks, and party protection. Offensive damage benefits from Fire Boost.*
+
+#### New Drive Form — Kitsune's Rage
+
+An exclusive Drive Form accessible through Flame Mirage, trading conventional magic casting for enhanced Fire-based melee combat and mobility.
+
+***Form Characteristics***
+
+- Converts regular physical melee attacks into Fire-element damage.
+- Grants two additional Fire Boosts.
+- Disables Magic casting.
+- Consumes 3% maximum MP per second while moving.
+- Recovers 2% maximum MP per second after remaining stationary for 2 seconds.
+- Consumes 2% maximum HP per second when moving without MP.
+- Replaces conventional MP Recharge with its unique resource management system.
+- Gains Form Experience by landing hits against eligible hostile enemies, similarly to Valor Form.
+- While transformed, Flame Mirage is enhanced into Inferno Mirage.
+
+Offensive Activation -- Flame Mirage / Inferno Mirage
+
+7 Hits -> 3 Hits
+
+***Defensive Activation***
+
+3 Hits -> 2 Hits
+
+***Damage Multiplier***
+
+150% -> 175%
+
+***Offensive Cooldown***
+
+2s -> 1.5s
+
+***Defensive Cooldown***
+
+5s -> 3s
+
+***Ignition Duration***
+
+3s -> 5s
+
+Inferno Mirage retains all existing Flame Mirage effects while significantly enhancing its offensive and defensive capabilities.
+
+***New Growth Ability — Trick***
+
+An exclusive Growth Ability obtained through leveling Kitsune's Rage.
+
+Trick replaces conventional Dodge Roll with a targeted teleportation ability, allowing the wielder to instantly reposition behind an enemy.
+
+- Maximum targeting range of 12 blocks.
+- Requires line of sight and a safe destination.
+- Leaves behind a fiery afterimage.
+- Consumes MP upon successful activation.
+- Consumes HP instead when MP is insufficient or undergoing MP Recharge.
+- Cannot defeat the wielder through HP consumption.
+- Failed teleportations do not consume resources.
+
+***Growth Ability Progression***
+
+**Level: Cooldown, MP/HP Cost**
+
+Trick I: 3.0s / 50%
+
+Trick II: 2.5s / 25%
+
+Trick III: 2.0s / 15%
+
+Trick IV: 1.5s / 5%
+
+Resource consumption is based on maximum MP or maximum HP, respectively.
+
+---
+
+---
 ### New Spells
 - Protect/Protectra/Protectga
   - Cost: 50 MP
