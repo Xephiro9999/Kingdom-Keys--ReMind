@@ -33,7 +33,7 @@ public class attackCrossSlash extends Magic {
         }
 
         PlayerData playerData = PlayerData.get((Player) caster);
-        if (playerData.getFocus() <= 30){
+        if (playerData.getFocus() < 30){
             player.sendSystemMessage(Component.literal("Not enough Focus!"));
             playerData.addMP(getMagicData().getCost());
             playerData.setMagicCooldownTicks(0);

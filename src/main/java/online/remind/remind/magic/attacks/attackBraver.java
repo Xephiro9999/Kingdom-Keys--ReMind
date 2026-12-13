@@ -33,7 +33,7 @@ public class attackBraver extends Magic {
         }
 
         PlayerData playerData = PlayerData.get((Player) caster);
-        if (playerData.getFocus() <= 20){
+        if (playerData.getFocus() < 20){
             player.sendSystemMessage(Component.literal("Not enough Focus!"));
             playerData.addMP(getMagicData().getCost());
             playerData.setMagicCooldownTicks(0);
