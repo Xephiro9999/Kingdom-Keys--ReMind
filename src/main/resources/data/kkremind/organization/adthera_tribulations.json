@@ -1,0 +1,12 @@
+{
+	"base_stats": {
+		"str": 16,
+		"mag": 2
+	},
+	"description": "Created by CanaliaRose.",
+    "abilities":[
+        "kingdomkeys:ability_berserk_charge",
+        "kingdomkeys:ability_berserk_charge",
+		"kkremind:ability_spellblade"
+    ]
+}

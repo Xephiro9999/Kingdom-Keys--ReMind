@@ -18,6 +18,7 @@
 - **[FIX]** Confuse/Confusera/Confusega no longer affect party members.
 - **[FIX]** Crash when trying to get into someone's POV while in Spectator.
 - **[FIX]** Dark Step no longer stops all momentum.
+- **[FIX]** Braver and Cross-Slash should cast when you have the exact focus needed.
 - **[REWORK / QoL]** NG+ Rewards are now **DATA DRIVEN**! Meaning you can make a datapack to customize NG+'s ability paths! 
   - The files are split as `common.json`, `warrior.json`, `mystic.json`, and `guardian.json`. All can be found in `..\data\kkremind\ng_plus\`
 - **[REWORK]** Steal now can take items from the mob's loot pool alongside munny!
@@ -41,6 +42,19 @@
   - Grants Shell to the user for 30 seconds.
 - Healing Spring
   - Grants Regen to the user for 30 seconds.
+
+---
+
+---
+
+### New Organization XIII Weapon
+
+#### *Adthera Tribulations*, for Lexaeus
+
+- 16/2 Stats
+- Spellblade
+- Berserk Charge x2
+
 
 ---
 

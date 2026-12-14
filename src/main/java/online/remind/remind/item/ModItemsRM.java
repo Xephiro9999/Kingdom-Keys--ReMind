@@ -14,6 +14,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import online.kingdomkeys.kingdomkeys.ability.ModAbilities;
 import online.kingdomkeys.kingdomkeys.item.*;
+import online.kingdomkeys.kingdomkeys.item.organization.AxeSwordItem;
+import online.kingdomkeys.kingdomkeys.item.organization.ChakramItem;
 import online.remind.remind.KingdomKeysReMind;
 import online.remind.remind.ability.ModAbilitiesRM;
 import online.remind.remind.capabilities.GlobalDataRM;
@@ -209,7 +211,9 @@ public class ModItemsRM{
         kitamiChain = ITEMS.register("kitami_chain", () -> new KeychainItem()),
 
 
-        // And this is where I'd put my Org Weapons... IF I HAD ONE!
+        // Org Weapons
+
+        adtheraTribulations = ITEMS.register("adthera_tribulations", () -> new AxeSwordItem()),
 
 
 
