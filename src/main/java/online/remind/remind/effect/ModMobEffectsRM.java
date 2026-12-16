@@ -37,5 +37,6 @@ public class ModMobEffectsRM {
 
 
             EXCEED = MOB_EFFECTS.register("exceed", () -> new ExceedEffect(MobEffectCategory.BENEFICIAL, 0xFF9900)),
-            EXCEED_WINDOW = MOB_EFFECTS.register("exceed_window", () -> new ExceedEffect(MobEffectCategory.BENEFICIAL, 0xFF9900));
+            EXCEED_WINDOW = MOB_EFFECTS.register("exceed_window", () -> new ExceedEffect(MobEffectCategory.BENEFICIAL, 0xFF9900)),
+            TRIGGER_WINDOW = MOB_EFFECTS.register("trigger_window", () -> new HiddenBeneficialEffect(0xFF9900));
 }

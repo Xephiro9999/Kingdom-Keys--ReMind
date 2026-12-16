@@ -1,0 +1,27 @@
+{
+  "cost": 500,
+  "ingredients": [
+    {
+      "material": "kkremind:revolver_chain",
+      "quantity": "1"
+    },
+    {
+      "material": "kingdomkeys:fluorite",
+      "quantity": "3"
+    },
+    {
+      "material": "kingdomkeys:wellspring_shard",
+      "quantity": "5"
+    },
+    {
+      "material": "kingdomkeys:writhing_stone",
+      "quantity": "3"
+    }
+  ],
+  "output": {
+    "type": "keyblade",
+    "item": "kkremind:shear_trigger_chain",
+    "quantity": 1
+  },
+  "tier": 2
+}

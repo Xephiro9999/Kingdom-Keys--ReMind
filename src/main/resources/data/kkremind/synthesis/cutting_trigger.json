@@ -1,0 +1,27 @@
+{
+  "cost": 1000,
+  "ingredients": [
+    {
+      "material": "kkremind:shear_trigger_chain",
+      "quantity": "1"
+    },
+    {
+      "material": "kingdomkeys:damascus",
+      "quantity": "2"
+    },
+    {
+      "material": "kingdomkeys:wellspring_stone",
+      "quantity": "4"
+    },
+    {
+      "material": "kingdomkeys:writhing_stone",
+      "quantity": "3"
+    }
+  ],
+  "output": {
+    "type": "keyblade",
+    "item": "kkremind:cutting_trigger_chain",
+    "quantity": 1
+  },
+  "tier": 3
+}

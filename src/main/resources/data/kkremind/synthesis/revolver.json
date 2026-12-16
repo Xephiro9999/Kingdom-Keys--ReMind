@@ -1,0 +1,23 @@
+{
+  "cost": 250,
+  "ingredients": [
+    {
+      "material": "kingdomkeys:fluorite",
+      "quantity": "2"
+    },
+    {
+      "material": "kingdomkeys:wellspring_shard",
+      "quantity": "4"
+    },
+    {
+      "material": "kingdomkeys:writhing_shard",
+      "quantity": "3"
+    }
+  ],
+  "output": {
+    "type": "keyblade",
+    "item": "kkremind:revolver_chain",
+    "quantity": 1
+  },
+  "tier": 1
+}

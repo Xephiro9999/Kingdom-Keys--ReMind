@@ -85,6 +85,7 @@ import online.remind.remind.panels.OrganizationPanelStatHelper;
 import online.remind.remind.panels.PanelStats;
 import online.remind.remind.reactioncommands.ModReactionCommandsRM;
 import online.remind.remind.reactioncommands.RoseRC;
+import online.remind.remind.reactioncommands.TriggerRC;
 import online.remind.remind.shotlock.OmnislashSequenceHandler;
 import online.remind.remind.styles.SGaugeHandler;
 import online.remind.remind.styles.StyleElement;
@@ -2251,6 +2252,10 @@ public class EntityEventsRM {
 
 	@SubscribeEvent
 	public void hurtPostEvent(LivingDamageEvent.Post event) {
+		if (!event.getEntity().level().isClientSide) {
+			TriggerRC.onMeleeDamage(event);
+		}
+
 		if(event.getEntity() instanceof Player player) {
 			PlayerData playerData = PlayerData.get(player);
 			if(playerData == null)

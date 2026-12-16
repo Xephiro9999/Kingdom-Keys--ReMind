@@ -1,0 +1,31 @@
+{
+  "cost": 2500,
+  "ingredients": [
+    {
+      "material": "kkremind:flame_saber_chain",
+      "quantity": "1"
+    },
+    {
+      "material": "kingdomkeys:adamantite",
+      "quantity": "3"
+    },
+    {
+      "material": "kingdomkeys:wellspring_gem",
+      "quantity": "5"
+    },
+    {
+      "material": "kingdomkeys:writhing_gem",
+      "quantity": "4"
+    },
+    {
+      "material": "kingdomkeys:orichalcum",
+      "quantity": "1"
+    }
+  ],
+  "output": {
+    "type": "keyblade",
+    "item": "kkremind:twin_lance_chain",
+    "quantity": 1
+  },
+  "tier": 5
+}

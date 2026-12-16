@@ -339,7 +339,7 @@
   "ability.ability_counter_rush.name": "Counter Rush",
   "ability.ability_counter_rush.desc": "Upon a successful guard, counter attack with a flurry of blows! Scales with Attack Haste!",
   "ability.ability_squall.name": "Relentless Revolver",
-  "ability.ability_Squall.desc": "☆Exclusive☆ Press the Reaction Command Button at the right time when attacking to deal explosive damage!",
+  "ability.ability_squall.desc": "☆Exclusive☆ \nPress the Reaction Command Button at the right time when attacking to deal explosive damage!",
   "ability.ability_tidus.name": "Zanarkand's Ace",
   "ability.ability_tidus.desc": "☆Exclusive☆ The Spirit of Tidus bursts forth! Gain strength and speed when underwater, additionally you cannot drown!",
   "ability.ability_jecht.name": "Brutal Blitzer",
@@ -641,6 +641,8 @@
   "reactioncommand.kkremind.rc_dark_impulse.name": "Dark Impulse",
   "reactioncommand.kkremind.rc_bloodlust.name": "Bloodlust",
   "reactioncommand.kkremind.rc_ex_soldier.name": "EX-Soldier",
+
+  "reactioncommand.kkremind.rc_trigger.name": "Trigger!",
 
 
   "reactioncommand.kkremind.rc_counter_hammer.name": "Counter Hammer",

@@ -1,0 +1,31 @@
+{
+  "cost": 5000,
+  "ingredients": [
+    {
+      "material": "kkremind:punishment_chain",
+      "quantity": "1"
+    },
+    {
+      "material": "kingdomkeys:electrum",
+      "quantity": "4"
+    },
+    {
+      "material": "kingdomkeys:wellspring_crystal",
+      "quantity": "5"
+    },
+    {
+      "material": "kingdomkeys:writhing_crystal",
+      "quantity": "4"
+    },
+    {
+      "material": "kingdomkeys:orichalcumplus",
+      "quantity": "3"
+    }
+  ],
+  "output": {
+    "type": "keyblade",
+    "item": "kkremind:lion_heart_chain",
+    "quantity": 1
+  },
+  "tier": 7
+}
