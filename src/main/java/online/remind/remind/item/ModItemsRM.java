@@ -210,6 +210,24 @@ public class ModItemsRM{
         unionUltimaDarkChain = ITEMS.register("union_ultima_d_chain", () -> new KeychainItem()),
         kitamiChain = ITEMS.register("kitami_chain", () -> new KeychainItem()),
 
+        // FF Weapons
+
+        // FFVIII, Gunblades
+        revolver = ITEMS.register("revolver", () -> new KeybladeItem(new Item.Properties())),
+        revolverChain = ITEMS.register("revolver_chain", () -> new KeychainItem()),
+        shearTrigger = ITEMS.register("shear_trigger", () -> new KeybladeItem(new Item.Properties())),
+        shearTriggerChain = ITEMS.register("shear_trigger_chain", () -> new KeychainItem()),
+        cuttingTrigger = ITEMS.register("cutting_trigger", () -> new KeybladeItem(new Item.Properties())),
+        cuttingTriggerChain = ITEMS.register("cutting_trigger_chain", () -> new KeychainItem()),
+        flameSaber = ITEMS.register("flame_saber", () -> new KeybladeItem(new Item.Properties())),
+        flameSaberChain = ITEMS.register("flame_saber_chain", () -> new KeychainItem()),
+        twinLance = ITEMS.register("twin_lance", () -> new KeybladeItem(new Item.Properties())),
+        twinLanceChain = ITEMS.register("twin_lance_chain", () -> new KeychainItem()),
+        punishment = ITEMS.register("punishment", () -> new KeybladeItem(new Item.Properties())),
+        punishmentChain = ITEMS.register("punishment_chain", () -> new KeychainItem()),
+        lionHeart = ITEMS.register("lion_heart", () -> new KeybladeItem(new Item.Properties())),
+        lionHeartChain = ITEMS.register("lion_heart_chain", () -> new KeychainItem()),
+
 
         // Org Weapons
 

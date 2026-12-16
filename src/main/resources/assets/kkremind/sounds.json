@@ -341,5 +341,15 @@
         "stream": true
       }
     ]
+  },
+  "gunblade_hit": {
+    "sounds": [
+      "kkremind:gunblade_hit"
+    ]
+  },
+  "gunblade_trigger": {
+    "sounds": [
+      "kkremind:gunblade_trigger"
+    ]
   }
 }

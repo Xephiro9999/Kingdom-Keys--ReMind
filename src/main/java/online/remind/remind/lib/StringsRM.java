@@ -208,7 +208,9 @@ public class StringsRM {
     // Grand Magics
         seekerMine = KingdomKeysReMind.MODID+":"+StringsRM.ABMA_Prefix+"seeker_mine",
 
-        // FF Keyblade Abilities
+        // FF Keyblade/Weapon Abilities
+        Squall = KingdomKeysReMind.MODID+":"+ StringsRM.ABMA_Prefix+"squall",
+
         Tidus = KingdomKeysReMind.MODID+":"+ StringsRM.ABMA_Prefix+"tidus",
         Jecht = KingdomKeysReMind.MODID+":"+ StringsRM.ABMA_Prefix+"jecht",
 
@@ -283,6 +285,8 @@ public class StringsRM {
         RegenRC = KingdomKeysReMind.MODID+":"+StringsRM.RCMA_Prefix+"regen",
         ExceedRC = KingdomKeysReMind.MODID+":"+StringsRM.RCMA_Prefix+"exceed",
         RoseRC = KingdomKeysReMind.MODID+":"+StringsRM.RCMA_Prefix+"rose",
+
+        TriggerRC = KingdomKeysReMind.MODID+":"+StringsRM.RCMA_Prefix+"trigger",
 
         // Limits
 

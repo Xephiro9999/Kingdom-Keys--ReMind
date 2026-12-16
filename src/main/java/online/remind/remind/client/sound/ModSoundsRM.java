@@ -51,6 +51,8 @@ public class ModSoundsRM {
             PROTECT_CAST = registerSound("protect_cast"),
             SHELL_CAST = registerSound("shell_cast"),
             PROTECT_HIT = registerSound("protect_hit"),
+            GUNBLADE_HIT = registerSound("gunblade_hit"),
+            GUNBLADE_TRIGGER = registerSound("gunblade_trigger"),
 
             // Easter Eggs
             FINAL_FLASH = registerSound("final_flash"),

@@ -36,8 +36,8 @@ public class DreamEaterLinkData {
             new LinkEntry("chirithy_cura", "Cura", TYPE_SPIRIT_SKILL, 10, false, ""),
             new LinkEntry("chirithy_aerora", "Aerora", TYPE_SPIRIT_SKILL, 15, false, ""),
             new LinkEntry("chirithy_curaga", "Curaga", TYPE_SPIRIT_SKILL, 20, false, ""),
-            new LinkEntry("chirithy_auto_life", "Auto-Life", TYPE_SPIRIT_SKILL, 25, false, ""),
             new LinkEntry("chirithy_aeroga", "Aeroga", TYPE_SPIRIT_SKILL, 35, false, ""),
+            new LinkEntry("chirithy_auto_life", "Auto-Life", TYPE_SPIRIT_SKILL, 50, false, ""),
 
             // Guardian/passive support abilities.
             new LinkEntry("chirithy_hp_boost", "HP Boost", TYPE_GRANTED_ABILITY, 5, true, HP_BOOST),

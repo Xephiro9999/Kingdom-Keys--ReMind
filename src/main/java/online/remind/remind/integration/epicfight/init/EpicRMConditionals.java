@@ -166,6 +166,7 @@ public class EpicRMConditionals {
                             true
                     )
             );
+    
 
     public static final DeferredConditional EX_SOLDIER_STYLE =
             CONDITIONALS.registerConditional(

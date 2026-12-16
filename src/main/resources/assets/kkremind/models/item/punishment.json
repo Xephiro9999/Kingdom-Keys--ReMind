@@ -1,0 +1,132 @@
+{
+  "loader": "neoforge:obj",
+  "model": "kkremind:models/item/ff_weapon/punishment.obj",
+  "automatic_culling": false,
+  "shade_quads": true,
+  "flip_v": false,
+  "textures": {
+    "layer0": "kkremind:item/ff_weapons/punishment",
+    "particle": "kkremind:item/ff_weapons/punishment"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        -5,
+        90,
+        90
+      ],
+      "translation": [
+        4.5,
+        16.25,
+        3.5
+      ],
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        -5,
+        -90,
+        -90
+      ],
+      "translation": [
+        -4.5,
+        16.25,
+        3.5
+      ],
+      "scale": [
+        0.65,
+        0.65,
+        0.65
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        90,
+        65
+      ],
+      "translation": [
+        0,
+        8,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        65
+      ],
+      "translation": [
+        0,
+        8,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "gui": {
+      "rotation": [
+        0,
+        0,
+        45
+      ],
+      "translation": [
+        2,
+        2,
+        2
+      ],
+      "scale": [
+        0.28,
+        0.28,
+        0.28
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        2,
+        5,
+        2
+      ],
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        45
+      ],
+      "translation": [
+        2,
+        2,
+        2
+      ],
+      "scale": [
+        0.28,
+        0.28,
+        0.28
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "values": [
+    "kkremind:revolver_chain",
+    "kkremind:shear_trigger_chain",
+    "kkremind:cutting_trigger_chain",
+    "kkremind:flame_saber_chain",
+    "kkremind:twin_lance_chain",
+    "kkremind:punishment_chain"
+  ],
+  "replace": false
+}

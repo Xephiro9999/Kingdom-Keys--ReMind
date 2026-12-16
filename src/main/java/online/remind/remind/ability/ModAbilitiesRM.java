@@ -82,6 +82,8 @@ public class ModAbilitiesRM extends ModAbilities{
         TWILIGHT_INFUSION = register(StringsRM.ABMA_Prefix+"twilight_infusion", () -> new Ability(ResourceLocation.parse(StringsRM.twilightInfusion), 0, Ability.AbilityType.SUPPORT, order++)),
 
         // Weapon Exclusive Abilities
+        SQUALL = register(StringsRM.ABMA_Prefix+"squall", () -> new Ability(ResourceLocation.parse(StringsRM.Squall),0,Ability.AbilityType.ACTION, order++)),
+
         TIDUS = register(StringsRM.ABMA_Prefix+"tidus", () -> new Ability(ResourceLocation.parse(StringsRM.Tidus),3,Ability.AbilityType.SUPPORT, order++)),
         JECHT = register(StringsRM.ABMA_Prefix+"jecht", () -> new Ability(ResourceLocation.parse(StringsRM.Jecht),3,Ability.AbilityType.SUPPORT, order++)),
 

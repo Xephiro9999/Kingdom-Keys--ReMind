@@ -338,6 +338,8 @@
   "ability.ability_counter_blast.desc": "Upon a successful guard, counter attack with a burst! Scales with Max MP!",
   "ability.ability_counter_rush.name": "Counter Rush",
   "ability.ability_counter_rush.desc": "Upon a successful guard, counter attack with a flurry of blows! Scales with Attack Haste!",
+  "ability.ability_squall.name": "Relentless Revolver",
+  "ability.ability_Squall.desc": "☆Exclusive☆ Press the Reaction Command Button at the right time when attacking to deal explosive damage!",
   "ability.ability_tidus.name": "Zanarkand's Ace",
   "ability.ability_tidus.desc": "☆Exclusive☆ The Spirit of Tidus bursts forth! Gain strength and speed when underwater, additionally you cannot drown!",
   "ability.ability_jecht.name": "Brutal Blitzer",
@@ -468,6 +470,22 @@
   "item.kkremind.union_ultima_d_chain": "Union Ultima Weapon (Reversed) Chain",
 
   "item.kkremind.kitami_chain": "Kitami Chain",
+
+  "item.kkremind.revolver": "Revolver",
+  "item.kkremind.shear_trigger": "Shear Trigger",
+  "item.kkremind.cutting_trigger": "Cutting Trigger",
+  "item.kkremind.flame_saber": "Flame Saber",
+  "item.kkremind.twin_lance": "Twin Lance",
+  "item.kkremind.punishment": "Punishment",
+  "item.kkremind.lion_heart": "Lion Heart",
+
+  "item.kkremind.revolver_chain": "Revolver Chain",
+  "item.kkremind.shear_trigger_chain": "Shear Trigger Chain",
+  "item.kkremind.cutting_trigger_chain": "Cutting Trigger Chain",
+  "item.kkremind.flame_saber_chain": "Flame Saber Chain",
+  "item.kkremind.twin_lance_chain": "Twin Lance Chain",
+  "item.kkremind.punishment_chain": "Punishment Chain",
+  "item.kkremind.lion_heart_chain": "Lion Heart Chain",
 
 
 

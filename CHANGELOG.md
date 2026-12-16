@@ -15,6 +15,7 @@
 - **[FIX?]** Aerial Slam RC not showing consistently on Servers.
 - **[FIX]** Walker Abilities should work better and more consistently.
 - **[FIX]** Komory Bat no longer has ESP/Wall Hacks.
+- **[FIX]** Komory Bat will now wander instead of stay above the summoner.
 - **[FIX]** Confuse/Confusera/Confusega no longer affect party members.
 - **[FIX]** Crash when trying to get into someone's POV while in Spectator.
 - **[FIX]** Dark Step no longer stops all momentum.
@@ -23,6 +24,7 @@
   - The files are split as `common.json`, `warrior.json`, `mystic.json`, and `guardian.json`. All can be found in `..\data\kkremind\ng_plus\`
 - **[REWORK]** Steal now can take items from the mob's loot pool alongside munny!
 - **[CHANGE]** Spellblade has a better visual now.
+- **[ADJUST]** Chirithy now learns Auto-Life at level 50.
 - **[ADDED]** Tonberry Spawn Egg
 - **[ADDED]** Cactuar Spawn Egg
 
