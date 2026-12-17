@@ -5,7 +5,10 @@
     "kkremind:cutting_trigger_chain",
     "kkremind:flame_saber_chain",
     "kkremind:twin_lance_chain",
-    "kkremind:punishment_chain"
+    "kkremind:punishment_chain",
+    "kkremind:lion_heart_chain",
+    "kingdomkeys:sleeping_lion_chain",
+    "kingdomkeys:lionheart_chain"
   ],
   "replace": false
 }

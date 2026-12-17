@@ -49,6 +49,28 @@
 
 ---
 
+### New Weapons
+*Yes, not keyblades, -weapons-.*
+
+Squall's Gunblades from ***FINAL FANTASY VIII*** are here!
+
+They all come with the ability **Gunblade Specialist**, which allows you to pull the trigger as you strike to deal 50% more damage.
+
+The following Gunblades were added:
+- Revolver
+- Shear Trigger
+- Cutting Trigger
+- Flame Saber
+- Twin Lance
+- Punishment
+- Lion Heart
+
+Use Revolver to synth the next one up and so on! And each is stronger than the last.
+
+---
+
+---
+
 ### New Organization XIII Weapon
 
 #### *Adthera Tribulations*, for Lexaeus
@@ -176,6 +198,7 @@ Resource consumption is based on maximum MP or maximum HP, respectively.
 ---
 
 ---
+
 ### New Spells
 - Protect/Protectra/Protectga
   - Cost: 50 MP
@@ -194,6 +217,11 @@ Resource consumption is based on maximum MP or maximum HP, respectively.
 - Shell
   - Reduces incoming damage from Magic by a % scaling with tier. (10%/15%/20%)
   - Reduces incoming healing from any source by a % scaling with tier. (20%/25%/30%)
+- Frog
+  - Turns afflicted into a frog and reduces their damage dealt by 90% and damage taken by 50%!
+  - Players affected cannot use magic in this state.
+
+
 ---
 
 ---

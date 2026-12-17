@@ -23,6 +23,7 @@ public class ModMobEffectsRM {
             DOOM = MOB_EFFECTS.register("doom", () -> new DoomEffect(MobEffectCategory.HARMFUL, 0xFFFFFF)),
             PROTECT = MOB_EFFECTS.register("protect", () -> new ProtectEffect(MobEffectCategory.BENEFICIAL, 0xFFFFFF)),
             SHELL = MOB_EFFECTS.register("shell", () -> new ShellEffect(MobEffectCategory.BENEFICIAL, 0xFFFFFF)),
+            FROG = MOB_EFFECTS.register("frog", () -> new FrogEffect(MobEffectCategory.HARMFUL, 0x659B38)),
 
 
 

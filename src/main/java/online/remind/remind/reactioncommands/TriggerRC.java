@@ -37,9 +37,8 @@ public class TriggerRC extends ReactionCommand {
     private static final ResourceLocation HIT_SOUND =
             ResourceLocation.fromNamespaceAndPath(KingdomKeysReMind.MODID, "gunblade_trigger");
 
-    private static final int WINDOW_TICKS = 10;
+    private static final int WINDOW_TICKS = 5;
     private static final float BONUS_MULTIPLIER = 0.50F;
-    private static final double MAX_DISTANCE_SQR = 36.0D;
     private static final boolean DEBUG = true;
 
     private static final Set<String> GUNBLADES = Set.of(
