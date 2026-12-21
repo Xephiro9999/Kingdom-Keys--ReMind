@@ -180,6 +180,9 @@
   "item.kkremind.flare_spell": "Flare Spell",
   "item.kkremind.zettaflare_spell": "Zettaflare Spell",
   "item.kkremind.recall_spell": "Recall Spell",
+  "magic.kkremind.magic_sleep.name": "Sleep",
+  "magic.kkremind.magic_sleepra.name": "Sleepra",
+  "magic.kkremind.magic_sleepga.name": "Sleepga",
 
   "item.kkremind.braver_attack": "Braver Command",
   "magic.kkremind.attack_braver.name": "Braver",
@@ -250,6 +253,10 @@
   "item.kkremind.shell_spell": "Shell Spell",
   "item.kkremind.shellra_spell": "Shellra Spell",
   "item.kkremind.shellga_spell": "Shellga Spell",
+
+  "item.kkremind.sleep_spell": "Sleep Spell",
+  "item.kkremind.sleep1_spell": "Sleepra Spell",
+  "item.kkremind.sleep2_spell": "Sleepga Spell",
 
   "item.kkremind.chefs_knife": "Chef's Knife",
   "item.kkremind.cactuar_needle": "Cactuar Needle",
@@ -689,6 +696,7 @@
   "effect.kkremind.auto_life": "Auto-Life",
   "effect.kkremind.stone": "Stone",
   "effect.kkremind.confuse": "Confuse",
+  "effect.kkremind.sleep": "Sleep",
   "effect.kkremind.exceed": "Exceed",
   "effect.kkremind.doom": "Doom",
   "effect.kkremind.protect": "Protect",

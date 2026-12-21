@@ -99,6 +99,11 @@ public class ModMagicsRM {
 		CONFUSERA = register("magic_confusera", () -> new magicConfuse(ResourceLocation.fromNamespaceAndPath(KingdomKeysReMind.MODID, "magic_confusera"), false, 1, null)),
 		CONFUSEGA = register("magic_confusega", () -> new magicConfuse(ResourceLocation.fromNamespaceAndPath(KingdomKeysReMind.MODID, "magic_confusega"), false, 2, null)),
 
+		// Sleep
+		SLEEP = register("magic_sleep", () -> new magicSleep(ResourceLocation.fromNamespaceAndPath(KingdomKeysReMind.MODID, "magic_sleep"), false, 0, null)),
+		SLEEPRA = register("magic_sleepra", () -> new magicSleep(ResourceLocation.fromNamespaceAndPath(KingdomKeysReMind.MODID, "magic_sleepra"), false, 1, null)),
+		SLEEPGA = register("magic_sleepga", () -> new magicSleep(ResourceLocation.fromNamespaceAndPath(KingdomKeysReMind.MODID, "magic_sleepga"), false, 2, null)),
+
 		STEAL = register("magic_steal", () -> new magicSteal(ResourceLocation.fromNamespaceAndPath(KingdomKeysReMind.MODID, "magic_steal"), false, 0, null)),
 
 		// TODO: Add BBS/DDD Attack Commands and FF Related Commands

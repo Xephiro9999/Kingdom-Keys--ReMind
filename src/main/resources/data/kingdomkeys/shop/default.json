@@ -1327,6 +1327,7 @@
   {"item": "kkremind:silence_spell", "condition": "all", "amount": 1, "tier": 2, "cost": 500},
   {"item": "kkremind:shell_spell", "condition": "all", "amount": 1, "tier": 3, "cost": 1500},
   {"item": "kkremind:protect_spell", "condition": "all", "amount": 1, "tier": 3, "cost": 1500},
+  {"item": "kkremind:sleep_spell", "condition": "all", "amount": 1, "tier": 3, "cost": 2500},
   {"item": "kkremind:berserk_spell", "condition": "all", "amount": 1, "tier": 5, "cost": 5000},
   {"item": "kkremind:slot_releaser", "condition": "all", "amount": 1, "tier": 6, "cost": 10000},
   {

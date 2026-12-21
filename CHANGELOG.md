@@ -208,6 +208,9 @@ Resource consumption is based on maximum MP or maximum HP, respectively.
 - Shell/Shellra/Shellga
   - Cost: 50 MP
   - Grants Shell Status Effect for (10/20/30 + 10% MAG) Seconds.
+- Sleep/Sleepra/Sleepga
+  - Cost: 10/13/16 MP
+  - Inflicts the Sleep Status Effect in a AoE (3/6/9) for (2s/2.5s/3s + 10% MAG) seconds.
 ---
 
 ---
@@ -222,6 +225,9 @@ Resource consumption is based on maximum MP or maximum HP, respectively.
 - Frog
   - Turns afflicted into a frog and reduces their damage dealt by 90% and increases damage taken by 50%!
   - Players affected cannot use magic in this state.
+- Sleep
+  - Sleeping targets are immobilized and unable to attack, use magic, items, or execute RCs, Limits, and Shotlocks.
+  - Sleeping targets receive more inflicted damage (25%/50%/100%), but they are immediately woken up.
 
 
 ---

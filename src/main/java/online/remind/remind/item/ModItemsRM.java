@@ -91,6 +91,9 @@ public class ModItemsRM{
         shellSpell = ITEMS.register("shell_spell", () -> new RMMagicSpellItem(new Item.Properties(), ModMagicsRM.SHELL.location())),
         shellraSpell = ITEMS.register("shellra_spell", () -> new RMMagicSpellItem(new Item.Properties(), ModMagicsRM.SHELLRA.location())),
         shellgaSpell = ITEMS.register("shellga_spell", () -> new RMMagicSpellItem(new Item.Properties(), ModMagicsRM.SHELLGA.location())),
+        sleepSpell = ITEMS.register("sleep_spell", () -> new RMMagicSpellItem(new Item.Properties(), ModMagicsRM.SLEEP.location())),
+        sleepraSpell = ITEMS.register("sleep1_spell", () -> new RMMagicSpellItem(new Item.Properties(), ModMagicsRM.SLEEPRA.location())),
+        sleepgaSpell = ITEMS.register("sleep2_spell", () -> new RMMagicSpellItem(new Item.Properties(), ModMagicsRM.SLEEPGA.location())),
 
 
 

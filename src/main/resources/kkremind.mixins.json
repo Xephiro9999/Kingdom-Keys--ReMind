@@ -10,7 +10,10 @@
     "PartyAllyGoalsMixin",
     "EntityEventsMixin",
     "FlameMirageDamageMixin",
-    "KitsunesRageRechargeMixin"
+    "KitsunesRageRechargeMixin",
+    "SleepMovementMixin",
+    "SleepMobAiMixin",
+    "SleepShotlockMixin"
   ],
   "client": [],
   "minVersion": "0.8"
