@@ -1,5 +1,5 @@
 {
-  "cost": 3500,
+  "cost": 1000,
   "ingredients": [
     {
       "material": "kkremind:twin_lance_chain",
@@ -20,6 +20,10 @@
     {
       "material": "kingdomkeys:orichalcum",
       "quantity": "3"
+    },
+    {
+      "material": "kkremind:chefs_knife",
+      "quantity": "1"
     }
   ],
   "output": {

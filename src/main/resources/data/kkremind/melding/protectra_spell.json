@@ -1,0 +1,11 @@
+{
+  "cost": 0,
+  "ingredient1": "kkremind:protect_spell",
+  "ingredient2": "kkremind:protect_spell",
+  "output": {
+    "type": "item",
+    "item": "kkremind:protectra_spell",
+    "quantity": 1
+  },
+  "tier": 4
+}

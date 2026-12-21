@@ -5,7 +5,7 @@
   "cycles": {
     "1": {
       "abilities": [
-        {"id": "kingdomkeys:ability_synch_blade", "unique": true}
+        {"id": "kingdomkeys:ability_adrenaline", "unique": true}
       ]
     },
     "2": {
@@ -31,6 +31,11 @@
     "6": {
       "abilities": [
         {"id": "kingdomkeys:ability_critical_boost", "unique": false}
+      ]
+    },
+    "7": {
+      "abilities": [
+        {"id": "kingdomkeys:ability_berserk_charge", "unique": false}
       ]
     }
   }

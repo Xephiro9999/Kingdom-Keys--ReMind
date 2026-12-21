@@ -54,7 +54,9 @@
 
 Squall's Gunblades from ***FINAL FANTASY VIII*** are here!
 
-They all come with the ability **Gunblade Specialist**, which allows you to pull the trigger as you strike to deal 50% more damage.
+They all come with the ability **Gunblade Specialist**, which allows you to pull the trigger as you strike to deal 50% more damage. 
+
+Please note, the timing for the Reaction Command is VERY tight for a reason. To promote skillful timing.
 
 The following Gunblades were added:
 - Revolver
@@ -218,7 +220,7 @@ Resource consumption is based on maximum MP or maximum HP, respectively.
   - Reduces incoming damage from Magic by a % scaling with tier. (10%/15%/20%)
   - Reduces incoming healing from any source by a % scaling with tier. (20%/25%/30%)
 - Frog
-  - Turns afflicted into a frog and reduces their damage dealt by 90% and damage taken by 50%!
+  - Turns afflicted into a frog and reduces their damage dealt by 90% and increases damage taken by 50%!
   - Players affected cannot use magic in this state.
 
 

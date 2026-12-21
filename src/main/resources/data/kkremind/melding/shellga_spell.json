@@ -1,0 +1,11 @@
+{
+  "cost": 0,
+  "ingredient1": "kkremind:shellra_spell",
+  "ingredient2": "kkremind:shellra_spell",
+  "output": {
+    "type": "item",
+    "item": "kkremind:shellga_spell",
+    "quantity": 1
+  },
+  "tier": 6
+}

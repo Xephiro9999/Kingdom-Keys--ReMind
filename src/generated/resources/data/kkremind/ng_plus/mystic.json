@@ -32,6 +32,11 @@
       "abilities": [
         {"id": "kkremind:ability_mp_shield", "unique": true}
       ]
+    },
+    "7": {
+      "abilities": [
+        {"id": "kkremind:ability_mp_walker", "unique": true}
+      ]
     }
   }
 }
