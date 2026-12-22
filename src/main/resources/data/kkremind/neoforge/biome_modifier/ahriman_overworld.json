@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#kkremind:ahriman_overworld",
+  "spawners": {
+    "type": "kkremind:ahriman",
+    "weight": 10,
+    "minCount": 1,
+    "maxCount": 2
+  }
+}

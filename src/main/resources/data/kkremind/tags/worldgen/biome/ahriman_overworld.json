@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:is_overworld"
+  ],
+  "remove": [
+    "minecraft:dripstone_caves",
+    "minecraft:deep_dark"
+  ]
+}

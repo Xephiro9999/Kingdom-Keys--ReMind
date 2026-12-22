@@ -198,6 +198,19 @@ public class ModEntitiesRM {
 
 
     // Enemies
+    // RM_FF_ENEMIES_BEGIN
+    public static final DeferredHolder<EntityType<?>, EntityType<BiteBugEntity>> TYPE_BITE_BUG = ENTITIES.register("bite_bug", () -> EntityType.Builder.<BiteBugEntity>of(BiteBugEntity::new, MobCategory.MONSTER).sized(1F, 1.75F).clientTrackingRange(10).updateInterval(2).build("bite_bug"));
+    public static final Supplier<Item> BITE_BUG_SPAWN_EGG = ITEMS.register("bite_bug_spawn_egg", () -> new DeferredSpawnEggItem(TYPE_BITE_BUG, 0x435B91, 0x9684B3, new Item.Properties()));
+    public static final DeferredHolder<EntityType<?>, EntityType<TouchMeEntity>> TYPE_TOUCH_ME = ENTITIES.register("touch_me", () -> EntityType.Builder.<TouchMeEntity>of(TouchMeEntity::new, MobCategory.MONSTER).sized(0.95F, 1.65F).clientTrackingRange(10).updateInterval(2).build("touch_me"));
+    public static final Supplier<Item> TOUCH_ME_SPAWN_EGG = ITEMS.register("touch_me_spawn_egg", () -> new DeferredSpawnEggItem(TYPE_TOUCH_ME, 0x66753D, 0x519E88, new Item.Properties()));
+    public static final DeferredHolder<EntityType<?>, EntityType<CoeurlEntity>> TYPE_COEURL = ENTITIES.register("coeurl", () -> EntityType.Builder.<CoeurlEntity>of(CoeurlEntity::new, MobCategory.MONSTER).sized(1.65F, 1.6F).clientTrackingRange(10).updateInterval(2).build("coeurl"));
+    public static final Supplier<Item> COEURL_SPAWN_EGG = ITEMS.register("coeurl_spawn_egg", () -> new DeferredSpawnEggItem(TYPE_COEURL, 0xB29A63, 0x4C433F, new Item.Properties()));
+    public static final DeferredHolder<EntityType<?>, EntityType<AhrimanEntity>> TYPE_AHRIMAN = ENTITIES.register("ahriman", () -> EntityType.Builder.<AhrimanEntity>of(AhrimanEntity::new, MobCategory.MONSTER).sized(1.15F, 1.8F).clientTrackingRange(10).updateInterval(2).build("ahriman"));
+    public static final Supplier<Item> AHRIMAN_SPAWN_EGG = ITEMS.register("ahriman_spawn_egg", () -> new DeferredSpawnEggItem(TYPE_AHRIMAN, 0x4D405E, 0x96AED4, new Item.Properties()));
+    public static final DeferredHolder<EntityType<?>, EntityType<MalboroEntity>> TYPE_MALBORO = ENTITIES.register("malboro", () -> EntityType.Builder.<MalboroEntity>of(MalboroEntity::new, MobCategory.MONSTER).sized(5.1F, 5.8F).clientTrackingRange(10).updateInterval(2).build("malboro"));
+    public static final Supplier<Item> MALBORO_SPAWN_EGG = ITEMS.register("malboro_spawn_egg", () -> new DeferredSpawnEggItem(TYPE_MALBORO, 0x526C39, 0xAA9561, new Item.Properties()));
+    public static final DeferredHolder<EntityType<?>, EntityType<BehemothEntity>> TYPE_BEHEMOTH = ENTITIES.register("behemoth", () -> EntityType.Builder.<BehemothEntity>of(BehemothEntity::new, MobCategory.MONSTER).sized(5.8F, 5.5F).clientTrackingRange(10).updateInterval(2).build("behemoth"));
+    public static final Supplier<Item> BEHEMOTH_SPAWN_EGG = ITEMS.register("behemoth_spawn_egg", () -> new DeferredSpawnEggItem(TYPE_BEHEMOTH, 0x594365, 0xBAA5AB, new Item.Properties()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<CactuarEntity>> TYPE_CACTUAR =
             ENTITIES.register("cactuar", () ->
@@ -418,6 +431,12 @@ public class ModEntitiesRM {
 
     @OnlyIn(Dist.CLIENT)
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(TYPE_BITE_BUG.get(), BiteBugRenderer::new);
+        event.registerEntityRenderer(TYPE_TOUCH_ME.get(), TouchMeRenderer::new);
+        event.registerEntityRenderer(TYPE_COEURL.get(), CoeurlRenderer::new);
+        event.registerEntityRenderer(TYPE_AHRIMAN.get(), AhrimanRenderer::new);
+        event.registerEntityRenderer(TYPE_MALBORO.get(), MalboroRenderer::new);
+        event.registerEntityRenderer(TYPE_BEHEMOTH.get(), BehemothRenderer::new);
 
         event.registerEntityRenderer(TYPE_HOLY.get(), HolyEntityRenderer::new);
         event.registerEntityRenderer(TYPE_RUIN.get(), RuinEntityRenderer::new);
@@ -514,6 +533,12 @@ public class ModEntitiesRM {
 
     @SubscribeEvent
     public static void registerAttributes(EntityAttributeCreationEvent event){
+        event.put(TYPE_BITE_BUG.get(), BiteBugEntity.createAttributes().build());
+        event.put(TYPE_TOUCH_ME.get(), TouchMeEntity.createAttributes().build());
+        event.put(TYPE_COEURL.get(), CoeurlEntity.createAttributes().build());
+        event.put(TYPE_AHRIMAN.get(), AhrimanEntity.createAttributes().build());
+        event.put(TYPE_MALBORO.get(), MalboroEntity.createAttributes().build());
+        event.put(TYPE_BEHEMOTH.get(), BehemothEntity.createAttributes().build());
         event.put(TYPE_CHIRITHY.get(), ChirithyEntity.registerAttributes().build());
         event.put(TYPE_MEOW_WOW.get(), MeowWowEntity.createAttributes().build());
         event.put(TYPE_KOMORY_BAT.get(), KomoryBatEntity.createAttributes().build());
@@ -539,4 +564,15 @@ public class ModEntitiesRM {
         event.put(TYPE_DARK_FLAN.get(), FlanEntity.createAttributes().build());
     }
 
+    @SubscribeEvent
+    public static void registerPackEggs(net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey().equals(net.minecraft.world.item.CreativeModeTabs.SPAWN_EGGS)) {
+            event.accept(BITE_BUG_SPAWN_EGG.get());
+            event.accept(TOUCH_ME_SPAWN_EGG.get());
+            event.accept(COEURL_SPAWN_EGG.get());
+            event.accept(AHRIMAN_SPAWN_EGG.get());
+            event.accept(MALBORO_SPAWN_EGG.get());
+            event.accept(BEHEMOTH_SPAWN_EGG.get());
+        }
+    }
 }

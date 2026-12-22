@@ -716,7 +716,17 @@
 
   "magic.kkremind.ported.notice": "This magic has now been ported to Kingdom Keys, unequip it to get the new spell.",
 
-  "kkremind.gui.menu.style.xephiro": "Xephiro"
-
-
+  "kkremind.gui.menu.style.xephiro": "Xephiro",
+  "entity.kkremind.bite_bug": "Bite Bug",
+  "item.kkremind.bite_bug_spawn_egg": "Bite Bug Spawn Egg",
+  "entity.kkremind.touch_me": "Touch Me",
+  "item.kkremind.touch_me_spawn_egg": "Touch Me Spawn Egg",
+  "entity.kkremind.coeurl": "Coeurl",
+  "item.kkremind.coeurl_spawn_egg": "Coeurl Spawn Egg",
+  "entity.kkremind.ahriman": "Ahriman",
+  "item.kkremind.ahriman_spawn_egg": "Ahriman Spawn Egg",
+  "entity.kkremind.malboro": "Malboro",
+  "item.kkremind.malboro_spawn_egg": "Malboro Spawn Egg",
+  "entity.kkremind.behemoth": "Behemoth",
+  "item.kkremind.behemoth_spawn_egg": "Behemoth Spawn Egg"
 }

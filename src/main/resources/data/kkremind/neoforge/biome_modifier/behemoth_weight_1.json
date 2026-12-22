@@ -1,0 +1,13 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "minecraft:savanna_plateau",
+    "minecraft:snowy_plains"
+  ],
+  "spawners": {
+    "type": "kkremind:behemoth",
+    "weight": 1,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

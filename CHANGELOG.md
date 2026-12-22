@@ -24,6 +24,8 @@
   - The files are split as `common.json`, `warrior.json`, `mystic.json`, and `guardian.json`. All can be found in `..\data\kkremind\ng_plus\`
 - **[REWORK]** Steal now can take items from the mob's loot pool alongside munny!
 - **[CHANGE]** Spellblade has a better visual now.
+- **[CHANGE]** Flans can now spawn during the day. 
+- **[CHANGE]** Bombs in the Overworld should spawn more consistently. And can now spawn in deserts and badlands biomes.
 - **[ADJUST]** Chirithy now learns Auto-Life at level 50.
 - **[ADDED]** Tonberry Spawn Egg
 - **[ADDED]** Cactuar Spawn Egg
@@ -31,6 +33,46 @@
 ---
 
 ---
+
+### New Enemies from ***FINAL FANTASY*** Series
+
+- Ahriman
+  - This one's got its eye on you. Try not to get too dizzy!
+  - Spawns in: Dark Forests (at night), Overworld Caves (excluding the Deep Dark), Dripstone Caves, Soul Sand Valleys, Warped Forests, Nether Wastes, End Midlands, and End Highlands.
+  - Rarity: Uncommon
+
+- Bite Bug
+  - As its name implies, it will try to bite you. Just be thankful that's not the only thing it does... or maybe don't be.
+  - Spawns in: Plains, Sunflower Plains, Meadows, Savannas, Flower Forests, Forests, and Birch Forests.
+  - Rarity: Common
+
+- Coeurl
+  - An enemy that can paralyze you and give you quite the shock. Watch out for those whiskers!
+  - Spawns in: Savannas, Savanna Plateaus, Windswept Savannas, Jungles, Sparse Jungles, Bamboo Jungles, Wooded Badlands, and Badlands.
+  - Rarity: Uncommon
+
+- Touch Me
+  - Don't let the name fool you... you don't want to touch this one. Unless, of course, you've always wanted to be a frog.
+  - Spawns in: Swamps, Mangrove Swamps, Jungles, Sparse Jungles, Bamboo Jungles, Lush Caves, and Rivers.
+  - Rarity: Common
+
+#### TOUGH ENEMIES
+***WARNING - YOU MAY NOT SURVIVE THEM***
+
+- Behemoth
+  - The iconic beast of ***FINAL FANTASY*** makes its way into Re:Mind! Keep an eye on the sky... even in death, this beast has one last surprise.
+  - Spawns in: Jagged Peaks, Frozen Peaks, Stony Peaks, Windswept Hills, Badlands, Eroded Badlands, Savanna Plateaus, and Snowy Plains.
+  - Rarity: Extremely Rare
+
+- Malboro
+  - The most toxic monster of ***FINAL FANTASY*** takes root! With breath that could make even the strongest warriors reconsider their life choices, you'd better have Esuna ready!
+  - Spawns in: Mangrove Swamps, Swamps, Jungles, Bamboo Jungles, Sparse Jungles, and Lush Caves.
+  - Rarity: Rare
+
+---
+
+---
+
 ### New Consumables
 *Able to be equipped like Potions, Hi-Potions, Etc.*
 

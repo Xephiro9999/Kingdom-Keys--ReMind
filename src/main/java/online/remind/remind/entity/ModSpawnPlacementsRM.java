@@ -19,6 +19,7 @@ import online.remind.remind.KingdomKeysReMind;
 import online.remind.remind.entity.enemies.BombEntity;
 import online.remind.remind.entity.enemies.CactuarEntity;
 import online.remind.remind.entity.enemies.TonberryEntity;
+import net.minecraft.world.level.biome.Biomes;
 
 @EventBusSubscriber(
         modid = KingdomKeysReMind.MODID,
@@ -65,34 +66,47 @@ public class ModSpawnPlacementsRM {
                 RegisterSpawnPlacementsEvent.Operation.REPLACE
         );
 
-        event.register(ModEntitiesRM.TYPE_FIRE_FLAN.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
-        event.register(ModEntitiesRM.TYPE_ICE_FLAN.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
-        event.register(ModEntitiesRM.TYPE_THUNDER_FLAN.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
-        event.register(ModEntitiesRM.TYPE_WIND_FLAN.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
-        event.register(ModEntitiesRM.TYPE_WATER_FLAN.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
-        event.register(ModEntitiesRM.TYPE_LIGHT_FLAN.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
-        event.register(ModEntitiesRM.TYPE_DARK_FLAN.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntitiesRM.TYPE_FIRE_FLAN.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkAnyLightMonsterSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntitiesRM.TYPE_ICE_FLAN.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkAnyLightMonsterSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntitiesRM.TYPE_THUNDER_FLAN.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkAnyLightMonsterSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntitiesRM.TYPE_WIND_FLAN.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkAnyLightMonsterSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntitiesRM.TYPE_WATER_FLAN.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkAnyLightMonsterSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntitiesRM.TYPE_LIGHT_FLAN.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkAnyLightMonsterSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntitiesRM.TYPE_DARK_FLAN.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkAnyLightMonsterSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
-    private static boolean checkBombFamilySpawnRules(EntityType<? extends BombEntity> type, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
-        // Normal hostile mob spawn rules
-        if (!Monster.checkAnyLightMonsterSpawnRules(type, level, spawnType, pos, random)) {
+    private static boolean checkBombFamilySpawnRules(
+            EntityType<? extends BombEntity> type,
+            ServerLevelAccessor level,
+            MobSpawnType spawnType,
+            BlockPos pos,
+            RandomSource random
+    ) {
+
+        // Allow spawning regardless of light level.
+        if (!Monster.checkAnyLightMonsterSpawnRules(
+                type,
+                level,
+                spawnType,
+                pos,
+                random
+        )) {
             return false;
         }
 
         BlockPos below = pos.below();
 
-        // Don't spawn inside fluids
+        // Prevent spawning inside fluids.
         if (!level.getFluidState(pos).isEmpty()) {
             return false;
         }
 
-        // Don't spawn directly above lava/water
+        // Prevent spawning directly above fluids.
         if (!level.getFluidState(below).isEmpty()) {
             return false;
         }
 
-        // Require a real solid surface underneath the entity
+        // Require solid ground.
         if (!level.getBlockState(below).isFaceSturdy(
                 level,
                 below,
@@ -101,14 +115,47 @@ public class ModSpawnPlacementsRM {
             return false;
         }
 
-        // Nether: allowed anywhere that passed the ground checks above
-        if (level.getLevel()
-                .dimension()
-                .equals(Level.NETHER)) {
+        // ==========================================
+        // NETHER
+        // ==========================================
+
+        if (level.getLevel().dimension().equals(Level.NETHER)) {
             return true;
         }
 
-        // Overworld/etc: must additionally have lava nearby
+        // ==========================================
+        // OVERWORLD
+        // ==========================================
+
+        if (level.getLevel().dimension().equals(Level.OVERWORLD)
+                && type == ModEntitiesRM.TYPE_BOMB.get()) {
+
+            var biome = level.getBiome(pos);
+
+            // Natural surface spawning in hot biomes.
+            boolean hotBiome =
+                    biome.is(Biomes.DESERT)
+                            || biome.is(Biomes.BADLANDS)
+                            || biome.is(Biomes.ERODED_BADLANDS)
+                            || biome.is(Biomes.WOODED_BADLANDS);
+
+            if (hotBiome && level.canSeeSky(pos)) {
+                return true;
+            }
+
+            // Additional underground spawning.
+            if (pos.getY() < 40
+                    && !level.canSeeSky(pos)
+                    && random.nextFloat() < 0.20F) {
+
+                return true;
+            }
+        }
+
+        // ==========================================
+        // LAVA-BASED SPAWNING
+        // ==========================================
+
         return hasNearbyLava(
                 level,
                 pos,
