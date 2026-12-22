@@ -1,4 +1,6 @@
 {
+  "entity.kkremind.iron_giant": "Iron Giant",
+  "item.kkremind.iron_giant_spawn_egg": "Iron Giant Spawn Egg",
   "itemGroup.kkremindtab": "KK Re:Mind",
   "itemGroup.addonkeyblades": "KK ReMind: Keyblades",
   "itemGroup.addonarmortab": "KK ReMind: Equipables",

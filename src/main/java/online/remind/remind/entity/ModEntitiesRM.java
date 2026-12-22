@@ -198,7 +198,7 @@ public class ModEntitiesRM {
 
 
     // Enemies
-    // RM_FF_ENEMIES_BEGIN
+
     public static final DeferredHolder<EntityType<?>, EntityType<BiteBugEntity>> TYPE_BITE_BUG = ENTITIES.register("bite_bug", () -> EntityType.Builder.<BiteBugEntity>of(BiteBugEntity::new, MobCategory.MONSTER).sized(1F, 1.75F).clientTrackingRange(10).updateInterval(2).build("bite_bug"));
     public static final Supplier<Item> BITE_BUG_SPAWN_EGG = ITEMS.register("bite_bug_spawn_egg", () -> new DeferredSpawnEggItem(TYPE_BITE_BUG, 0x435B91, 0x9684B3, new Item.Properties()));
     public static final DeferredHolder<EntityType<?>, EntityType<TouchMeEntity>> TYPE_TOUCH_ME = ENTITIES.register("touch_me", () -> EntityType.Builder.<TouchMeEntity>of(TouchMeEntity::new, MobCategory.MONSTER).sized(0.95F, 1.65F).clientTrackingRange(10).updateInterval(2).build("touch_me"));
@@ -210,7 +210,9 @@ public class ModEntitiesRM {
     public static final DeferredHolder<EntityType<?>, EntityType<MalboroEntity>> TYPE_MALBORO = ENTITIES.register("malboro", () -> EntityType.Builder.<MalboroEntity>of(MalboroEntity::new, MobCategory.MONSTER).sized(5.1F, 5.8F).clientTrackingRange(10).updateInterval(2).build("malboro"));
     public static final Supplier<Item> MALBORO_SPAWN_EGG = ITEMS.register("malboro_spawn_egg", () -> new DeferredSpawnEggItem(TYPE_MALBORO, 0x526C39, 0xAA9561, new Item.Properties()));
     public static final DeferredHolder<EntityType<?>, EntityType<BehemothEntity>> TYPE_BEHEMOTH = ENTITIES.register("behemoth", () -> EntityType.Builder.<BehemothEntity>of(BehemothEntity::new, MobCategory.MONSTER).sized(5.8F, 5.5F).clientTrackingRange(10).updateInterval(2).build("behemoth"));
+    public static final DeferredHolder<EntityType<?>, EntityType<IronGiantEntity>> TYPE_IRON_GIANT = ENTITIES.register("iron_giant", () -> EntityType.Builder.<IronGiantEntity>of(IronGiantEntity::new, MobCategory.MONSTER).sized(2.5F, 5F).clientTrackingRange(12).updateInterval(2).build("iron_giant"));
     public static final Supplier<Item> BEHEMOTH_SPAWN_EGG = ITEMS.register("behemoth_spawn_egg", () -> new DeferredSpawnEggItem(TYPE_BEHEMOTH, 0x594365, 0xBAA5AB, new Item.Properties()));
+    public static final Supplier<Item> IRON_GIANT_SPAWN_EGG = ITEMS.register("iron_giant_spawn_egg", () -> new DeferredSpawnEggItem(TYPE_IRON_GIANT, 0x252941, 0x969BB4, new Item.Properties()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<CactuarEntity>> TYPE_CACTUAR =
             ENTITIES.register("cactuar", () ->
@@ -437,6 +439,7 @@ public class ModEntitiesRM {
         event.registerEntityRenderer(TYPE_AHRIMAN.get(), AhrimanRenderer::new);
         event.registerEntityRenderer(TYPE_MALBORO.get(), MalboroRenderer::new);
         event.registerEntityRenderer(TYPE_BEHEMOTH.get(), BehemothRenderer::new);
+        event.registerEntityRenderer(TYPE_IRON_GIANT.get(), online.remind.remind.client.mesh.IronGiantRenderer::new);
 
         event.registerEntityRenderer(TYPE_HOLY.get(), HolyEntityRenderer::new);
         event.registerEntityRenderer(TYPE_RUIN.get(), RuinEntityRenderer::new);
@@ -539,6 +542,7 @@ public class ModEntitiesRM {
         event.put(TYPE_AHRIMAN.get(), AhrimanEntity.createAttributes().build());
         event.put(TYPE_MALBORO.get(), MalboroEntity.createAttributes().build());
         event.put(TYPE_BEHEMOTH.get(), BehemothEntity.createAttributes().build());
+        event.put(TYPE_IRON_GIANT.get(), IronGiantEntity.createAttributes().build());
         event.put(TYPE_CHIRITHY.get(), ChirithyEntity.registerAttributes().build());
         event.put(TYPE_MEOW_WOW.get(), MeowWowEntity.createAttributes().build());
         event.put(TYPE_KOMORY_BAT.get(), KomoryBatEntity.createAttributes().build());
@@ -573,6 +577,7 @@ public class ModEntitiesRM {
             event.accept(AHRIMAN_SPAWN_EGG.get());
             event.accept(MALBORO_SPAWN_EGG.get());
             event.accept(BEHEMOTH_SPAWN_EGG.get());
+            event.accept(IRON_GIANT_SPAWN_EGG.get());
         }
     }
 }

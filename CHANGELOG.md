@@ -69,6 +69,11 @@
   - Spawns in: Mangrove Swamps, Swamps, Jungles, Bamboo Jungles, Sparse Jungles, and Lush Caves.
   - Rarity: Rare
 
+- Iron Giant
+  - A towering suit of armor from ***FINAL FANTASY*** wielding a sword bigger than you are. Better hope you know how to dodge!
+  - Spawns in: Stony Peaks, Jagged Peaks, Windswept Hills, and Badlands at night.
+  - Rarity: Very Rare
+
 ---
 
 ---
