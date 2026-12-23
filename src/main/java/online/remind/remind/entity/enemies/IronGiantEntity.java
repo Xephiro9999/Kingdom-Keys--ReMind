@@ -30,6 +30,7 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public final class IronGiantEntity extends Monster implements GeoEntity {
+
     private static final RawAnimation IDLE_CLIP = RawAnimation.begin().thenLoop("idle");
     private static final RawAnimation WALK_CLIP = RawAnimation.begin().thenLoop("walk");
     private static final RawAnimation HURT_CLIP = RawAnimation.begin().thenPlayAndHold("hurt");
@@ -41,7 +42,7 @@ public final class IronGiantEntity extends Monster implements GeoEntity {
 
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
-        return giantCache;
+        return this.giantCache;
     }
 
     @Override
@@ -79,157 +80,336 @@ public final class IronGiantEntity extends Monster implements GeoEntity {
     }
 
 
-    public static final int MIN_REST=60, MAX_REST=120, GUARD_REUSE=900, GUARD_DURATION=300;
-    public enum Action {
-        IDLE(0,0,0,0,0), SLASH(184,206,243,16,40),
-        GRAND(244,268,323,36,73), GUARD(138,167,183,20,32);
-        public final int first, impact, last, hit, duration;
-        Action(int first,int impact,int last,int hit,int duration) {
-            this.first=first; this.impact=impact; this.last=last;
-            this.hit=hit; this.duration=duration;
-        }
-        public float frame(float t) {
-            if(this==IDLE) return 0;
-            t=Mth.clamp(t,0,duration);
-            return t<=hit ? first+(impact-first)*t/hit
-                    : impact+(last-impact)*(t-hit)/(duration-hit);
-        }
-    }
-    private static final EntityDataAccessor<Integer> MOVE=SynchedEntityData.defineId(IronGiantEntity.class,EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Long> START=SynchedEntityData.defineId(IronGiantEntity.class,EntityDataSerializers.LONG);
-    private static final EntityDataAccessor<Float> FACING=SynchedEntityData.defineId(IronGiantEntity.class,EntityDataSerializers.FLOAT);
-    private static final Action[] ACTIONS=Action.values();
-    private long nextAction, nextGuard;
-    private LivingEntity locked;
-    private boolean resolved;
+    public static final int MIN_REST = 60;
+    public static final int MAX_REST = 120;
+    public static final int GUARD_REUSE = 900;
+    public static final int GUARD_DURATION = 300;
 
-    public IronGiantEntity(EntityType<? extends IronGiantEntity> type,Level level) {
-        super(type,level);
-        xpReward=45;
+    private static final int DEATH_TICKS = 34;
+    private static final int REPATH_INTERVAL_TICKS = 10;
+    private static final int PROTECT_ARMOR = 10;
+    private static final float LIGHTNING_MULTIPLIER = 1.5F;
+    private static final double SLASH_RANGE = 4.0D;
+    private static final double GRAND_SLASH_RANGE = 6.0D;
+    private static final double GRAND_SLASH_MULTIPLIER = 32.0D / 18.0D;
+    private static final double SLASH_MIN_DOT = 0.7071D;
+
+    public enum Action {
+        IDLE(0, 0, 0, 0, 0),
+        SLASH(184, 206, 243, 16, 40),
+        GRAND(244, 268, 323, 36, 73),
+        GUARD(138, 167, 183, 20, 32);
+
+        public final int first;
+        public final int impact;
+        public final int last;
+        public final int hit;
+        public final int duration;
+
+        Action(int first, int impact, int last, int hit, int duration) {
+            this.first = first;
+            this.impact = impact;
+            this.last = last;
+            this.hit = hit;
+            this.duration = duration;
+        }
+
+        public float frame(float t) {
+            if (this == IDLE) {
+                return 0;
+            }
+
+            t = Mth.clamp(t, 0, duration);
+            if (t <= hit) {
+                return first + (impact - first) * t / hit;
+            }
+
+            return impact + (last - impact) * (t - hit) / (duration - hit);
+        }
     }
+
+    private static final EntityDataAccessor<Integer> MOVE =
+            SynchedEntityData.defineId(IronGiantEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> START =
+            SynchedEntityData.defineId(IronGiantEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Float> FACING =
+            SynchedEntityData.defineId(IronGiantEntity.class, EntityDataSerializers.FLOAT);
+    private static final Action[] ACTIONS = Action.values();
+
+    private long nextAction;
+    private long nextGuard;
+    private LivingEntity lockedTarget;
+    private boolean impactResolved;
+
+    public IronGiantEntity(EntityType<? extends IronGiantEntity> type, Level level) {
+        super(type, level);
+        this.xpReward = 45;
+    }
+
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH,250).add(Attributes.ATTACK_DAMAGE,18)
-                .add(Attributes.ARMOR,20).add(Attributes.MOVEMENT_SPEED,.19)
-                .add(Attributes.FOLLOW_RANGE,32).add(Attributes.KNOCKBACK_RESISTANCE,1)
-                .add(Attributes.STEP_HEIGHT,1.1);
+                .add(Attributes.MAX_HEALTH, 250)
+                .add(Attributes.ATTACK_DAMAGE, 18)
+                .add(Attributes.ARMOR, 20)
+                .add(Attributes.MOVEMENT_SPEED, 0.19D)
+                .add(Attributes.FOLLOW_RANGE, 32)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 1)
+                .add(Attributes.STEP_HEIGHT, 1.1D);
     }
-    @Override protected void defineSynchedData(SynchedEntityData.Builder b) {
-        super.defineSynchedData(b);
-        b.define(MOVE,0); b.define(START,0L); b.define(FACING,0F);
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(MOVE, Action.IDLE.ordinal());
+        builder.define(START, 0L);
+        builder.define(FACING, 0F);
     }
-    public Action action() { return ACTIONS[entityData.get(MOVE)]; }
-    public float facing() { return entityData.get(FACING); }
-    public long elapsed() { return level().getGameTime()-entityData.get(START); }
-    @Override protected void registerGoals() {
-        goalSelector.addGoal(0,new FloatGoal(this));
-        goalSelector.addGoal(1,new Battle());
-        goalSelector.addGoal(5,new WaterAvoidingRandomStrollGoal(this,.75));
-        goalSelector.addGoal(6,new LookAtPlayerGoal(this,Player.class,10));
-        goalSelector.addGoal(7,new RandomLookAroundGoal(this));
-        targetSelector.addGoal(1,new HurtByTargetGoal(this));
-        targetSelector.addGoal(2,new NearestAttackableTargetGoal<>(this,Player.class,true));
+
+    public Action action() {
+        return ACTIONS[this.entityData.get(MOVE)];
     }
-    @Override public int getArmorValue() {
-        return super.getArmorValue()+(hasEffect(ModMobEffectsRM.PROTECT)?10:0);
+
+    public float facing() {
+        return this.entityData.get(FACING);
     }
-    @Override public boolean hurt(DamageSource source,float amount) {
-        if(source.is(KKDamageTypes.LIGHTNING) || source.is(DamageTypes.LIGHTNING_BOLT)) amount*=1.5f;
-        return super.hurt(source,amount);
+
+    public long elapsed() {
+        return this.level().getGameTime() - this.entityData.get(START);
     }
-    @Override protected void playStepSound(BlockPos pos,BlockState state) {
-        playSound(SoundEvents.IRON_GOLEM_STEP,1.25f,.65f);
+
+    @Override
+    protected void registerGoals() {
+        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(1, new IronGiantCombatGoal());
+        this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.75D));
+        this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 10));
+        this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
+
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
-    @Override protected void tickDeath() {
-        if(++deathTime>=34 && !level().isClientSide() && !isRemoved()) {
-            level().broadcastEntityEvent(this,(byte)60);
-            remove(RemovalReason.KILLED);
+
+    @Override
+    public int getArmorValue() {
+        return super.getArmorValue() + (this.hasEffect(ModMobEffectsRM.PROTECT) ? PROTECT_ARMOR : 0);
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (source.is(KKDamageTypes.LIGHTNING) || source.is(DamageTypes.LIGHTNING_BOLT)) {
+            amount *= LIGHTNING_MULTIPLIER;
+        }
+
+        return super.hurt(source, amount);
+    }
+
+    @Override
+    protected void playStepSound(BlockPos pos, BlockState state) {
+        this.playSound(SoundEvents.IRON_GOLEM_STEP, 1.25F, 0.65F);
+    }
+
+    @Override
+    protected void tickDeath() {
+        this.deathTime++;
+        if (this.deathTime >= DEATH_TICKS && !this.level().isClientSide() && !this.isRemoved()) {
+            this.level().broadcastEntityEvent(this, (byte) 60);
+            this.remove(RemovalReason.KILLED);
         }
     }
-    @Override public void addAdditionalSaveData(CompoundTag tag) {
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putLong("GiantReady",nextAction); tag.putLong("GiantGuard",nextGuard);
+        tag.putLong("GiantReady", this.nextAction);
+        tag.putLong("GiantGuard", this.nextGuard);
     }
-    @Override public void readAdditionalSaveData(CompoundTag tag) {
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        nextAction=tag.getLong("GiantReady"); nextGuard=tag.getLong("GiantGuard");
+        this.nextAction = tag.getLong("GiantReady");
+        this.nextGuard = tag.getLong("GiantGuard");
     }
-    private boolean eligible(LivingEntity victim) {
-        return victim!=null && victim!=this && victim.level()==level() && victim.isAlive()
-                && !isAlliedTo(victim) && !victim.isSpectator()
-                && !(victim instanceof Player p && p.isCreative());
+
+    private boolean validTarget(LivingEntity target) {
+        return target != null && target != this && target.level() == this.level()
+                && target.isAlive() && !this.isAlliedTo(target) && !target.isSpectator()
+                && !(target instanceof Player player && player.isCreative());
     }
-    private void strike(LivingEntity victim,boolean wide) {
-        if(!eligible(victim) || !hasLineOfSight(victim)) return;
-        Vec3 delta=victim.position().subtract(position());
-        double dist=delta.horizontalDistance();
-        if(dist>(wide?6:4) || delta.y>4 || victim.getBoundingBox().maxY<getY()-.5) return;
-        Vec3 aim=Vec3.directionFromRotation(0,facing());
-        if(aim.dot(delta)<dist*(wide?0:.7071)) return;
-        float damage=(float)(getAttributeValue(Attributes.ATTACK_DAMAGE)*(wide?32.0/18:1));
-        if(victim.hurt(damageSources().mobAttack(this),damage))
-            victim.knockback(wide?1.7:.6,-delta.x,-delta.z);
-    }
-    private void impact(Action move) {
-        ServerLevel world=(ServerLevel)level();
-        if(move==Action.GUARD) {
-            addEffect(new MobEffectInstance(ModMobEffectsRM.PROTECT,GUARD_DURATION,0));
-            addEffect(new MobEffectInstance(ModMobEffectsRM.SHELL,GUARD_DURATION,0));
-            world.sendParticles(ParticleTypes.HAPPY_VILLAGER,getX(),getY()+2,getZ(),50,1,1.5,1,0);
-            world.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,getX(),getY()+2,getZ(),30,1,1,1,.025);
-            playSound(SoundEvents.BEACON_ACTIVATE,1,.75f);
+
+    private void strike(LivingEntity target, boolean wide) {
+        if (!this.validTarget(target) || !this.hasLineOfSight(target)) {
             return;
         }
-        boolean wide=move==Action.GRAND;
-        playSound(SoundEvents.PLAYER_ATTACK_SWEEP,1.6f,wide?.55f:.8f);
-        if(wide) {
-            for(LivingEntity v:level().getEntitiesOfClass(LivingEntity.class,getBoundingBox().inflate(6),
-                    e->e==locked || e instanceof Player)) strike(v,true);
-            for(int i=-8;i<=8;i++) {
-                Vec3 p=position().add(Vec3.directionFromRotation(0,facing()+i*11.25f).scale(4.5));
-                world.sendParticles(ParticleTypes.CLOUD,p.x,p.y+.4,p.z,3,.2,.15,.2,.035);
-            }
-        } else strike(locked,false);
-    }
-    private final class Battle extends Goal {
-        Battle(){setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK));}
-        @Override public boolean canUse(){return eligible(getTarget());}
-        @Override public boolean canContinueToUse(){return action()!=Action.IDLE || canUse();}
-        @Override public boolean requiresUpdateEveryTick(){return true;}
-        @Override public void stop(){
-            getNavigation().stop(); locked=null; entityData.set(MOVE,0);
+
+        Vec3 delta = target.position().subtract(this.position());
+        double distance = delta.horizontalDistance();
+        double range = wide ? GRAND_SLASH_RANGE : SLASH_RANGE;
+
+        if (distance > range || delta.y > 4 || target.getBoundingBox().maxY < this.getY() - 0.5D) {
+            return;
         }
-        @Override public void tick(){
-            Action active=action();
-            if(active!=Action.IDLE) {
-                setYRot(facing()); setYBodyRot(facing()); setYHeadRot(facing());
-                long age=elapsed();
-                if(!resolved && age>=active.hit) {
-                    resolved=true;
-                    if(age<active.duration) impact(active);
-                }
-                if(age>=active.duration) { entityData.set(MOVE,0); locked=null; }
-                return;
-            }
-            LivingEntity target=getTarget();
-            if(!eligible(target)) return;
-            getLookControl().setLookAt(target,30,30);
-            if(distanceToSqr(target)>16 || !hasLineOfSight(target)){
-                if(tickCount%10==0 || getNavigation().isDone()) getNavigation().moveTo(target,1.1);
-                return;
-            }
+
+        Vec3 aim = Vec3.directionFromRotation(0, this.facing());
+        if (aim.dot(delta) < distance * (wide ? 0 : SLASH_MIN_DOT)) {
+            return;
+        }
+
+        double attackPower = this.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        float damage = (float) (attackPower * (wide ? GRAND_SLASH_MULTIPLIER : 1));
+
+        if (target.hurt(this.damageSources().mobAttack(this), damage)) {
+            target.knockback(wide ? 1.7D : 0.6D, -delta.x, -delta.z);
+        }
+    }
+
+    private void applyMightyGuard(ServerLevel world) {
+        this.addEffect(new MobEffectInstance(ModMobEffectsRM.PROTECT, GUARD_DURATION, 0));
+        this.addEffect(new MobEffectInstance(ModMobEffectsRM.SHELL, GUARD_DURATION, 0));
+
+        world.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY() + 2, getZ(), 50, 1, 1.5, 1, 0);
+        world.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, getX(), getY() + 2, getZ(), 30, 1, 1, 1, 0.025);
+        this.playSound(SoundEvents.BEACON_ACTIVATE, 1, 0.75F);
+    }
+
+    private void grandSlash(ServerLevel world) {
+        for (LivingEntity target : world.getEntitiesOfClass(
+                LivingEntity.class,
+                this.getBoundingBox().inflate(GRAND_SLASH_RANGE),
+                entity -> entity == this.lockedTarget || entity instanceof Player
+        )) {
+            this.strike(target, true);
+        }
+
+        for (int i = -8; i <= 8; i++) {
+            Vec3 direction = Vec3.directionFromRotation(0, this.facing() + i * 11.25F);
+            Vec3 point = this.position().add(direction.scale(4.5));
+            world.sendParticles(ParticleTypes.CLOUD, point.x, point.y + 0.4, point.z, 3, 0.2, 0.15, 0.2, 0.035);
+        }
+    }
+
+    private void impact(Action move) {
+        ServerLevel world = (ServerLevel) this.level();
+        if (move == Action.GUARD) {
+            this.applyMightyGuard(world);
+            return;
+        }
+
+        boolean wide = move == Action.GRAND;
+        this.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.6F, wide ? 0.55F : 0.8F);
+
+        if (wide) {
+            this.grandSlash(world);
+        } else {
+            this.strike(this.lockedTarget, false);
+        }
+    }
+
+    private final class IronGiantCombatGoal extends Goal {
+
+        IronGiantCombatGoal() {
+            this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            return validTarget(getTarget());
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return action() != Action.IDLE || this.canUse();
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void stop() {
             getNavigation().stop();
-            long now=level().getGameTime();
-            if(now<nextAction) return;
-            boolean guard=now>=nextGuard && !hasEffect(ModMobEffectsRM.PROTECT) && !hasEffect(ModMobEffectsRM.SHELL);
-            int roll=random.nextInt(guard?10:9);
-            Action chosen=roll<6?Action.SLASH:roll<9?Action.GRAND:Action.GUARD;
-            locked=target; resolved=false;
-            float yaw=(float)Math.toDegrees(Math.atan2(getZ()-target.getZ(),getX()-target.getX()))+90;
-            entityData.set(FACING,yaw); entityData.set(START,now); entityData.set(MOVE,chosen.ordinal());
-            nextAction=now+chosen.duration+MIN_REST+random.nextInt(MAX_REST-MIN_REST+1);
-            if(chosen==Action.GUARD) nextGuard=now+GUARD_REUSE;
-            playSound(SoundEvents.IRON_GOLEM_ATTACK,1,chosen==Action.GRAND?.5f:.85f);
+            lockedTarget = null;
+            entityData.set(MOVE, Action.IDLE.ordinal());
+        }
+
+        @Override
+        public void tick() {
+            Action active = action();
+            if (active != Action.IDLE) {
+                this.tickAttack(active);
+                return;
+            }
+
+            LivingEntity target = getTarget();
+            if (!validTarget(target)) {
+                return;
+            }
+
+            getLookControl().setLookAt(target, 30, 30);
+            // Both swings start at melee range. Grand Slash reaches farther on impact.
+            if (distanceToSqr(target) > SLASH_RANGE * SLASH_RANGE || !hasLineOfSight(target)) {
+                if (tickCount % REPATH_INTERVAL_TICKS == 0 || getNavigation().isDone()) {
+                    getNavigation().moveTo(target, 1.1D);
+                }
+                return;
+            }
+
+            getNavigation().stop();
+            long now = level().getGameTime();
+            if (now >= nextAction) {
+                this.startAttack(target, now);
+            }
+        }
+
+        private Action chooseAttack(long now) {
+            boolean canGuard = now >= nextGuard
+                    && !hasEffect(ModMobEffectsRM.PROTECT)
+                    && !hasEffect(ModMobEffectsRM.SHELL);
+
+            int roll = random.nextInt(canGuard ? 10 : 9);
+            if (roll < 6) {
+                return Action.SLASH;
+            }
+
+            return roll < 9 ? Action.GRAND : Action.GUARD;
+        }
+
+        private void startAttack(LivingEntity target, long now) {
+            Action chosen = this.chooseAttack(now);
+            lockedTarget = target;
+            impactResolved = false;
+
+            float yaw = (float) Math.toDegrees(Math.atan2(getZ() - target.getZ(), getX() - target.getX())) + 90;
+            entityData.set(FACING, yaw);
+            entityData.set(START, now);
+            entityData.set(MOVE, chosen.ordinal());
+
+            nextAction = now + chosen.duration + MIN_REST + random.nextInt(MAX_REST - MIN_REST + 1);
+            if (chosen == Action.GUARD) {
+                nextGuard = now + GUARD_REUSE;
+            }
+
+            playSound(SoundEvents.IRON_GOLEM_ATTACK, 1, chosen == Action.GRAND ? 0.5F : 0.85F);
+        }
+
+        private void tickAttack(Action active) {
+            setYRot(facing());
+            setYBodyRot(facing());
+            setYHeadRot(facing());
+
+            long age = elapsed();
+            if (!impactResolved && age >= active.hit) {
+                impactResolved = true;
+                if (age < active.duration) {
+                    impact(active);
+                }
+            }
+
+            if (age >= active.duration) {
+                entityData.set(MOVE, Action.IDLE.ordinal());
+                lockedTarget = null;
+            }
         }
     }
 }

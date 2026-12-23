@@ -20,18 +20,15 @@ import net.minecraft.world.phys.*;
 import online.kingdomkeys.kingdomkeys.damagesource.KKDamageTypes;
 import online.remind.remind.effect.ModMobEffectsRM;
 
-import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
 
 public class AhrimanEntity extends PackFlyingEnemyEntity {
-
-    // =========================
-    // COMBAT CONFIGURATION
-    // =========================
-
-    private static final int MIN_GLOBAL_CD = 5 * 20;
-    private static final int MAX_GLOBAL_CD = 8 * 20;
+    private static final int MIN_RECOVERY_TICKS = 5 * 20;
+    private static final int MAX_RECOVERY_TICKS = 8 * 20;
+    private static final int MOVEMENT_INTERVAL_TICKS = 10;
+    private static final float GAZE_CHANCE = 0.30F;
+    private static final float SILENCE_CHANCE = 0.25F;
 
     private static final double MIN_DISTANCE = 6.0;
     private static final double MAX_DISTANCE = 12.0;
@@ -50,10 +47,6 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
     private static final int CONFUSE_DURATION = 6 * 20;
     private static final int SILENCE_DURATION = 6 * 20;
 
-    // =========================
-    // DARK ORB DATA
-    // =========================
-
     private Vec3 orbPosition;
     private Vec3 orbDirection;
     private int orbAge;
@@ -70,13 +63,8 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
         return createPackAttributes(EnemyKind.AHRIMAN);
     }
 
-    // =========================
-    // ELEMENTAL RESISTANCES
-    // =========================
-
     @Override
     public boolean hurt(DamageSource source, float amount) {
-
         if (source.is(KKDamageTypes.DARKNESS)) {
             amount *= 0.5F;
         }
@@ -88,39 +76,34 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
         return super.hurt(source, amount);
     }
 
-    // =========================
-    // AI GOALS
-    // =========================
-
     @Override
     protected void registerGoals() {
-
-        goalSelector.addGoal(
+        this.goalSelector.addGoal(
                 1,
                 new AhrimanCombatGoal()
         );
 
-        goalSelector.addGoal(
+        this.goalSelector.addGoal(
                 5,
                 wanderGoal()
         );
 
-        goalSelector.addGoal(
+        this.goalSelector.addGoal(
                 6,
                 new LookAtPlayerGoal(this, Player.class, 12F)
         );
 
-        goalSelector.addGoal(
+        this.goalSelector.addGoal(
                 7,
                 new RandomLookAroundGoal(this)
         );
 
-        targetSelector.addGoal(
+        this.targetSelector.addGoal(
                 1,
                 new HurtByTargetGoal(this)
         );
 
-        targetSelector.addGoal(
+        this.targetSelector.addGoal(
                 2,
                 new NearestAttackableTargetGoal<>(
                         this,
@@ -130,12 +113,7 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
         );
     }
 
-    // =========================
-    // ATTACK DEFINITIONS
-    // =========================
-
     private enum Attack {
-
         // Animation, impact tick, duration, cooldown
 
         EYE_BEAM("eye_beam", 16, 25, 6 * 20),
@@ -146,10 +124,10 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
 
         SILENCE("spellcast", 22, 32, 20 * 20);
 
-        final String animation;
-        final int impactTick;
-        final int duration;
-        final int cooldown;
+        private final String animation;
+        private final int impactTick;
+        private final int duration;
+        private final int cooldown;
 
         Attack(
                 String animation,
@@ -164,12 +142,7 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
         }
     }
 
-    // =========================
-    // TARGET VALIDATION
-    // =========================
-
     private boolean validTarget(LivingEntity target) {
-
         return target != null
                 && target != this
                 && target.isAlive()
@@ -184,7 +157,6 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
             LivingEntity target,
             float multiplier
     ) {
-
         if (!validTarget(target)) return;
 
         float damage = (float) getAttributeValue(
@@ -201,17 +173,12 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
         );
     }
 
-    // =========================
-    // PARTICLES
-    // =========================
-
     private void particles(
             SimpleParticleType particle,
             Vec3 pos,
             int count,
             double spread
     ) {
-
         if (!(level() instanceof ServerLevel server)) return;
 
         server.sendParticles(
@@ -233,7 +200,6 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
             SimpleParticleType particle,
             double spacing
     ) {
-
         Vec3 difference = end.subtract(start);
         double length = difference.length();
 
@@ -242,7 +208,6 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
         Vec3 direction = difference.normalize();
 
         for (double i = 0; i <= length; i += spacing) {
-
             particles(
                     particle,
                     start.add(direction.scale(i)),
@@ -253,7 +218,6 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
     }
 
     private Vec3 clipToWall(Vec3 start, Vec3 end) {
-
         BlockHitResult result = level().clip(
                 new ClipContext(
                         start,
@@ -269,13 +233,8 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
                 : result.getLocation();
     }
 
-    // =========================
-    // DARK ORB PROJECTILE
-    // =========================
-
     @Override
     public void tick() {
-
         super.tick();
 
         if (level().isClientSide()) return;
@@ -298,7 +257,6 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
     }
 
     private void tickDarkOrb() {
-
         orbAge++;
 
         if (orbAge > ORB_LIFETIME) {
@@ -356,7 +314,6 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
         double closestDistance = Double.MAX_VALUE;
 
         for (LivingEntity target : targets) {
-
             AABB box = target.getBoundingBox()
                     .inflate(0.3);
 
@@ -380,7 +337,6 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
         }
 
         if (closest != null) {
-
             darknessDamage(closest, ORB_DAMAGE);
 
             explodeOrb(next);
@@ -390,7 +346,6 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
         }
 
         if (hitWall) {
-
             explodeOrb(next);
 
             clearOrb();
@@ -401,7 +356,6 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
     }
 
     private void explodeOrb(Vec3 position) {
-
         particles(
                 ParticleTypes.PORTAL,
                 position,
@@ -428,14 +382,9 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
         );
     }
 
-    // =========================
-    // COMBAT AI
-    // =========================
-
     private final class AhrimanCombatGoal extends Goal {
-
-        private final EnumMap<Attack, Integer> cooldowns =
-                new EnumMap<>(Attack.class);
+        private final EnemyAttackCooldowns<Attack> cooldowns =
+                new EnemyAttackCooldowns<>(Attack.class, MIN_RECOVERY_TICKS, MAX_RECOVERY_TICKS);
 
         private Attack currentAttack;
         private Attack lastAttack;
@@ -444,13 +393,11 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
         private Vec3 lockedDirection;
 
         private int attackTick;
-        private int nextAttackTick;
         private int nextMovementTick;
 
         private int strafeDirection = 1;
 
         AhrimanCombatGoal() {
-
             setFlags(
                     EnumSet.of(
                             Flag.MOVE,
@@ -476,16 +423,10 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
 
         @Override
         public void stop() {
-
             if (currentAttack != null) {
-
                 lastAttack = currentAttack;
 
-                nextAttackTick = tickCount
-                        + MIN_GLOBAL_CD
-                        + random.nextInt(
-                        MAX_GLOBAL_CD - MIN_GLOBAL_CD + 1
-                );
+                this.cooldowns.beginRecovery(tickCount, random);
             }
 
             currentAttack = null;
@@ -497,21 +438,13 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
         }
 
         private boolean ready(Attack attack) {
-            return tickCount >= cooldowns.getOrDefault(
-                    attack,
-                    0
-            );
+            return this.cooldowns.isReady(attack, tickCount);
         }
 
-        // =========================
-        // FLYING MOVEMENT
-        // =========================
-
         private void maintainDistance(LivingEntity target) {
-
             if (tickCount < nextMovementTick) return;
 
-            nextMovementTick = tickCount + 10;
+            nextMovementTick = tickCount + MOVEMENT_INTERVAL_TICKS;
 
             Vec3 difference = position().subtract(
                     target.position()
@@ -548,7 +481,6 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
             Vec3 destination;
 
             if (distance < MIN_DISTANCE) {
-
                 // Retreat from approaching players.
                 destination = target.position()
                         .add(away.scale(9))
@@ -556,13 +488,11 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
 
             } else if (distance > MAX_DISTANCE
                     || !hasLineOfSight(target)) {
-
                 // Approach from the air.
                 destination = target.position()
                         .add(away.scale(8));
 
             } else {
-
                 // Circle the target.
                 destination = position()
                         .add(sideways.scale(4));
@@ -576,38 +506,33 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
             );
         }
 
-        // =========================
-        // ATTACK SELECTION
-        // =========================
-
         private Attack chooseAttack(double distance) {
-
             if (distance <= GAZE_RANGE
                     && ready(Attack.GAZE)
-                    && random.nextFloat() < 0.30F) {
-
+                    && random.nextFloat() < GAZE_CHANCE) {
                 return Attack.GAZE;
             }
 
             if (ready(Attack.SILENCE)
-                    && random.nextFloat() < 0.25F) {
-
+                    && random.nextFloat() < SILENCE_CHANCE) {
                 return Attack.SILENCE;
             }
 
             if (ready(Attack.DARK_ORB)
                     && lastAttack != Attack.DARK_ORB
                     && random.nextBoolean()) {
-
                 return Attack.DARK_ORB;
             }
 
             if (ready(Attack.EYE_BEAM)
                     && lastAttack != Attack.EYE_BEAM) {
-
                 return Attack.EYE_BEAM;
             }
 
+            return chooseFallback(distance);
+        }
+
+        private Attack chooseFallback(double distance) {
             if (ready(Attack.DARK_ORB)) {
                 return Attack.DARK_ORB;
             }
@@ -618,7 +543,6 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
 
             if (distance <= GAZE_RANGE
                     && ready(Attack.GAZE)) {
-
                 return Attack.GAZE;
             }
 
@@ -631,11 +555,9 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
 
         @Override
         public void tick() {
-
             if (level().isClientSide() || !isAlive()) return;
 
             if (currentAttack != null) {
-
                 tickAttack();
                 return;
             }
@@ -654,12 +576,10 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
 
             if (distance <= ATTACK_RANGE
                     && hasLineOfSight(target)
-                    && tickCount >= nextAttackTick) {
-
+                    && this.cooldowns.hasRecovered(tickCount)) {
                 Attack chosen = chooseAttack(distance);
 
                 if (chosen != null) {
-
                     startAttack(chosen, target);
                     return;
                 }
@@ -672,7 +592,6 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
                 Attack attack,
                 LivingEntity target
         ) {
-
             currentAttack = attack;
 
             lockedTarget = target;
@@ -684,10 +603,7 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
 
             attackTick = 0;
 
-            cooldowns.put(
-                    attack,
-                    tickCount + attack.cooldown
-            );
+            this.cooldowns.start(attack, tickCount, attack.cooldown);
 
             getNavigation().stop();
 
@@ -696,7 +612,6 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
             playAction(attack.animation);
 
             switch (attack) {
-
                 case EYE_BEAM, GAZE ->
                         playSound(
                                 SoundEvents.GUARDIAN_ATTACK,
@@ -714,7 +629,6 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
         }
 
         private void tickAttack() {
-
             attackTick++;
 
             getNavigation().stop();
@@ -744,18 +658,11 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
             }
         }
 
-        // =========================
-        // TELEGRAPHS
-        // =========================
-
         private void telegraph() {
-
             Vec3 eye = getEyePosition();
 
             switch (currentAttack) {
-
                 case EYE_BEAM -> {
-
                     particles(
                             ParticleTypes.PORTAL,
                             eye,
@@ -764,7 +671,6 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
                     );
 
                     if (attackTick % 4 == 0) {
-
                         Vec3 end = clipToWall(
                                 eye,
                                 eye.add(
@@ -784,7 +690,6 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
                 }
 
                 case DARK_ORB -> {
-
                     particles(
                             ParticleTypes.SQUID_INK,
                             eye.add(lockedDirection),
@@ -801,7 +706,6 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
                 }
 
                 case GAZE -> {
-
                     particles(
                             ParticleTypes.ANGRY_VILLAGER,
                             eye,
@@ -818,7 +722,6 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
                 }
 
                 case SILENCE -> {
-
                     particles(
                             ParticleTypes.ENCHANT,
                             eye,
@@ -827,7 +730,6 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
                     );
 
                     if (validTarget(lockedTarget)) {
-
                         particles(
                                 ParticleTypes.ENCHANT,
                                 lockedTarget.getEyePosition(),
@@ -840,9 +742,7 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
         }
 
         private void performAttack() {
-
             switch (currentAttack) {
-
                 case EYE_BEAM -> eyeBeam();
 
                 case DARK_ORB -> darkOrb();
@@ -853,12 +753,7 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
             }
         }
 
-        // =========================
-        // EYE BEAM
-        // =========================
-
         private void eyeBeam() {
-
             Vec3 origin = getEyePosition();
 
             Vec3 end = clipToWall(
@@ -903,24 +798,17 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
                     );
 
             for (LivingEntity target : targets) {
-
                 AABB hitbox = target.getBoundingBox()
                         .inflate(0.25);
 
                 if (hitbox.clip(origin, end).isPresent()
                         && hasLineOfSight(target)) {
-
                     darknessDamage(target, BEAM_DAMAGE);
                 }
             }
         }
 
-        // =========================
-        // DARK ORB
-        // =========================
-
         private void darkOrb() {
-
             orbPosition = getEyePosition();
             orbDirection = lockedDirection;
             orbTarget = lockedTarget;
@@ -933,12 +821,7 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
             );
         }
 
-        // =========================
-        // GAZE
-        // =========================
-
         private void gaze() {
-
             playSound(
                     SoundEvents.ENDERMAN_SCREAM,
                     0.65F,
@@ -955,7 +838,6 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
                     );
 
             for (Player player : players) {
-
                 Vec3 towardAhriman = getEyePosition()
                         .subtract(player.getEyePosition())
                         .normalize();
@@ -995,12 +877,7 @@ public class AhrimanEntity extends PackFlyingEnemyEntity {
             }
         }
 
-        // =========================
-        // SILENCE
-        // =========================
-
         private void silence() {
-
             if (!validTarget(lockedTarget)) return;
 
             if (!hasLineOfSight(lockedTarget)) return;

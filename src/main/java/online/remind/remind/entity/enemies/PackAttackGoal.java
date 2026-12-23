@@ -6,31 +6,37 @@ import net.minecraft.world.entity.player.Player;
 
 import java.util.EnumSet;
 
-/** A small server-side attack state machine. Run damage once, on the authored impact tick. */
 final class PackAttackGoal extends Goal {
+
+    private static final int STOP_COOLDOWN_TICKS = 10;
+    private static final int ATTACK_COOLDOWN_TICKS = 12;
+    private static final int REPATH_INTERVAL_TICKS = 10;
+
     private final PackEnemyEntity mob;
     private LivingEntity committedTarget;
-    private int elapsed, cooldown, repath;
+    private int elapsed = 0;
+    private int cooldown = 0;
+    private int repath = 0;
 
     PackAttackGoal(PackEnemyEntity mob) {
         this.mob = mob;
-        setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
     private boolean valid(LivingEntity target) {
-        return target != null && target.isAlive() && target.level() == mob.level()
-                && !mob.isAlliedTo(target)
+        return target != null && target.isAlive() && target.level() == this.mob.level()
+                && !this.mob.isAlliedTo(target)
                 && (!(target instanceof Player player) || (!player.isCreative() && !player.isSpectator()));
     }
 
     @Override
     public boolean canUse() {
-        return valid(mob.getTarget());
+        return this.valid(this.mob.getTarget());
     }
 
     @Override
     public boolean canContinueToUse() {
-        return valid(mob.getTarget());
+        return this.valid(this.mob.getTarget());
     }
 
     @Override
@@ -40,58 +46,75 @@ final class PackAttackGoal extends Goal {
 
     @Override
     public void stop() {
-        committedTarget = null;
-        elapsed = 0;
-        cooldown = Math.max(cooldown, 10);
-        mob.setPackAttacking(false);
-        mob.getNavigation().stop();
+        this.committedTarget = null;
+        this.elapsed = 0;
+        this.cooldown = Math.max(this.cooldown, STOP_COOLDOWN_TICKS);
+        this.mob.setPackAttacking(false);
+        this.mob.getNavigation().stop();
     }
 
     private boolean inRange(LivingEntity target) {
-        double range = mob.kind().range;
-        // Check line of sight at both windup and impact.
-        return mob.distanceToSqr(target) <= range * range && mob.getSensing().hasLineOfSight(target);
+        double range = this.mob.kind().range;
+        return this.mob.distanceToSqr(target) <= range * range
+                && this.mob.getSensing().hasLineOfSight(target);
     }
 
     @Override
     public void tick() {
-        if (mob.level().isClientSide() || !mob.isAlive()) return;
-        if (cooldown > 0) cooldown--;
-        LivingEntity target = mob.getTarget();
-        EnemyKind kind = mob.kind();
-
-        if (committedTarget != null) {
-            mob.getNavigation().stop();
-            if (valid(committedTarget)) {
-                mob.getLookControl().setLookAt(committedTarget, 30.0F, 30.0F);
-            }
-            elapsed++;
-            if (elapsed == kind.impactTick && valid(committedTarget) && inRange(committedTarget)) {
-                // Vanilla mob attack is intentionally used for the first smoke test.
-                // Ahriman's beam is a direct LOS damage placeholder, not yet a projectile/spell.
-                mob.doHurtTarget(committedTarget);
-            }
-            if (elapsed >= kind.attackDuration) {
-                committedTarget = null;
-                mob.setPackAttacking(false);
-                cooldown = 12;
-            }
+        if (this.mob.level().isClientSide() || !this.mob.isAlive()) {
             return;
         }
 
-        if (!valid(target)) return;
-        mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
-        if (inRange(target)) {
-            mob.getNavigation().stop();
-            if (cooldown <= 0) {
-                committedTarget = target;
-                elapsed = 0;
-                mob.setPackAttacking(true);
-                mob.playAction(kind.primaryAttack);
+        if (this.cooldown > 0) {
+            this.cooldown--;
+        }
+
+        LivingEntity target = this.mob.getTarget();
+        EnemyKind kind = this.mob.kind();
+
+        if (this.committedTarget != null) {
+            this.tickAttack(kind);
+            return;
+        }
+
+        if (!this.valid(target)) {
+            return;
+        }
+
+        this.mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
+
+        if (this.inRange(target)) {
+            this.mob.getNavigation().stop();
+
+            if (this.cooldown <= 0) {
+                this.committedTarget = target;
+                this.elapsed = 0;
+                this.mob.setPackAttacking(true);
+                this.mob.playAction(kind.primaryAttack);
             }
-        } else if (--repath <= 0) {
-            repath = 10;
-            mob.getNavigation().moveTo(target, 1.0);
+        } else if (--this.repath <= 0) {
+            this.repath = REPATH_INTERVAL_TICKS;
+            this.mob.getNavigation().moveTo(target, 1.0D);
+        }
+    }
+
+    private void tickAttack(EnemyKind kind) {
+        this.mob.getNavigation().stop();
+
+        if (this.valid(this.committedTarget)) {
+            this.mob.getLookControl().setLookAt(this.committedTarget, 30.0F, 30.0F);
+        }
+
+        this.elapsed++;
+
+        if (this.elapsed == kind.impactTick && this.valid(this.committedTarget) && this.inRange(this.committedTarget)) {
+            this.mob.doHurtTarget(this.committedTarget);
+        }
+
+        if (this.elapsed >= kind.attackDuration) {
+            this.committedTarget = null;
+            this.mob.setPackAttacking(false);
+            this.cooldown = ATTACK_COOLDOWN_TICKS;
         }
     }
 }

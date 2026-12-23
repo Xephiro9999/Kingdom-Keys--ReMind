@@ -20,18 +20,18 @@ import net.minecraft.world.phys.*;
 import online.kingdomkeys.kingdomkeys.damagesource.KKDamageTypes;
 import online.kingdomkeys.kingdomkeys.effects.ModMobEffects;
 
-import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
 
 public class CoeurlEntity extends PackEnemyEntity {
-
-    // =========================
-    // COMBAT CONFIGURATION
-    // =========================
-
-    private static final int MIN_GLOBAL_CD = 3 * 20;
-    private static final int MAX_GLOBAL_CD = 5 * 20;
+    private static final int MIN_RECOVERY_TICKS = 3 * 20;
+    private static final int MAX_RECOVERY_TICKS = 5 * 20;
+    private static final int REPATH_INTERVAL_TICKS = 8;
+    private static final int POUNCE_LAUNCH_TICK = 5;
+    private static final int CLAW_WARNING_TICK = 5;
+    private static final float POUNCE_CHANCE = 0.65F;
+    private static final float BLASTER_CHANCE = 0.35F;
+    private static final float THUNDER_CHARGE_CHANCE = 0.40F;
 
     private static final double CLAW_RANGE = 3.8;
     private static final double POUNCE_RANGE = 10.0;
@@ -58,53 +58,41 @@ public class CoeurlEntity extends PackEnemyEntity {
         return createPackAttributes(EnemyKind.COEURL);
     }
 
-    // =========================
-    // ELEMENTAL RESISTANCES
-    // =========================
-
     @Override
     public boolean hurt(DamageSource source, float amount) {
-
         if (source.is(KKDamageTypes.LIGHTNING)
                 || source.is(DamageTypeTags.IS_LIGHTNING)) {
-
             amount *= 0.5F;
 
         } else if (source.is(KKDamageTypes.ICE)) {
-
             amount *= 1.5F;
         }
 
         return super.hurt(source, amount);
     }
 
-    // =========================
-    // AI GOALS
-    // =========================
-
     @Override
     protected void registerGoals() {
+        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(1, new CoeurlCombatGoal());
+        this.goalSelector.addGoal(5, wanderGoal());
 
-        goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new CoeurlCombatGoal());
-        goalSelector.addGoal(5, wanderGoal());
-
-        goalSelector.addGoal(
+        this.goalSelector.addGoal(
                 6,
                 new LookAtPlayerGoal(this, Player.class, 10.0F)
         );
 
-        goalSelector.addGoal(
+        this.goalSelector.addGoal(
                 7,
                 new RandomLookAroundGoal(this)
         );
 
-        targetSelector.addGoal(
+        this.targetSelector.addGoal(
                 1,
                 new HurtByTargetGoal(this)
         );
 
-        targetSelector.addGoal(
+        this.targetSelector.addGoal(
                 2,
                 new NearestAttackableTargetGoal<>(
                         this,
@@ -114,12 +102,7 @@ public class CoeurlEntity extends PackEnemyEntity {
         );
     }
 
-    // =========================
-    // ATTACK DEFINITIONS
-    // =========================
-
     private enum Attack {
-
         // Animation, impact tick, duration, cooldown
 
         CLAW("claw_swipe", 9, 16, 5 * 20),
@@ -132,10 +115,10 @@ public class CoeurlEntity extends PackEnemyEntity {
 
         THUNDER("thunder_charge", 21, 32, 12 * 20);
 
-        final String animation;
-        final int impactTick;
-        final int duration;
-        final int cooldown;
+        private final String animation;
+        private final int impactTick;
+        private final int duration;
+        private final int cooldown;
 
         Attack(
                 String animation,
@@ -150,12 +133,7 @@ public class CoeurlEntity extends PackEnemyEntity {
         }
     }
 
-    // =========================
-    // TARGET VALIDATION
-    // =========================
-
     private boolean validTarget(LivingEntity target) {
-
         return target != null
                 && target != this
                 && target.isAlive()
@@ -221,10 +199,6 @@ public class CoeurlEntity extends PackEnemyEntity {
         );
     }
 
-    // =========================
-    // VISUAL EFFECTS
-    // =========================
-
     private void particles(
             SimpleParticleType particle,
             Vec3 position,
@@ -254,7 +228,6 @@ public class CoeurlEntity extends PackEnemyEntity {
         int points = 32;
 
         for (int i = 0; i < points; i++) {
-
             double angle = Math.PI * 2 * i / points;
 
             Vec3 point = center.add(
@@ -282,7 +255,6 @@ public class CoeurlEntity extends PackEnemyEntity {
         Vec3 direction = difference.normalize();
 
         for (double i = 0; i <= length; i += spacing) {
-
             particles(
                     particle,
                     start.add(direction.scale(i)),
@@ -293,7 +265,6 @@ public class CoeurlEntity extends PackEnemyEntity {
     }
 
     private Vec3 beamEnd(Vec3 origin, Vec3 direction) {
-
         Vec3 end = origin.add(
                 direction.scale(BLASTER_RANGE)
         );
@@ -313,14 +284,9 @@ public class CoeurlEntity extends PackEnemyEntity {
                 : hit.getLocation();
     }
 
-    // =========================
-    // COMBAT AI
-    // =========================
-
     private final class CoeurlCombatGoal extends Goal {
-
-        private final EnumMap<Attack, Integer> cooldowns =
-                new EnumMap<>(Attack.class);
+        private final EnemyAttackCooldowns<Attack> cooldowns =
+                new EnemyAttackCooldowns<>(Attack.class, MIN_RECOVERY_TICKS, MAX_RECOVERY_TICKS);
 
         private Attack currentAttack;
         private Attack lastAttack;
@@ -332,7 +298,6 @@ public class CoeurlEntity extends PackEnemyEntity {
         private Vec3 lockedBeamDirection;
 
         private int attackTick;
-        private int nextAttackTick;
         private int nextPathTick;
 
         CoeurlCombatGoal() {
@@ -356,16 +321,10 @@ public class CoeurlEntity extends PackEnemyEntity {
 
         @Override
         public void stop() {
-
             if (currentAttack != null) {
-
                 lastAttack = currentAttack;
 
-                nextAttackTick = tickCount
-                        + MIN_GLOBAL_CD
-                        + random.nextInt(
-                        MAX_GLOBAL_CD - MIN_GLOBAL_CD + 1
-                );
+                this.cooldowns.beginRecovery(tickCount, random);
             }
 
             currentAttack = null;
@@ -377,20 +336,14 @@ public class CoeurlEntity extends PackEnemyEntity {
         }
 
         private boolean ready(Attack attack) {
-            return tickCount >= cooldowns.getOrDefault(attack, 0);
+            return this.cooldowns.isReady(attack, tickCount);
         }
 
-        // =========================
-        // ATTACK SELECTION
-        // =========================
-
         private Attack chooseAttack(double distance) {
-
             // Punish groups surrounding Coeurl.
             if (distance <= CHARGE_RADIUS
                     && ready(Attack.THUNDER_CHARGE)
                     && nearbyTargets(position(), CHARGE_RADIUS).size() >= 2) {
-
                 return Attack.THUNDER_CHARGE;
             }
 
@@ -400,8 +353,7 @@ public class CoeurlEntity extends PackEnemyEntity {
                     && onGround()
                     && ready(Attack.POUNCE)
                     && lastAttack != Attack.POUNCE
-                    && random.nextFloat() < 0.65F) {
-
+                    && random.nextFloat() < POUNCE_CHANCE) {
                 return Attack.POUNCE;
             }
 
@@ -409,16 +361,14 @@ public class CoeurlEntity extends PackEnemyEntity {
             if (distance >= 3.0
                     && distance <= BLASTER_RANGE
                     && ready(Attack.BLASTER)
-                    && random.nextFloat() < 0.35F) {
-
+                    && random.nextFloat() < BLASTER_CHANCE) {
                 return Attack.BLASTER;
             }
 
             // Close-range electrical discharge.
             if (distance <= CHARGE_RADIUS
                     && ready(Attack.THUNDER_CHARGE)
-                    && random.nextFloat() < 0.40F) {
-
+                    && random.nextFloat() < THUNDER_CHARGE_CHANCE) {
                 return Attack.THUNDER_CHARGE;
             }
 
@@ -426,21 +376,21 @@ public class CoeurlEntity extends PackEnemyEntity {
             if (distance <= CLAW_RANGE
                     && ready(Attack.CLAW)
                     && lastAttack != Attack.CLAW) {
-
                 return Attack.CLAW;
             }
 
             // Ranged lightning.
             if (distance <= THUNDER_RANGE
                     && ready(Attack.THUNDER)) {
-
                 return Attack.THUNDER;
             }
 
-            // Fallback attacks.
+            return chooseFallback(distance);
+        }
+
+        private Attack chooseFallback(double distance) {
             if (distance <= CLAW_RANGE
                     && ready(Attack.CLAW)) {
-
                 return Attack.CLAW;
             }
 
@@ -448,20 +398,17 @@ public class CoeurlEntity extends PackEnemyEntity {
                     && distance <= POUNCE_RANGE
                     && onGround()
                     && ready(Attack.POUNCE)) {
-
                 return Attack.POUNCE;
             }
 
             if (distance <= CHARGE_RADIUS
                     && ready(Attack.THUNDER_CHARGE)) {
-
                 return Attack.THUNDER_CHARGE;
             }
 
             if (distance >= 3.0
                     && distance <= BLASTER_RANGE
                     && ready(Attack.BLASTER)) {
-
                 return Attack.BLASTER;
             }
 
@@ -470,7 +417,6 @@ public class CoeurlEntity extends PackEnemyEntity {
 
         @Override
         public void tick() {
-
             if (level().isClientSide() || !isAlive()) return;
 
             if (currentAttack != null) {
@@ -488,8 +434,7 @@ public class CoeurlEntity extends PackEnemyEntity {
 
             boolean visible = hasLineOfSight(target);
 
-            if (visible && tickCount >= nextAttackTick) {
-
+            if (visible && this.cooldowns.hasRecovered(tickCount)) {
                 Attack chosen = chooseAttack(distance);
 
                 if (chosen != null) {
@@ -500,10 +445,8 @@ public class CoeurlEntity extends PackEnemyEntity {
 
             // Continue pursuing during recovery.
             if (distance > 2.5 || !visible) {
-
                 if (tickCount >= nextPathTick) {
-
-                    nextPathTick = tickCount + 8;
+                    nextPathTick = tickCount + REPATH_INTERVAL_TICKS;
 
                     getNavigation().moveTo(target, 1.25);
                 }
@@ -540,10 +483,7 @@ public class CoeurlEntity extends PackEnemyEntity {
 
             attackTick = 0;
 
-            cooldowns.put(
-                    attack,
-                    tickCount + attack.cooldown
-            );
+            this.cooldowns.start(attack, tickCount, attack.cooldown);
 
             getNavigation().stop();
 
@@ -552,7 +492,6 @@ public class CoeurlEntity extends PackEnemyEntity {
             playAction(attack.animation);
 
             switch (attack) {
-
                 case CLAW ->
                         playSound(
                                 SoundEvents.CAT_HISS,
@@ -577,7 +516,6 @@ public class CoeurlEntity extends PackEnemyEntity {
         }
 
         private void tickAttack() {
-
             attackTick++;
 
             getLookControl().setLookAt(
@@ -594,8 +532,7 @@ public class CoeurlEntity extends PackEnemyEntity {
 
             // Launch during the pounce animation.
             if (currentAttack == Attack.POUNCE
-                    && attackTick == 5) {
-
+                    && attackTick == POUNCE_LAUNCH_TICK) {
                 launchPounce();
             }
 
@@ -608,17 +545,10 @@ public class CoeurlEntity extends PackEnemyEntity {
             }
         }
 
-        // =========================
-        // ATTACK TELEGRAPHS
-        // =========================
-
         private void telegraph() {
-
             switch (currentAttack) {
-
                 case CLAW -> {
-                    if (attackTick == 5) {
-
+                    if (attackTick == CLAW_WARNING_TICK) {
                         particles(
                                 ParticleTypes.CRIT,
                                 getEyePosition().add(lockedDirection),
@@ -629,7 +559,6 @@ public class CoeurlEntity extends PackEnemyEntity {
                 }
 
                 case POUNCE -> {
-
                     if (attackTick <= 5) {
                         particles(
                                 ParticleTypes.CLOUD,
@@ -641,7 +570,6 @@ public class CoeurlEntity extends PackEnemyEntity {
                 }
 
                 case BLASTER -> {
-
                     particles(
                             ParticleTypes.END_ROD,
                             getEyePosition(),
@@ -650,7 +578,6 @@ public class CoeurlEntity extends PackEnemyEntity {
                     );
 
                     if (attackTick % 4 == 0) {
-
                         Vec3 origin = getEyePosition();
 
                         particleLine(
@@ -663,7 +590,6 @@ public class CoeurlEntity extends PackEnemyEntity {
                 }
 
                 case THUNDER_CHARGE -> {
-
                     particles(
                             ParticleTypes.ELECTRIC_SPARK,
                             position().add(0, 0.8, 0),
@@ -672,7 +598,6 @@ public class CoeurlEntity extends PackEnemyEntity {
                     );
 
                     if (attackTick % 4 == 0) {
-
                         particleRing(
                                 position(),
                                 CHARGE_RADIUS,
@@ -682,9 +607,7 @@ public class CoeurlEntity extends PackEnemyEntity {
                 }
 
                 case THUNDER -> {
-
                     if (attackTick % 4 == 0) {
-
                         particleRing(
                                 lockedPosition,
                                 THUNDER_RADIUS,
@@ -702,14 +625,8 @@ public class CoeurlEntity extends PackEnemyEntity {
             }
         }
 
-        // =========================
-        // ATTACK EXECUTION
-        // =========================
-
         private void performAttack() {
-
             switch (currentAttack) {
-
                 case CLAW -> clawSwipe();
 
                 case POUNCE -> pounceImpact();
@@ -722,12 +639,7 @@ public class CoeurlEntity extends PackEnemyEntity {
             }
         }
 
-        // =========================
-        // CLAW SWIPE
-        // =========================
-
         private void clawSwipe() {
-
             playSound(
                     SoundEvents.PLAYER_ATTACK_SWEEP,
                     1.0F,
@@ -743,7 +655,6 @@ public class CoeurlEntity extends PackEnemyEntity {
 
             for (LivingEntity target :
                     nearbyTargets(position(), CLAW_RANGE)) {
-
                 Vec3 direction = target.position()
                         .subtract(position());
 
@@ -755,7 +666,6 @@ public class CoeurlEntity extends PackEnemyEntity {
 
                 // 120-degree frontal swipe.
                 if (direction.dot(lockedDirection) >= 0.5) {
-
                     dealPhysicalDamage(
                             target,
                             CLAW_DAMAGE,
@@ -765,12 +675,7 @@ public class CoeurlEntity extends PackEnemyEntity {
             }
         }
 
-        // =========================
-        // POUNCE
-        // =========================
-
         private void launchPounce() {
-
             if (!onGround()) return;
 
             double distance = Math.hypot(
@@ -799,7 +704,6 @@ public class CoeurlEntity extends PackEnemyEntity {
         }
 
         private void pounceImpact() {
-
             particles(
                     ParticleTypes.CLOUD,
                     position(),
@@ -809,7 +713,6 @@ public class CoeurlEntity extends PackEnemyEntity {
 
             for (LivingEntity target :
                     nearbyTargets(position(), 2.8)) {
-
                 dealPhysicalDamage(
                         target,
                         POUNCE_DAMAGE,
@@ -818,12 +721,7 @@ public class CoeurlEntity extends PackEnemyEntity {
             }
         }
 
-        // =========================
-        // BLASTER
-        // =========================
-
         private void blaster() {
-
             Vec3 origin = getEyePosition();
 
             Vec3 end = beamEnd(
@@ -866,13 +764,11 @@ public class CoeurlEntity extends PackEnemyEntity {
                     );
 
             for (LivingEntity target : targets) {
-
                 AABB hitbox = target.getBoundingBox()
                         .inflate(0.3);
 
                 if (hitbox.clip(origin, end).isPresent()
                         && hasLineOfSight(target)) {
-
                     target.addEffect(
                             new MobEffectInstance(
                                     ModMobEffects.STOP,
@@ -892,12 +788,7 @@ public class CoeurlEntity extends PackEnemyEntity {
             }
         }
 
-        // =========================
-        // THUNDER CHARGE
-        // =========================
-
         private void thunderCharge() {
-
             playSound(
                     SoundEvents.LIGHTNING_BOLT_IMPACT,
                     1.2F,
@@ -905,7 +796,6 @@ public class CoeurlEntity extends PackEnemyEntity {
             );
 
             for (int i = 1; i <= 5; i++) {
-
                 particleRing(
                         position(),
                         i,
@@ -915,7 +805,6 @@ public class CoeurlEntity extends PackEnemyEntity {
 
             for (LivingEntity target :
                     nearbyTargets(position(), CHARGE_RADIUS)) {
-
                 dealThunderDamage(
                         target,
                         CHARGE_DAMAGE
@@ -936,12 +825,7 @@ public class CoeurlEntity extends PackEnemyEntity {
             }
         }
 
-        // =========================
-        // THUNDER
-        // =========================
-
         private void thunder() {
-
             Vec3 top = lockedPosition.add(0, 10, 0);
 
             particleLine(
@@ -973,7 +857,6 @@ public class CoeurlEntity extends PackEnemyEntity {
 
             for (LivingEntity target :
                     nearbyTargets(lockedPosition, THUNDER_RADIUS)) {
-
                 dealThunderDamage(
                         target,
                         THUNDER_DAMAGE

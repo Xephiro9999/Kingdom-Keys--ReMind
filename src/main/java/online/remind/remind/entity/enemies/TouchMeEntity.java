@@ -18,17 +18,13 @@ import net.minecraft.world.phys.Vec3;
 import online.kingdomkeys.kingdomkeys.damagesource.KKDamageTypes;
 import online.remind.remind.effect.ModMobEffectsRM;
 
-import java.util.EnumMap;
 import java.util.EnumSet;
 
 public class TouchMeEntity extends PackEnemyEntity {
-
-    // ==========================================
-    // COMBAT CONFIGURATION
-    // ==========================================
-
-    private static final int MIN_GLOBAL_CD = 4 * 20;
-    private static final int MAX_GLOBAL_CD = 6 * 20;
+    private static final int MIN_RECOVERY_TICKS = 4 * 20;
+    private static final int MAX_RECOVERY_TICKS = 6 * 20;
+    private static final int REPATH_INTERVAL_TICKS = 10;
+    private static final int DECISION_INTERVAL_TICKS = 20;
 
     private static final double JAB_RANGE = 3.0;
     private static final double SONG_RANGE = 12.0;
@@ -43,10 +39,6 @@ public class TouchMeEntity extends PackEnemyEntity {
     private static final float LIGHTNING_MULTIPLIER = 1.5F;
     private static final float WATER_MULTIPLIER = 0.5F;
 
-    // ==========================================
-    // CONSTRUCTOR
-    // ==========================================
-
     public TouchMeEntity(
             EntityType<? extends TouchMeEntity> type,
             Level level
@@ -58,32 +50,20 @@ public class TouchMeEntity extends PackEnemyEntity {
         return createPackAttributes(EnemyKind.TOUCH_ME);
     }
 
-    // ==========================================
-    // ELEMENTAL RESISTANCES
-    // ==========================================
-
     @Override
     public boolean hurt(DamageSource source, float amount) {
-
         if (source.is(KKDamageTypes.LIGHTNING)) {
-
             amount *= LIGHTNING_MULTIPLIER;
 
         } else if (source.is(KKDamageTypes.WATER)) {
-
             amount *= WATER_MULTIPLIER;
         }
 
         return super.hurt(source, amount);
     }
 
-    // ==========================================
-    // STATUS IMMUNITIES
-    // ==========================================
-
     @Override
     public boolean canBeAffected(MobEffectInstance effect) {
-
         if (effect.getEffect().equals(ModMobEffectsRM.FROG)) {
             return false;
         }
@@ -91,29 +71,24 @@ public class TouchMeEntity extends PackEnemyEntity {
         return super.canBeAffected(effect);
     }
 
-    // ==========================================
-    // AI GOALS
-    // ==========================================
-
     @Override
     protected void registerGoals() {
-
-        goalSelector.addGoal(
+        this.goalSelector.addGoal(
                 0,
                 new FloatGoal(this)
         );
 
-        goalSelector.addGoal(
+        this.goalSelector.addGoal(
                 1,
                 new TouchMeCombatGoal()
         );
 
-        goalSelector.addGoal(
+        this.goalSelector.addGoal(
                 5,
                 wanderGoal()
         );
 
-        goalSelector.addGoal(
+        this.goalSelector.addGoal(
                 6,
                 new LookAtPlayerGoal(
                         this,
@@ -122,17 +97,17 @@ public class TouchMeEntity extends PackEnemyEntity {
                 )
         );
 
-        goalSelector.addGoal(
+        this.goalSelector.addGoal(
                 7,
                 new RandomLookAroundGoal(this)
         );
 
-        targetSelector.addGoal(
+        this.targetSelector.addGoal(
                 1,
                 new HurtByTargetGoal(this)
         );
 
-        targetSelector.addGoal(
+        this.targetSelector.addGoal(
                 2,
                 new NearestAttackableTargetGoal<>(
                         this,
@@ -142,32 +117,17 @@ public class TouchMeEntity extends PackEnemyEntity {
         );
     }
 
-    // ==========================================
-    // ATTACK DEFINITIONS
-    // ==========================================
-
     private enum Attack {
-
         // Animation, impact tick, duration, cooldown
 
-        FROG_JAB(
-                "tongue_attack",
-                8,
-                16,
-                5 * 20
-        ),
+        FROG_JAB("tongue_attack", 8, 16, 5 * 20),
 
-        FROG_SONG(
-                "spellcast",
-                17,
-                28,
-                25 * 20
-        );
+        FROG_SONG("spellcast", 17, 28, 25 * 20);
 
-        final String animation;
-        final int impactTick;
-        final int duration;
-        final int cooldown;
+        private final String animation;
+        private final int impactTick;
+        private final int duration;
+        private final int cooldown;
 
         Attack(
                 String animation,
@@ -182,12 +142,7 @@ public class TouchMeEntity extends PackEnemyEntity {
         }
     }
 
-    // ==========================================
-    // TARGET VALIDATION
-    // ==========================================
-
     private boolean validTarget(LivingEntity target) {
-
         return target != null
                 && target != this
                 && target.isAlive()
@@ -198,17 +153,12 @@ public class TouchMeEntity extends PackEnemyEntity {
                 && player.isCreative());
     }
 
-    // ==========================================
-    // PARTICLE EFFECTS
-    // ==========================================
-
     private void particles(
             SimpleParticleType particle,
             Vec3 pos,
             int count,
             double spread
     ) {
-
         if (!(level() instanceof ServerLevel server)) {
             return;
         }
@@ -230,11 +180,9 @@ public class TouchMeEntity extends PackEnemyEntity {
             Vec3 center,
             double radius
     ) {
-
         int points = 20;
 
         for (int i = 0; i < points; i++) {
-
             double angle = Math.PI * 2 * i / points;
 
             Vec3 point = center.add(
@@ -255,7 +203,6 @@ public class TouchMeEntity extends PackEnemyEntity {
     private void transformationParticles(
             LivingEntity target
     ) {
-
         Vec3 center = target.position().add(
                 0,
                 target.getBbHeight() * 0.5,
@@ -279,14 +226,9 @@ public class TouchMeEntity extends PackEnemyEntity {
         magicRing(target.position(), 0.8);
     }
 
-    // ==========================================
-    // COMBAT AI
-    // ==========================================
-
     private final class TouchMeCombatGoal extends Goal {
-
-        private final EnumMap<Attack, Integer> cooldowns =
-                new EnumMap<>(Attack.class);
+        private final EnemyAttackCooldowns<Attack> cooldowns =
+                new EnemyAttackCooldowns<>(Attack.class, MIN_RECOVERY_TICKS, MAX_RECOVERY_TICKS);
 
         private Attack currentAttack;
 
@@ -296,14 +238,11 @@ public class TouchMeEntity extends PackEnemyEntity {
 
         private int attackTick;
 
-        private int nextAttackTick;
-
         private int nextPathTick;
 
         private int nextDecisionTick;
 
         TouchMeCombatGoal() {
-
             setFlags(
                     EnumSet.of(
                             Flag.MOVE,
@@ -314,36 +253,23 @@ public class TouchMeEntity extends PackEnemyEntity {
 
         @Override
         public boolean canUse() {
-
             return validTarget(getTarget());
         }
 
         @Override
         public boolean canContinueToUse() {
-
             return currentAttack != null || canUse();
         }
 
         @Override
         public boolean requiresUpdateEveryTick() {
-
             return true;
         }
 
-        // ==========================================
-        // GLOBAL COOLDOWN
-        // ==========================================
-
         @Override
         public void stop() {
-
             if (currentAttack != null) {
-
-                nextAttackTick = tickCount
-                        + MIN_GLOBAL_CD
-                        + random.nextInt(
-                        MAX_GLOBAL_CD - MIN_GLOBAL_CD + 1
-                );
+                this.cooldowns.beginRecovery(tickCount, random);
             }
 
             currentAttack = null;
@@ -358,22 +284,13 @@ public class TouchMeEntity extends PackEnemyEntity {
         }
 
         private boolean ready(Attack attack) {
-
-            return tickCount >= cooldowns.getOrDefault(
-                    attack,
-                    0
-            );
+            return this.cooldowns.isReady(attack, tickCount);
         }
-
-        // ==========================================
-        // ATTACK SELECTION
-        // ==========================================
 
         private Attack chooseAttack(
                 LivingEntity target,
                 double distance
         ) {
-
             boolean alreadyFrog =
                     target.hasEffect(ModMobEffectsRM.FROG);
 
@@ -391,32 +308,24 @@ public class TouchMeEntity extends PackEnemyEntity {
 
             if (canCastSong
                     && random.nextFloat() < SONG_CAST_CHANCE) {
-
                 return Attack.FROG_SONG;
             }
 
             if (distance <= JAB_RANGE
                     && ready(Attack.FROG_JAB)) {
-
                 return Attack.FROG_JAB;
             }
 
             return null;
         }
 
-        // ==========================================
-        // MAIN COMBAT TICK
-        // ==========================================
-
         @Override
         public void tick() {
-
             if (level().isClientSide() || !isAlive()) {
                 return;
             }
 
             if (currentAttack != null) {
-
                 tickAttack();
                 return;
             }
@@ -438,11 +347,10 @@ public class TouchMeEntity extends PackEnemyEntity {
             // Attack decisions.
 
             if (visible
-                    && tickCount >= nextAttackTick
+                    && this.cooldowns.hasRecovered(tickCount)
                     && tickCount >= nextDecisionTick) {
-
                 // Prevent rolling spell chance every tick.
-                nextDecisionTick = tickCount + 20;
+                nextDecisionTick = tickCount + DECISION_INTERVAL_TICKS;
 
                 Attack chosen = chooseAttack(
                         target,
@@ -450,7 +358,6 @@ public class TouchMeEntity extends PackEnemyEntity {
                 );
 
                 if (chosen != null) {
-
                     startAttack(chosen, target);
                     return;
                 }
@@ -460,10 +367,8 @@ public class TouchMeEntity extends PackEnemyEntity {
 
             if (distance > JAB_RANGE * 0.75
                     || !visible) {
-
                 if (tickCount >= nextPathTick) {
-
-                    nextPathTick = tickCount + 10;
+                    nextPathTick = tickCount + REPATH_INTERVAL_TICKS;
 
                     getNavigation().moveTo(
                             target,
@@ -472,20 +377,14 @@ public class TouchMeEntity extends PackEnemyEntity {
                 }
 
             } else {
-
                 getNavigation().stop();
             }
         }
-
-        // ==========================================
-        // START ATTACK
-        // ==========================================
 
         private void startAttack(
                 Attack attack,
                 LivingEntity target
         ) {
-
             currentAttack = attack;
 
             lockedTarget = target;
@@ -500,16 +399,12 @@ public class TouchMeEntity extends PackEnemyEntity {
             ).normalize();
 
             if (lockedDirection.lengthSqr() < 0.001) {
-
                 lockedDirection = new Vec3(0, 0, 1);
             }
 
             attackTick = 0;
 
-            cooldowns.put(
-                    attack,
-                    tickCount + attack.cooldown
-            );
+            this.cooldowns.start(attack, tickCount, attack.cooldown);
 
             getNavigation().stop();
 
@@ -518,7 +413,6 @@ public class TouchMeEntity extends PackEnemyEntity {
             playAction(attack.animation);
 
             switch (attack) {
-
                 case FROG_JAB -> playSound(
                         SoundEvents.FROG_TONGUE,
                         1.0F,
@@ -533,12 +427,13 @@ public class TouchMeEntity extends PackEnemyEntity {
             }
         }
 
-        // ==========================================
-        // ATTACK TICK
-        // ==========================================
+        private boolean isSongInterrupted() {
+            return currentAttack == Attack.FROG_SONG
+                    && attackTick <= currentAttack.impactTick
+                    && hasEffect(ModMobEffectsRM.SILENCE);
+        }
 
         private void tickAttack() {
-
             attackTick++;
 
             getNavigation().stop();
@@ -551,12 +446,7 @@ public class TouchMeEntity extends PackEnemyEntity {
                     30F
             );
 
-            // Silence interrupts Frog Song.
-
-            if (currentAttack == Attack.FROG_SONG
-                    && attackTick <= currentAttack.impactTick
-                    && hasEffect(ModMobEffectsRM.SILENCE)) {
-
+            if (isSongInterrupted()) {
                 particles(
                         ParticleTypes.SMOKE,
                         getEyePosition(),
@@ -569,33 +459,22 @@ public class TouchMeEntity extends PackEnemyEntity {
             }
 
             if (attackTick < currentAttack.impactTick) {
-
                 telegraph();
             }
 
             if (attackTick == currentAttack.impactTick) {
-
                 performAttack();
             }
 
             if (attackTick >= currentAttack.duration) {
-
                 stop();
             }
         }
 
-        // ==========================================
-        // ATTACK TELEGRAPHS
-        // ==========================================
-
         private void telegraph() {
-
             switch (currentAttack) {
-
                 case FROG_JAB -> {
-
                     if (attackTick == 5) {
-
                         particles(
                                 ParticleTypes.CRIT,
                                 getEyePosition().add(
@@ -608,7 +487,6 @@ public class TouchMeEntity extends PackEnemyEntity {
                 }
 
                 case FROG_SONG -> {
-
                     particles(
                             ParticleTypes.HAPPY_VILLAGER,
                             getEyePosition(),
@@ -626,7 +504,6 @@ public class TouchMeEntity extends PackEnemyEntity {
                     // Musical notes.
 
                     if (attackTick % 3 == 0) {
-
                         particles(
                                 ParticleTypes.NOTE,
                                 getEyePosition().add(
@@ -642,7 +519,6 @@ public class TouchMeEntity extends PackEnemyEntity {
                     // Croaking melody.
 
                     if (attackTick == 5) {
-
                         playSound(
                                 SoundEvents.FROG_AMBIENT,
                                 1.0F,
@@ -651,7 +527,6 @@ public class TouchMeEntity extends PackEnemyEntity {
                     }
 
                     if (attackTick == 10) {
-
                         playSound(
                                 SoundEvents.FROG_AMBIENT,
                                 1.0F,
@@ -660,7 +535,6 @@ public class TouchMeEntity extends PackEnemyEntity {
                     }
 
                     if (attackTick == 15) {
-
                         playSound(
                                 SoundEvents.FROG_AMBIENT,
                                 1.0F,
@@ -670,7 +544,6 @@ public class TouchMeEntity extends PackEnemyEntity {
 
                     if (validTarget(lockedTarget)
                             && attackTick % 4 == 0) {
-
                         magicRing(
                                 lockedTarget.position(),
                                 0.8
@@ -680,26 +553,15 @@ public class TouchMeEntity extends PackEnemyEntity {
             }
         }
 
-        // ==========================================
-        // ATTACK EXECUTION
-        // ==========================================
-
         private void performAttack() {
-
             switch (currentAttack) {
-
                 case FROG_JAB -> frogJab();
 
                 case FROG_SONG -> frogSong();
             }
         }
 
-        // ==========================================
-        // FROG JAB
-        // ==========================================
-
         private void frogJab() {
-
             if (!validTarget(lockedTarget)) return;
 
             if (!hasLineOfSight(lockedTarget)) return;
@@ -721,7 +583,6 @@ public class TouchMeEntity extends PackEnemyEntity {
 
             if (towardTarget.lengthSqr() > 0.001
                     && towardTarget.dot(lockedDirection) < 0.65) {
-
                 return;
             }
 
@@ -757,12 +618,7 @@ public class TouchMeEntity extends PackEnemyEntity {
                     0.25
             );
 
-            // ======================================
-            // TOGGLE FROG STATUS
-            // ======================================
-
             if (lockedTarget.hasEffect(ModMobEffectsRM.FROG)) {
-
                 // Already a frog.
                 // Return the victim to normal.
 
@@ -771,7 +627,6 @@ public class TouchMeEntity extends PackEnemyEntity {
                 );
 
                 if (removed) {
-
                     particles(
                             ParticleTypes.POOF,
                             lockedTarget.position().add(
@@ -791,7 +646,6 @@ public class TouchMeEntity extends PackEnemyEntity {
                 }
 
             } else {
-
                 // Transform the victim into a frog.
 
                 boolean applied = lockedTarget.addEffect(
@@ -804,7 +658,6 @@ public class TouchMeEntity extends PackEnemyEntity {
                 );
 
                 if (applied) {
-
                     transformationParticles(
                             lockedTarget
                     );
@@ -818,12 +671,7 @@ public class TouchMeEntity extends PackEnemyEntity {
             }
         }
 
-        // ==========================================
-        // FROG SONG
-        // ==========================================
-
         private void frogSong() {
-
             if (!validTarget(lockedTarget)) return;
 
             if (!hasLineOfSight(lockedTarget)) return;

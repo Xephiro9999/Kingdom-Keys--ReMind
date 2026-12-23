@@ -19,17 +19,14 @@ import net.minecraft.world.phys.Vec3;
 import online.kingdomkeys.kingdomkeys.damagesource.KKDamageTypes;
 import online.remind.remind.effect.ModMobEffectsRM;
 
-import java.util.EnumMap;
 import java.util.EnumSet;
 
 public class BiteBugEntity extends PackFlyingEnemyEntity {
-
-    // ==========================================
-    // COMBAT CONFIGURATION
-    // ==========================================
-
-    private static final int MIN_GLOBAL_CD = 4 * 20;
-    private static final int MAX_GLOBAL_CD = 6 * 20;
+    private static final int MIN_RECOVERY_TICKS = 4 * 20;
+    private static final int MAX_RECOVERY_TICKS = 6 * 20;
+    private static final int MOVEMENT_INTERVAL_TICKS = 10;
+    private static final int DECISION_INTERVAL_TICKS = 10;
+    private static final int DIVE_LAUNCH_TICK = 5;
 
     private static final double BITE_RANGE = 3.0;
     private static final double NEEDLE_RANGE = 6.0;
@@ -49,10 +46,6 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
     private static final float NEEDLE_CHANCE = 0.40F;
     private static final float FART_CHANCE = 0.25F;
 
-    // ==========================================
-    // CONSTRUCTOR
-    // ==========================================
-
     public BiteBugEntity(
             EntityType<? extends BiteBugEntity> type,
             Level level
@@ -64,43 +57,31 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
         return createPackAttributes(EnemyKind.BITE_BUG);
     }
 
-    // ==========================================
-    // ELEMENTAL WEAKNESSES
-    // ==========================================
-
     @Override
     public boolean hurt(DamageSource source, float amount) {
-
         if (source.is(KKDamageTypes.ICE)) {
-
             amount *= ICE_MULTIPLIER;
 
         } else if (source.is(KKDamageTypes.AIR)) {
-
             amount *= WIND_MULTIPLIER;
         }
 
         return super.hurt(source, amount);
     }
 
-    // ==========================================
-    // AI GOALS
-    // ==========================================
-
     @Override
     protected void registerGoals() {
-
-        goalSelector.addGoal(
+        this.goalSelector.addGoal(
                 1,
                 new BiteBugCombatGoal()
         );
 
-        goalSelector.addGoal(
+        this.goalSelector.addGoal(
                 5,
                 wanderGoal()
         );
 
-        goalSelector.addGoal(
+        this.goalSelector.addGoal(
                 6,
                 new LookAtPlayerGoal(
                         this,
@@ -109,17 +90,17 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
                 )
         );
 
-        goalSelector.addGoal(
+        this.goalSelector.addGoal(
                 7,
                 new RandomLookAroundGoal(this)
         );
 
-        targetSelector.addGoal(
+        this.targetSelector.addGoal(
                 1,
                 new HurtByTargetGoal(this)
         );
 
-        targetSelector.addGoal(
+        this.targetSelector.addGoal(
                 2,
                 new NearestAttackableTargetGoal<>(
                         this,
@@ -129,39 +110,19 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
         );
     }
 
-    // ==========================================
-    // ATTACK DEFINITIONS
-    // ==========================================
-
     private enum Attack {
-
         // Animation, impact tick, duration, cooldown
 
-        BITE(
-                "bite",
-                7,
-                13,
-                5 * 20
-        ),
+        BITE("bite", 7, 13, 5 * 20),
 
-        POISON_NEEDLE(
-                "dive",
-                11,
-                19,
-                12 * 20
-        ),
+        POISON_NEEDLE("dive", 11, 19, 12 * 20),
 
-        FART(
-                "bite",
-                7,
-                13,
-                20 * 20
-        );
+        FART("bite", 7, 13, 20 * 20);
 
-        final String animation;
-        final int impactTick;
-        final int duration;
-        final int cooldown;
+        private final String animation;
+        private final int impactTick;
+        private final int duration;
+        private final int cooldown;
 
         Attack(
                 String animation,
@@ -176,12 +137,7 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
         }
     }
 
-    // ==========================================
-    // TARGET VALIDATION
-    // ==========================================
-
     private boolean validTarget(LivingEntity target) {
-
         return target != null
                 && target != this
                 && target.isAlive()
@@ -192,15 +148,10 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
                 && player.isCreative());
     }
 
-    // ==========================================
-    // DAMAGE
-    // ==========================================
-
     private boolean dealDamage(
             LivingEntity target,
             float multiplier
     ) {
-
         if (!validTarget(target)) return false;
 
         float damage = (float) getAttributeValue(
@@ -213,17 +164,12 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
         );
     }
 
-    // ==========================================
-    // PARTICLES
-    // ==========================================
-
     private void particles(
             SimpleParticleType particle,
             Vec3 position,
             int count,
             double spread
     ) {
-
         if (!(level() instanceof ServerLevel server)) {
             return;
         }
@@ -241,14 +187,9 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
         );
     }
 
-    // ==========================================
-    // COMBAT AI
-    // ==========================================
-
     private final class BiteBugCombatGoal extends Goal {
-
-        private final EnumMap<Attack, Integer> cooldowns =
-                new EnumMap<>(Attack.class);
+        private final EnemyAttackCooldowns<Attack> cooldowns =
+                new EnemyAttackCooldowns<>(Attack.class, MIN_RECOVERY_TICKS, MAX_RECOVERY_TICKS);
 
         private Attack currentAttack;
         private Attack lastAttack;
@@ -259,14 +200,12 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
         private Vec3 lockedPosition;
 
         private int attackTick;
-        private int nextAttackTick;
         private int nextMovementTick;
         private int nextDecisionTick;
 
         private int strafeDirection = 1;
 
         BiteBugCombatGoal() {
-
             setFlags(
                     EnumSet.of(
                             Flag.MOVE,
@@ -290,22 +229,12 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
             return true;
         }
 
-        // ==========================================
-        // GLOBAL COOLDOWN
-        // ==========================================
-
         @Override
         public void stop() {
-
             if (currentAttack != null) {
-
                 lastAttack = currentAttack;
 
-                nextAttackTick = tickCount
-                        + MIN_GLOBAL_CD
-                        + random.nextInt(
-                        MAX_GLOBAL_CD - MIN_GLOBAL_CD + 1
-                );
+                this.cooldowns.beginRecovery(tickCount, random);
             }
 
             currentAttack = null;
@@ -321,27 +250,18 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
         }
 
         private boolean ready(Attack attack) {
-
-            return tickCount >= cooldowns.getOrDefault(
-                    attack,
-                    0
-            );
+            return this.cooldowns.isReady(attack, tickCount);
         }
-
-        // ==========================================
-        // FLYING MOVEMENT
-        // ==========================================
 
         private void combatMovement(
                 LivingEntity target,
                 boolean visible
         ) {
-
             if (tickCount < nextMovementTick) {
                 return;
             }
 
-            nextMovementTick = tickCount + 10;
+            nextMovementTick = tickCount + MOVEMENT_INTERVAL_TICKS;
 
             Vec3 difference = position().subtract(
                     target.position()
@@ -356,16 +276,13 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
             double distance = away.length();
 
             if (distance < 0.001) {
-
                 away = new Vec3(1, 0, 0);
 
             } else {
-
                 away = away.normalize();
             }
 
             if (random.nextFloat() < 0.30F) {
-
                 strafeDirection *= -1;
             }
 
@@ -382,16 +299,14 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
             // Approach when ready to attack.
 
             if (!visible
-                    || tickCount >= nextAttackTick
+                    || this.cooldowns.hasRecovered(tickCount)
                     || distance > 6.0) {
-
                 destination = target.position()
                         .add(away.scale(1.5));
 
                 height = target.getY() + 1.0;
 
             } else {
-
                 // Circle the victim during recovery.
 
                 destination = target.position()
@@ -411,15 +326,10 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
             );
         }
 
-        // ==========================================
-        // ATTACK SELECTION
-        // ==========================================
-
         private Attack chooseAttack(
                 LivingEntity target,
                 double distance
         ) {
-
             boolean canPoison =
                     ready(Attack.POISON_NEEDLE)
                             && distance <= NEEDLE_RANGE
@@ -432,50 +342,39 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
 
             if (canFart
                     && random.nextFloat() < FART_CHANCE) {
-
                 return Attack.FART;
             }
 
             if (canPoison
                     && random.nextFloat() < NEEDLE_CHANCE) {
-
                 return Attack.POISON_NEEDLE;
             }
 
             if (distance <= BITE_RANGE
                     && ready(Attack.BITE)
                     && lastAttack != Attack.BITE) {
-
                 return Attack.BITE;
             }
 
             if (canPoison) {
-
                 return Attack.POISON_NEEDLE;
             }
 
             if (distance <= BITE_RANGE
                     && ready(Attack.BITE)) {
-
                 return Attack.BITE;
             }
 
             return null;
         }
 
-        // ==========================================
-        // MAIN COMBAT TICK
-        // ==========================================
-
         @Override
         public void tick() {
-
             if (level().isClientSide() || !isAlive()) {
                 return;
             }
 
             if (currentAttack != null) {
-
                 tickAttack();
                 return;
             }
@@ -495,10 +394,9 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
             boolean visible = hasLineOfSight(target);
 
             if (visible
-                    && tickCount >= nextAttackTick
+                    && this.cooldowns.hasRecovered(tickCount)
                     && tickCount >= nextDecisionTick) {
-
-                nextDecisionTick = tickCount + 10;
+                nextDecisionTick = tickCount + DECISION_INTERVAL_TICKS;
 
                 Attack chosen = chooseAttack(
                         target,
@@ -506,7 +404,6 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
                 );
 
                 if (chosen != null) {
-
                     startAttack(chosen, target);
                     return;
                 }
@@ -515,15 +412,10 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
             combatMovement(target, visible);
         }
 
-        // ==========================================
-        // START ATTACK
-        // ==========================================
-
         private void startAttack(
                 Attack attack,
                 LivingEntity target
         ) {
-
             currentAttack = attack;
 
             lockedTarget = target;
@@ -540,10 +432,7 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
 
             attackTick = 0;
 
-            cooldowns.put(
-                    attack,
-                    tickCount + attack.cooldown
-            );
+            this.cooldowns.start(attack, tickCount, attack.cooldown);
 
             getNavigation().stop();
 
@@ -556,7 +445,6 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
             playAction(attack.animation);
 
             switch (attack) {
-
                 case BITE -> playSound(
                         SoundEvents.BEE_STING,
                         0.7F,
@@ -577,12 +465,7 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
             }
         }
 
-        // ==========================================
-        // ATTACK TICK
-        // ==========================================
-
         private void tickAttack() {
-
             attackTick++;
 
             getNavigation().stop();
@@ -596,51 +479,30 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
             );
 
             if (attackTick < currentAttack.impactTick) {
-
                 telegraph();
             }
 
-            // Begin the diving attack.
-
-            if (currentAttack == Attack.POISON_NEEDLE
-                    && attackTick == 5) {
-
+            if (currentAttack == Attack.POISON_NEEDLE && attackTick == DIVE_LAUNCH_TICK) {
                 launchDive();
             }
 
             if (attackTick == currentAttack.impactTick) {
-
                 performAttack();
             }
 
-            // Slow down after the dive.
-
-            if (currentAttack == Attack.POISON_NEEDLE
-                    && attackTick > currentAttack.impactTick) {
-
-                setDeltaMovement(
-                        getDeltaMovement().scale(0.65)
-                );
+            if (currentAttack == Attack.POISON_NEEDLE && attackTick > currentAttack.impactTick) {
+                setDeltaMovement(getDeltaMovement().scale(0.65));
             }
 
             if (attackTick >= currentAttack.duration) {
-
                 stop();
             }
         }
 
-        // ==========================================
-        // ATTACK TELEGRAPHS
-        // ==========================================
-
         private void telegraph() {
-
             switch (currentAttack) {
-
                 case BITE -> {
-
                     if (attackTick == 4) {
-
                         particles(
                                 ParticleTypes.CRIT,
                                 getEyePosition(),
@@ -651,7 +513,6 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
                 }
 
                 case POISON_NEEDLE -> {
-
                     particles(
                             ParticleTypes.SNEEZE,
                             position().add(0, 0.6, 0),
@@ -660,7 +521,6 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
                     );
 
                     if (attackTick == 4) {
-
                         particles(
                                 ParticleTypes.CLOUD,
                                 position(),
@@ -671,7 +531,6 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
                 }
 
                 case FART -> {
-
                     particles(
                             ParticleTypes.SNEEZE,
                             position().add(0, 0.3, 0),
@@ -682,14 +541,8 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
             }
         }
 
-        // ==========================================
-        // ATTACK EXECUTION
-        // ==========================================
-
         private void performAttack() {
-
             switch (currentAttack) {
-
                 case BITE -> bite();
 
                 case POISON_NEEDLE -> poisonNeedle();
@@ -698,12 +551,7 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
             }
         }
 
-        // ==========================================
-        // BITE
-        // ==========================================
-
         private void bite() {
-
             if (!validTarget(lockedTarget)) return;
 
             if (!hasLineOfSight(lockedTarget)) return;
@@ -750,12 +598,7 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
             );
         }
 
-        // ==========================================
-        // POISON NEEDLE DIVE
-        // ==========================================
-
         private void launchDive() {
-
             Vec3 difference = lockedPosition.subtract(
                     position()
             );
@@ -778,7 +621,6 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
         }
 
         private void poisonNeedle() {
-
             if (!validTarget(lockedTarget)) return;
 
             if (!hasLineOfSight(lockedTarget)) return;
@@ -799,7 +641,6 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
             }
 
             if (!lockedTarget.hasEffect(MobEffects.POISON)) {
-
                 lockedTarget.addEffect(
                         new MobEffectInstance(
                                 MobEffects.POISON,
@@ -828,12 +669,7 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
             );
         }
 
-        // ==========================================
-        // FART
-        // ==========================================
-
         private void fart() {
-
             playSound(
                     SoundEvents.SLIME_SQUISH,
                     1.2F,
