@@ -7,6 +7,11 @@ import online.kingdomkeys.kingdomkeys.data.PlayerData;
 public enum SpellbladeElement {
     NONE, FIRE, BLIZZARD, THUNDER, WATER, LIGHT, DARK;
 
+    private static final int REQUIRED_BOOSTS = 4;
+    private static final SpellbladeElement[] BOOST_ORDER = {
+            FIRE, BLIZZARD, THUNDER, WATER, LIGHT, DARK
+    };
+
     public static SpellbladeElement resolve(PlayerData data) {
         if (data == null || !data.isAbilityEquipped(ModAbilitiesRM.SPELLBLADE)) {
             return NONE;
@@ -20,10 +25,10 @@ public enum SpellbladeElement {
                 data.getNumberOfAbilitiesEquipped(ModAbilitiesRM.LIGHT_BOOST),
                 data.getNumberOfAbilitiesEquipped(ModAbilitiesRM.DARKNESS_BOOST)
         };
-        SpellbladeElement[] elements = {
-                FIRE, BLIZZARD, THUNDER, WATER, LIGHT, DARK
-        };
+        return strongest(counts);
+    }
 
+    private static SpellbladeElement strongest(int[] counts) {
         int max = 0;
         int selected = -1;
         boolean tied = false;
@@ -36,6 +41,6 @@ public enum SpellbladeElement {
                 tied = true;
             }
         }
-        return max >= 4 && !tied && selected >= 0 ? elements[selected] : NONE;
+        return max >= REQUIRED_BOOSTS && !tied && selected >= 0 ? BOOST_ORDER[selected] : NONE;
     }
 }

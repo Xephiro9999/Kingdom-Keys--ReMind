@@ -5,7 +5,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
@@ -91,7 +90,9 @@ public final class SleepHandler {
     // Block ordinary attacks before Kingdom Keys' attack side effects run.
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onAttack(AttackEntityEvent event) {
-        if (isAsleep(event.getEntity())) event.setCanceled(true);
+        if (isAsleep(event.getEntity())) {
+            event.setCanceled(true);
+        }
     }
 
     // Also block damage attributed to sleeping mobs/players (including scripted attacks).
@@ -100,11 +101,8 @@ public final class SleepHandler {
     public static void onOutgoingDamage(LivingIncomingDamageEvent event) {
         if (event.getEntity().level().isClientSide()) return;
 
-        Entity source = event.getSource().getEntity();
-        if (!(source instanceof LivingEntity)) {
-            source = event.getSource().getDirectEntity();
-        }
-        if (source instanceof LivingEntity attacker
+        LivingEntity attacker = StatusDamage.attacker(event.getSource());
+        if (attacker != null
                 && attacker != event.getEntity()
                 && isAsleep(attacker)) {
             event.setCanceled(true);
@@ -152,51 +150,71 @@ public final class SleepHandler {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onMagic(MagicSpellCastEvent event) {
-        if (isAsleep(event.getCaster())) event.setCanceled(true);
+        if (isAsleep(event.getCaster())) {
+            event.setCanceled(true);
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onReactionCommand(ReactionCommandCastEvent event) {
-        if (isAsleep(event.getCaster())) event.setCanceled(true);
+        if (isAsleep(event.getCaster())) {
+            event.setCanceled(true);
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onLimit(LimitCastEvent event) {
-        if (isAsleep(event.getCaster())) event.setCanceled(true);
+        if (isAsleep(event.getCaster())) {
+            event.setCanceled(true);
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onKKItemUse(ItemUseEvent event) {
-        if (isAsleep(event.getCaster())) event.setCanceled(true);
+        if (isAsleep(event.getCaster())) {
+            event.setCanceled(true);
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onItemUseStart(LivingEntityUseItemEvent.Start event) {
-        if (isAsleep(event.getEntity())) event.setCanceled(true);
+        if (isAsleep(event.getEntity())) {
+            event.setCanceled(true);
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (isAsleep(event.getEntity())) event.setCanceled(true);
+        if (isAsleep(event.getEntity())) {
+            event.setCanceled(true);
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (isAsleep(event.getEntity())) event.setCanceled(true);
+        if (isAsleep(event.getEntity())) {
+            event.setCanceled(true);
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
-        if (isAsleep(event.getEntity())) event.setCanceled(true);
+        if (isAsleep(event.getEntity())) {
+            event.setCanceled(true);
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onEntityInteractSpecific(PlayerInteractEvent.EntityInteractSpecific event) {
-        if (isAsleep(event.getEntity())) event.setCanceled(true);
+        if (isAsleep(event.getEntity())) {
+            event.setCanceled(true);
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
-        if (isAsleep(event.getEntity())) event.setCanceled(true);
+        if (isAsleep(event.getEntity())) {
+            event.setCanceled(true);
+        }
     }
 }

@@ -10,45 +10,36 @@ import online.remind.remind.client.sound.ModSoundsRM;
 import online.remind.remind.entity.magic.OsmoseEntity;
 
 public class magicOsmose extends Magic {
+    public magicOsmose(ResourceLocation registryName, boolean hasToSelect, int tier, ResourceLocation gmAbility) {
+        super(registryName, hasToSelect, gmAbility);
+        setTier(tier);
+    }
 
-	public magicOsmose(ResourceLocation registryName, boolean hasToSelect, int tier, ResourceLocation gmAbility) {
-		super(registryName, hasToSelect, gmAbility);
-		setTier(tier);
-	}
+    @Override
+    public boolean isProjectile() {
+        return true;
+    }
 
-	@Override
-	public boolean isProjectile() {
-		return true;
-	}
+    @Override
+    public void magicUse(LivingEntity player, LivingEntity caster, float fullMPBlastMult, LivingEntity lockOnEntity) {
+        float mpTaken = getDamageMult();
+        mpTaken *= fullMPBlastMult;
 
-	@Override
-	public void magicUse(LivingEntity player, LivingEntity caster, float fullMPBlastMult, LivingEntity lockOnEntity) {
-		float mpTaken = getDamageMult();
-		mpTaken *= fullMPBlastMult;
+        lockOnEntity = getMagicLockOn() ? lockOnEntity : null;
+        caster.swing(InteractionHand.MAIN_HAND);
+        int tier = getTier();
+        if (tier < 0 || tier > 2) {
+            return;
+        }
 
-		lockOnEntity = getMagicLockOn() ? lockOnEntity : null;
-		caster.swing(InteractionHand.MAIN_HAND);
-		switch (getTier()) {
-		case 0:
-			ThrowableProjectile osmose = new OsmoseEntity(player.level(), player, mpTaken, lockOnEntity);
-			player.level().addFreshEntity(osmose);
-			osmose.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, 2F, 0);
-			break;
-		case 1:
-			ThrowableProjectile osmosera = new OsmoseEntity(player.level(), player, mpTaken, lockOnEntity);
-			player.level().addFreshEntity(osmosera);
-			osmosera.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, 2.5F, 0);
-			break;
-		case 2:
-			ThrowableProjectile osmosega = new OsmoseEntity(player.level(), player, mpTaken, lockOnEntity);
-			player.level().addFreshEntity(osmosega);
-			osmosega.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, 3F, 0);
-			break;
-		}
-	}
+        float speed = 2.0F + tier * 0.5F;
+        ThrowableProjectile projectile = new OsmoseEntity(player.level(), player, mpTaken, lockOnEntity);
+        player.level().addFreshEntity(projectile);
+        projectile.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, speed, 0);
+    }
 
-	@Override
-	public void playMagicCastSound(LivingEntity player, LivingEntity caster) {
-		player.level().playSound(null, player.blockPosition(), ModSoundsRM.OSMOSE.get(), SoundSource.PLAYERS, 1F, 1F);
-	}
+    @Override
+    public void playMagicCastSound(LivingEntity player, LivingEntity caster) {
+        player.level().playSound(null, player.blockPosition(), ModSoundsRM.OSMOSE.get(), SoundSource.PLAYERS, 1F, 1F);
+    }
 }

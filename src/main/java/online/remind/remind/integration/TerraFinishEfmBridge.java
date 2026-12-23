@@ -15,29 +15,33 @@ public final class TerraFinishEfmBridge {
                 && RMEpicFightAnimationHelper.isEpicFightMode(player);
     }
 
-    private static void play(ServerPlayer player, TerraFinishEpicFightAnimations.Part part) {
+    public static void playSpinOne(ServerPlayer player) {
         if (isEpicFightCombatMode(player)) {
-            TerraFinishEpicFightAnimations.play(player, part);
+            TerraFinishEpicFightAnimations.play(player, TerraFinishEpicFightAnimations.Part.SPIN_ONE);
         }
     }
 
-    public static void playSpinOne(ServerPlayer player) {
-        play(player, TerraFinishEpicFightAnimations.Part.SPIN_ONE);
-    }
-
     public static void playSpinTwo(ServerPlayer player) {
-        play(player, TerraFinishEpicFightAnimations.Part.SPIN_TWO);
+        if (isEpicFightCombatMode(player)) {
+            TerraFinishEpicFightAnimations.play(player, TerraFinishEpicFightAnimations.Part.SPIN_TWO);
+        }
     }
 
     public static void playRise(ServerPlayer player) {
-        play(player, TerraFinishEpicFightAnimations.Part.RISE);
+        if (isEpicFightCombatMode(player)) {
+            TerraFinishEpicFightAnimations.play(player, TerraFinishEpicFightAnimations.Part.RISE);
+        }
     }
 
     public static void playFall(ServerPlayer player) {
-        play(player, TerraFinishEpicFightAnimations.Part.FALL);
+        if (isEpicFightCombatMode(player)) {
+            TerraFinishEpicFightAnimations.play(player, TerraFinishEpicFightAnimations.Part.FALL);
+        }
     }
 
     public static void playImpact(ServerPlayer player) {
-        play(player, TerraFinishEpicFightAnimations.Part.IMPACT);
+        if (isEpicFightCombatMode(player)) {
+            TerraFinishEpicFightAnimations.play(player, TerraFinishEpicFightAnimations.Part.IMPACT);
+        }
     }
 }

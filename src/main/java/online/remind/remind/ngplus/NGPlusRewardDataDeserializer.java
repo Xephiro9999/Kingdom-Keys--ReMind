@@ -1,4 +1,3 @@
-
 package online.remind.remind.ngplus;
 
 import com.google.gson.*;
@@ -40,8 +39,7 @@ public class NGPlusRewardDataDeserializer
                 .getAsString()
                 .toUpperCase(Locale.ROOT);
 
-        if (!List.of("COMMON", "WARRIOR", "MYSTIC", "GUARDIAN")
-                .contains(choice)) {
+        if (!NGPlusRewardData.CHOICES.contains(choice)) {
             throw new JsonParseException(
                     "Unknown NG+ choice: " + choice
             );
@@ -59,60 +57,44 @@ public class NGPlusRewardDataDeserializer
 
         for (Map.Entry<String, JsonElement> entry : cycles.entrySet()) {
 
-            int cycle;
-
-            try {
-                cycle = Integer.parseInt(entry.getKey());
-            } catch (NumberFormatException e) {
-                throw new JsonParseException(
-                        "Invalid NG+ cycle: " + entry.getKey(), e
-                );
-            }
-
-            if (cycle < 1) {
-                throw new JsonParseException(
-                        "NG+ cycles must be at least 1"
-                );
-            }
-
-            JsonObject cycleData = entry.getValue().getAsJsonObject();
-            List<NGPlusRewardData.Reward> abilities =
-                    new ArrayList<>();
-
-            if (cycleData.has("abilities")) {
-                JsonArray array =
-                        cycleData.getAsJsonArray("abilities");
-
-                for (JsonElement element : array) {
-
-                    JsonObject abilityData =
-                            element.getAsJsonObject();
-
-                    String idString =
-                            abilityData.get("id").getAsString();
-
-                    ResourceLocation id =
-                            ResourceLocation.tryParse(idString);
-
-                    if (id == null) {
-                        throw new JsonParseException(
-                                "Invalid ability ID: " + idString
-                        );
-                    }
-
-                    boolean unique =
-                            !abilityData.has("unique")
-                                    || abilityData.get("unique").getAsBoolean();
-
-                    abilities.add(
-                            new NGPlusRewardData.Reward(id, unique)
-                    );
-                }
-            }
-
-            data.setRewards(choice, cycle, abilities);
+            int cycle = parseCycle(entry.getKey());
+            data.setRewards(choice, cycle, readAbilities(entry.getValue().getAsJsonObject()));
         }
 
         return data;
+    }
+
+    private static int parseCycle(String key) {
+        int cycle;
+        try {
+            cycle = Integer.parseInt(key);
+        } catch (NumberFormatException e) {
+            throw new JsonParseException("Invalid NG+ cycle: " + key, e);
+        }
+
+        if (cycle < 1) {
+            throw new JsonParseException("NG+ cycles must be at least 1");
+        }
+        return cycle;
+    }
+
+    private static List<NGPlusRewardData.Reward> readAbilities(JsonObject cycleData) {
+        if (!cycleData.has("abilities")) {
+            return List.of();
+        }
+
+        List<NGPlusRewardData.Reward> abilities = new ArrayList<>();
+        for (JsonElement element : cycleData.getAsJsonArray("abilities")) {
+            JsonObject ability = element.getAsJsonObject();
+            String name = ability.get("id").getAsString();
+            ResourceLocation id = ResourceLocation.tryParse(name);
+            if (id == null) {
+                throw new JsonParseException("Invalid ability ID: " + name);
+            }
+
+            boolean unique = !ability.has("unique") || ability.get("unique").getAsBoolean();
+            abilities.add(new NGPlusRewardData.Reward(id, unique));
+        }
+        return abilities;
     }
 }

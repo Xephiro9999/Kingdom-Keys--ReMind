@@ -21,7 +21,8 @@ import java.util.WeakHashMap;
 public final class FrogHandler {
     private static final EntityDimensions FROG_SIZE =
             EntityDimensions.scalable(0.5F, 0.5F).withEyeHeight(0.35F);
-    private static final float MELEE_MULTIPLIER = 0.10F;
+    private static final float OUTGOING_MULTIPLIER = 0.10F;
+    private static final float INCOMING_MULTIPLIER = 1.50F;
 
     // Integrated server and client tick on different threads.
     private static final Set<LivingEntity> CLIENT_FROGS =
@@ -69,22 +70,16 @@ public final class FrogHandler {
 
         if (!Float.isFinite(damage) || damage <= 0.0F) return;
 
-        LivingEntity attacker = null;
-
-        if (event.getSource().getEntity() instanceof LivingEntity living) {
-            attacker = living;
-        } else if (event.getSource().getDirectEntity() instanceof LivingEntity living) {
-            attacker = living;
-        }
+        LivingEntity attacker = StatusDamage.attacker(event.getSource());
 
         // Frog outgoing damage: -90%
         if (attacker != null && isFrog(attacker)) {
-            damage *= 0.10F;
+            damage *= OUTGOING_MULTIPLIER;
         }
 
         // Frog incoming damage: +50%
         if (isFrog(event.getEntity())) {
-            damage *= 1.50F;
+            damage *= INCOMING_MULTIPLIER;
         }
 
         event.setNewDamage(damage);

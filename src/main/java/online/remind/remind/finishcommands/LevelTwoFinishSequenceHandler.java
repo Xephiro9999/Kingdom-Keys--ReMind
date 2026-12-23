@@ -13,7 +13,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
@@ -22,8 +21,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import online.kingdomkeys.kingdomkeys.data.WorldData;
-import online.kingdomkeys.kingdomkeys.lib.Party;
 import online.remind.remind.KingdomKeysReMind;
 import online.remind.remind.effect.ModMobEffectsRM;
 import online.remind.remind.handler.ScriptedAttackDamageHandler;
@@ -182,7 +179,7 @@ public final class LevelTwoFinishSequenceHandler {
 
         // A slight hop accents the third and fourth strike, but damage remains scripted.
         if (tick == 23) {
-            Vec3 forward = horizontal(player.getLookAngle());
+            Vec3 forward = FinishCombat.horizontal(player.getLookAngle());
             player.setDeltaMovement(forward.x * 0.13D, 0.31D, forward.z * 0.13D);
             player.hurtMarked = true;
         }
@@ -208,7 +205,7 @@ public final class LevelTwoFinishSequenceHandler {
             }
         }
 
-        Vec3 forward = horizontal(player.getLookAngle());
+        Vec3 forward = FinishCombat.horizontal(player.getLookAngle());
         Vec3 right = new Vec3(-forward.z, 0.0D, forward.x);
         Vec3 center = player.position().add(forward.scale(1.2D))
                 .add(right.scale(index % 2 == 0 ? -0.45D : 0.45D));
@@ -234,7 +231,7 @@ public final class LevelTwoFinishSequenceHandler {
                     target.hurt(player.damageSources().playerAttack(player), state.damage * 0.65F));
             if (!hit) continue;
             connected++;
-            pushAway(player, target, 0.55D, 0.28D);
+            FinishCombat.pushAway(player, target, 0.55D, 0.28D);
             // 50% Stun approximation: 3.3 seconds of severe Slowness.
             if (player.getRandom().nextFloat() < 0.50F) {
                 target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 66, 5));
@@ -280,7 +277,7 @@ public final class LevelTwoFinishSequenceHandler {
             target.push(0.0D, index == 3 ? 0.70D : 0.22D, 0.0D);
             target.hurtMarked = true;
             if (index == 3) {
-                pushAway(player, target, 0.32D, 0.14D);
+                FinishCombat.pushAway(player, target, 0.32D, 0.14D);
                 // 25% Stun approximation; no fake claim of actual AI stun.
                 if (player.getRandom().nextFloat() < 0.25F) {
                     target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 66, 5));
@@ -348,11 +345,11 @@ public final class LevelTwoFinishSequenceHandler {
     private static List<UUID> captureTargets(ServerPlayer player, LivingEntity selected, Kind kind) {
         List<LivingEntity> targets = new ArrayList<>();
         double radius = kind == Kind.RISING_ROCK ? 4.4D : 4.5D;
-        if (canHit(player, selected, 6.5D)) targets.add(selected);
-        Vec3 forward = horizontal(player.getLookAngle());
+        if (FinishCombat.canHit(player, selected, 6.5D)) targets.add(selected);
+        Vec3 forward = FinishCombat.horizontal(player.getLookAngle());
         List<LivingEntity> found = nearby(player, radius);
         if (kind == Kind.RISING_ROCK) {
-            found.removeIf(target -> forward.dot(horizontal(target.position()
+            found.removeIf(target -> forward.dot(FinishCombat.horizontal(target.position()
                     .subtract(player.position()))) < -0.45D);
         }
         found.sort(Comparator.comparingDouble(player::distanceToSqr));
@@ -364,7 +361,7 @@ public final class LevelTwoFinishSequenceHandler {
         List<LivingEntity> targets = new ArrayList<>();
         for (UUID id : ids) {
             var entity = player.serverLevel().getEntity(id);
-            if (entity instanceof LivingEntity target && canHit(player, target, radius)) {
+            if (entity instanceof LivingEntity target && FinishCombat.canHit(player, target, radius)) {
                 targets.add(target);
             }
         }
@@ -375,31 +372,7 @@ public final class LevelTwoFinishSequenceHandler {
         return new ArrayList<>(player.serverLevel().getEntitiesOfClass(
                 LivingEntity.class,
                 player.getBoundingBox().inflate(radius),
-                target -> canHit(player, target, radius)));
-    }
-
-    private static boolean canHit(ServerPlayer player, LivingEntity target, double radius) {
-        if (target == null || target == player || !target.isAlive() || target.isRemoved()
-                || target.level() != player.level()
-                || target.distanceToSqr(player) > radius * radius
-                || !player.hasLineOfSight(target)) return false;
-        if (target instanceof Player other && other.isSpectator()) return false;
-        if (player.getServer() == null) return false;
-        WorldData world = WorldData.get(player.getServer());
-        Party party = world == null ? null : world.getPartyFromMember(player.getUUID());
-        return party == null || party.getMember(target.getUUID()) == null || party.getFriendlyFire();
-    }
-
-    private static Vec3 horizontal(Vec3 v) {
-        Vec3 flat = new Vec3(v.x, 0.0D, v.z);
-        return flat.lengthSqr() < 1.0E-6D ? new Vec3(0.0D, 0.0D, 1.0D) : flat.normalize();
-    }
-
-    private static void pushAway(ServerPlayer player, LivingEntity target,
-                                 double horizontalImpulse, double verticalImpulse) {
-        Vec3 away = horizontal(target.position().subtract(player.position()));
-        target.push(away.x * horizontalImpulse, verticalImpulse, away.z * horizontalImpulse);
-        target.hurtMarked = true;
+                target -> FinishCombat.canHit(player, target, radius)));
     }
 
     private static void ring(ServerLevel level, Vec3 center, double radius,

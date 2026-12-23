@@ -1,4 +1,3 @@
-
 package online.remind.remind.ngplus;
 
 import net.minecraft.resources.ResourceLocation;
@@ -119,6 +118,12 @@ public final class NGPlusRewardGranter {
         }
     }
 
+    private static void processChoices(ServerPlayer player, GlobalDataRM data, boolean grantMissing) {
+        for (String choice : NGPlusRewardData.CHOICES) {
+            processRewards(player, choice, getCompletedCycles(data, choice), grantMissing);
+        }
+    }
+
     // Called once for characters without a ledger.
     public static void migrateExisting(ServerPlayer player) {
 
@@ -132,16 +137,7 @@ public final class NGPlusRewardGranter {
             return;
         }
 
-        for (String choice :
-                new String[]{"COMMON", "WARRIOR", "MYSTIC", "GUARDIAN"}) {
-
-            processRewards(
-                    player,
-                    choice,
-                    getCompletedCycles(globalData, choice),
-                    false
-            );
-        }
+        processChoices(player, globalData, false);
 
         NGPlusRewardLedger.setMigrated(player);
 
@@ -165,16 +161,7 @@ public final class NGPlusRewardGranter {
             return;
         }
 
-        for (String choice :
-                new String[]{"COMMON", "WARRIOR", "MYSTIC", "GUARDIAN"}) {
-
-            processRewards(
-                    player,
-                    choice,
-                    getCompletedCycles(globalData, choice),
-                    true
-            );
-        }
+        processChoices(player, globalData, true);
 
         PacketHandler.sendTo(
                 new SCSyncPlayerData(player),

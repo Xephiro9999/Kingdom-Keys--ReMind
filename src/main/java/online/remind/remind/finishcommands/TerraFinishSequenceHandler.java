@@ -21,8 +21,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import online.kingdomkeys.kingdomkeys.data.WorldData;
-import online.kingdomkeys.kingdomkeys.lib.Party;
 import online.remind.remind.KingdomKeysReMind;
 import online.remind.remind.effect.ModMobEffectsRM;
 import online.remind.remind.handler.ScriptedAttackDamageHandler;
@@ -34,7 +32,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-
 
 @EventBusSubscriber(modid = KingdomKeysReMind.MODID, bus = EventBusSubscriber.Bus.GAME)
 public final class TerraFinishSequenceHandler {
@@ -100,7 +97,7 @@ public final class TerraFinishSequenceHandler {
         State(ServerPlayer player, LivingEntity target, float damage) {
             this.dimension = player.level().dimension();
             this.targetId = target == null ? null : target.getUUID();
-            this.forward = horizontal(player.getLookAngle(), new Vec3(0, 0, 1));
+            this.forward = FinishCombat.horizontal(player.getLookAngle(), new Vec3(0, 0, 1));
             this.damage = Math.max(1.0F, damage);
             this.efmCombatMode = TerraFinishEfmBridge.isEpicFightCombatMode(player);
         }
@@ -112,7 +109,7 @@ public final class TerraFinishSequenceHandler {
                 || ACTIVE.containsKey(player.getUUID())
                 || player.hasEffect(ModMobEffectsRM.RM_ANIMATION_LOCK)) return false;
 
-        LivingEntity target = canHit(player, selectedTarget, 7.0D)
+        LivingEntity target = FinishCombat.canHit(player, selectedTarget, 7.0D)
                 ? selectedTarget : nearestForwardTarget(player, 7.0D);
 
         // A second finisher must not inherit the previous finisher's recovery guard.
@@ -289,17 +286,17 @@ public final class TerraFinishSequenceHandler {
         // even if the player jumps or the target moves slightly during the combo.
         List<LivingEntity> targets = new ArrayList<>();
         LivingEntity lockedTarget = locked(player, state);
-        if (canHit(player, lockedTarget, 10.0D)) targets.add(lockedTarget);
+        if (FinishCombat.canHit(player, lockedTarget, 10.0D)) targets.add(lockedTarget);
 
         for (LivingEntity nearby : player.serverLevel().getEntitiesOfClass(
                 LivingEntity.class, player.getBoundingBox().inflate(radius),
-                entity -> canHit(player, entity, radius + 1.0D))) {
+                entity -> FinishCombat.canHit(player, entity, radius + 1.0D))) {
             if (!targets.contains(nearby)) targets.add(nearby);
         }
 
         int successful = 0;
         for (LivingEntity target : targets) {
-            if (!canHit(player, target, 10.0D)) continue;
+            if (!FinishCombat.canHit(player, target, 10.0D)) continue;
             target.invulnerableTime = 0;
             float damage = state.damage * DAMAGE_MULTIPLIERS[hitIndex];
             boolean connected = ScriptedAttackDamageHandler.hurt(() ->
@@ -309,7 +306,7 @@ public final class TerraFinishSequenceHandler {
 
             // Don't fling a target out of the follow-up strikes.
             if (hitIndex == 3) {
-                Vec3 away = horizontal(target.position().subtract(player.position()), state.forward);
+                Vec3 away = FinishCombat.horizontal(target.position().subtract(player.position()), state.forward);
                 target.push(away.x * 0.60D, 0.32D, away.z * 0.60D);
                 target.hurtMarked = true;
             }
@@ -361,38 +358,21 @@ public final class TerraFinishSequenceHandler {
     }
 
     private static LivingEntity nearestForwardTarget(ServerPlayer player, double radius) {
-        Vec3 forward = horizontal(player.getLookAngle(), new Vec3(0, 0, 1));
+        Vec3 forward = FinishCombat.horizontal(player.getLookAngle(), new Vec3(0, 0, 1));
         return player.serverLevel().getEntitiesOfClass(LivingEntity.class,
                 player.getBoundingBox().inflate(radius),
-                target -> canHit(player, target, radius)
-                        && horizontal(target.position().subtract(player.position()), Vec3.ZERO)
+                target -> FinishCombat.canHit(player, target, radius)
+                        && FinishCombat.horizontal(target.position().subtract(player.position()), Vec3.ZERO)
                         .dot(forward) > 0.0D
         ).stream().min(Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
     }
 
-    private static boolean canHit(ServerPlayer player, LivingEntity target, double maxDistance) {
-        if (target == null || target == player || !target.isAlive() || target.isRemoved()
-                || target.level() != player.level()
-                || target.distanceToSqr(player) > maxDistance * maxDistance
-                || !player.hasLineOfSight(target)) return false;
-        if (target instanceof Player other && other.isSpectator()) return false;
-        if (player.getServer() == null) return false;
-        WorldData world = WorldData.get(player.getServer());
-        Party party = world == null ? null : world.getPartyFromMember(player.getUUID());
-        return party == null || party.getMember(target.getUUID()) == null || party.getFriendlyFire();
-    }
-
     private static Vec3 towardTarget(ServerPlayer player, State state) {
         LivingEntity target = locked(player, state);
-        if (canHit(player, target, 12.0D)) {
-            return horizontal(target.position().subtract(player.position()), state.forward);
+        if (FinishCombat.canHit(player, target, 12.0D)) {
+            return FinishCombat.horizontal(target.position().subtract(player.position()), state.forward);
         }
         return state.forward;
-    }
-
-    private static Vec3 horizontal(Vec3 vector, Vec3 fallback) {
-        Vec3 flat = new Vec3(vector.x, 0, vector.z);
-        return flat.lengthSqr() < 1.0E-6D ? fallback : flat.normalize();
     }
 
     private static void setVelocity(ServerPlayer player, double x, double y, double z) {

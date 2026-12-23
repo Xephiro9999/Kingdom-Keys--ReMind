@@ -39,15 +39,7 @@ public final class magicSleep extends Magic {
 
         int tier = Math.clamp(getTier(), 0, 2);
         double radius = 3.0D * (tier + 1);
-        double baseSeconds = 2.0D + 0.5D * tier;
-        float magic = casterMagicStat(caster);
-        if (!Float.isFinite(magic)) {
-            magic = 0.0F;
-        }
-
-        // 2/2.5/3 seconds + 0.1 seconds per MAG point.
-        int duration = (int) Math.min(Integer.MAX_VALUE,
-                Math.round((baseSeconds + Math.max(0.0F, magic) * 0.1D) * 20.0D));
+        int duration = sleepDuration(tier, casterMagicStat(caster));
 
         Party party = WorldData.get(level.getServer()).getPartyFromMember(caster.getUUID());
 
@@ -56,21 +48,7 @@ public final class magicSleep extends Magic {
                 caster.getBoundingBox().inflate(radius),
                 target -> target.isAlive() && target != caster && target != player
         )) {
-            // A spherical rather than cubical area of effect.
-            if (caster.distanceToSqr(target) > radius * radius) {
-                continue;
-            }
-            if (target instanceof ArmorStand || target.getType().is(SLEEP_IMMUNE)) {
-                continue;
-            }
-            if (target instanceof Player other && other.isSpectator()) {
-                continue;
-            }
-            // Sleep is intentionally non-friendly-fire, even for parties with PvP enabled.
-            if (party != null && party.getMember(target.getUUID()) != null) {
-                continue;
-            }
-            if (caster.isAlliedTo(target)) {
+            if (!canSleep(caster, target, party, radius)) {
                 continue;
             }
 
@@ -81,6 +59,25 @@ public final class magicSleep extends Magic {
 
         caster.swing(InteractionHand.MAIN_HAND);
         playSleepRing(level, caster, radius, tier);
+    }
+
+    private static int sleepDuration(int tier, float magic) {
+        double baseSeconds = 2.0D + 0.5D * tier;
+        float power = Float.isFinite(magic) ? Math.max(0.0F, magic) : 0.0F;
+        return (int) Math.min(Integer.MAX_VALUE, Math.round((baseSeconds + power * 0.1D) * 20.0D));
+    }
+
+    private static boolean canSleep(LivingEntity caster, LivingEntity target, Party party, double radius) {
+        if (caster.distanceToSqr(target) > radius * radius
+                || target instanceof ArmorStand || target.getType().is(SLEEP_IMMUNE)) {
+            return false;
+        }
+        if (target instanceof Player other && other.isSpectator()) {
+            return false;
+        }
+
+        // Sleep always excludes party members, even when friendly fire is enabled.
+        return (party == null || party.getMember(target.getUUID()) == null) && !caster.isAlliedTo(target);
     }
 
     private static void playSleepRing(ServerLevel level, LivingEntity caster, double radius, int tier) {

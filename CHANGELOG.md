@@ -20,11 +20,13 @@
 - **[FIX]** Crash when trying to get into someone's POV while in Spectator.
 - **[FIX]** Dark Step no longer stops all momentum.
 - **[FIX]** Braver and Cross-Slash should cast when you have the exact focus needed.
+- **[FIX]** Fixed equipped items becoming inaccessible after entering New Game+.
 - **[REWORK / QoL]** NG+ Rewards are now **DATA DRIVEN**! Meaning you can make a datapack to customize NG+'s ability paths! 
   - The files are split as `common.json`, `warrior.json`, `mystic.json`, and `guardian.json`. All can be found in `..\data\kkremind\ng_plus\`
 - **[REWORK]** Steal now can take items from the mob's loot pool alongside munny!
 - **[CHANGE]** Spellblade has a better visual now.
 - **[CHANGE]** Flans can now spawn during the day. 
+- **[CHANGE]** If your inventory is full when you NG+, your spells and items will be put into KK's Stock Menu.
 - **[CHANGE]** Bombs in the Overworld should spawn more consistently. And can now spawn in deserts and badlands biomes.
 - **[ADJUST]** Chirithy now learns Auto-Life at level 50.
 - **[ADDED]** Tonberry Spawn Egg
@@ -360,7 +362,7 @@ Affected Keyblades:
 
 ---
 
-#### *Saving the best for last...*
+### *Saving the best for last...*
 ## Birth By Sleep's Finish Commands
 I figured it was time to spice up the Finish RC. And what better way to do so than new Finish Commands?
 
@@ -371,22 +373,28 @@ The progression is basically the same as BBS. And so far only the Level 1 and 2 
 Finish RC when using normal Finish has been reworked depending on your SoA Choice.
 
 __*Examples*__
+
+---
 #### Warrior = Ventus' Lv.1
 #### Mystic = Aqua's Lv.1
 #### Guardian = Terra's Lv.1
 
+---
+
 ### **Added Finish Commands**
+
+---
 - Lv.1
   - Finish (Terra), default and usable only by Guardian only.
   - Finish (Aqua), default and usable only by Mystic only.
   - Finish (Ventus), default and usable only by Warrior only.
-
-
+---
 - Lv.2 - All Equipable regardless of Starting Choice.
   - Rising Rock 1 
   - Air Flair 1 
   - Magic Pulse 1 
   - Gold Rush
   - Heat Slash 1
+---
 - Lv. 3
   - [WIP]

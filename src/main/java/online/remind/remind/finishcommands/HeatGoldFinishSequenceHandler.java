@@ -9,7 +9,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
@@ -20,9 +19,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import online.kingdomkeys.kingdomkeys.damagesource.KKDamageTypes;
 import online.kingdomkeys.kingdomkeys.data.PlayerData;
-import online.kingdomkeys.kingdomkeys.data.WorldData;
 import online.kingdomkeys.kingdomkeys.entity.drops.MunnyEntity;
-import online.kingdomkeys.kingdomkeys.lib.Party;
 import online.kingdomkeys.kingdomkeys.lib.SoAState;
 import online.remind.remind.KingdomKeysReMind;
 import online.remind.remind.effect.ModMobEffectsRM;
@@ -80,7 +77,7 @@ public final class HeatGoldFinishSequenceHandler {
             this.efm = HeatGoldFinishEfmBridge.isEpicFightCombatMode(player);
             this.ventus = ventus;
             this.targets = findInitialTargets(player, selected, kind);
-            this.startingDirection = horizontal(player.getLookAngle());
+            this.startingDirection = FinishCombat.horizontal(player.getLookAngle());
         }
     }
 
@@ -201,7 +198,7 @@ public final class HeatGoldFinishSequenceHandler {
                             player, player), amount));
             if (!connected) continue;
             hits++;
-            if (phase == 1) pushAway(player, target, 0.40D, 0.16D);
+            if (phase == 1) FinishCombat.pushAway(player, target, 0.40D, 0.16D);
         }
         player.serverLevel().sendParticles(ParticleTypes.FLAME,
                 player.getX(), player.getY() + 1.1D, player.getZ(),
@@ -235,7 +232,7 @@ public final class HeatGoldFinishSequenceHandler {
         // Retain the initial lock-on target and collect nearby forward-facing enemies.
         Set<UUID> ids = new LinkedHashSet<>(state.targets);
         for (LivingEntity target : findNearby(player, 5.2D)) {
-            Vec3 toTarget = horizontal(target.position().subtract(player.position()));
+            Vec3 toTarget = FinishCombat.horizontal(target.position().subtract(player.position()));
             if (state.startingDirection.dot(toTarget) >= -0.35D) ids.add(target.getUUID());
         }
         // Targets were checked for line of sight when locked or discovered.
@@ -248,7 +245,7 @@ public final class HeatGoldFinishSequenceHandler {
                     target.hurt(player.damageSources().playerAttack(player), state.damage * 1.65F));
             if (!connected) continue;
             connectedCount++;
-            pushAway(player, target, 0.62D, 0.22D);
+            FinishCombat.pushAway(player, target, 0.62D, 0.22D);
             if (FORCE_GOLD_DROP_FOR_TEST || player.getRandom().nextFloat() < 0.75F) {
                 passedRollCount++;
                 // Gold Rush's prize count is 1-7 INDIVIDUAL small munny orbs,
@@ -287,7 +284,7 @@ public final class HeatGoldFinishSequenceHandler {
                                                   LivingEntity selected, Kind kind) {
         double radius = kind == Kind.HEAT_SLASH ? 4.0D : 5.2D;
         List<LivingEntity> found = findNearby(player, radius);
-        if (canHit(player, selected, kind == Kind.HEAT_SLASH ? 6.5D : 8.0D)
+        if (FinishCombat.canHit(player, selected, kind == Kind.HEAT_SLASH ? 6.5D : 8.0D)
                 && !found.contains(selected)) found.add(selected);
         found.sort(Comparator.comparingDouble(player::distanceToSqr));
         return found.stream().map(LivingEntity::getUUID).toList();
@@ -296,7 +293,7 @@ public final class HeatGoldFinishSequenceHandler {
     private static List<LivingEntity> findNearby(ServerPlayer player, double radius) {
         return new ArrayList<>(player.serverLevel().getEntitiesOfClass(LivingEntity.class,
                 player.getBoundingBox().inflate(radius),
-                target -> canHit(player, target, radius)));
+                target -> FinishCombat.canHit(player, target, radius)));
     }
 
     private static List<LivingEntity> lookupTargets(ServerPlayer player, List<UUID> ids, double radius) {
@@ -308,39 +305,10 @@ public final class HeatGoldFinishSequenceHandler {
         List<LivingEntity> result = new ArrayList<>();
         for (UUID id : ids) {
             var entity = player.serverLevel().getEntity(id);
-            if (entity instanceof LivingEntity living && canHit(player, living, radius, requireSight))
+            if (entity instanceof LivingEntity living && FinishCombat.canHit(player, living, radius, requireSight))
                 result.add(living);
         }
         return result;
-    }
-
-    private static boolean canHit(ServerPlayer player, LivingEntity target, double radius) {
-        return canHit(player, target, radius, true);
-    }
-
-    private static boolean canHit(ServerPlayer player, LivingEntity target,
-                                  double radius, boolean requireSight) {
-        if (target == null || target == player || !target.isAlive() || target.isRemoved()
-                || target.level() != player.level()
-                || target.distanceToSqr(player) > radius * radius
-                || (requireSight && !player.hasLineOfSight(target))) return false;
-        if (target instanceof Player other && other.isSpectator()) return false;
-        WorldData world = WorldData.get(player.getServer());
-        Party party = world == null ? null : world.getPartyFromMember(player.getUUID());
-        return party == null || party.getMember(target.getUUID()) == null || party.getFriendlyFire();
-    }
-
-    private static Vec3 horizontal(Vec3 vector) {
-        Vec3 flat = new Vec3(vector.x, 0.0D, vector.z);
-        return flat.lengthSqr() < 1.0E-6D ? new Vec3(0, 0, 1) : flat.normalize();
-    }
-
-    private static void pushAway(ServerPlayer player, LivingEntity target,
-                                 double horizontalStrength, double verticalStrength) {
-        Vec3 displacement = horizontal(target.position().subtract(player.position()));
-        target.push(displacement.x * horizontalStrength,
-                verticalStrength, displacement.z * horizontalStrength);
-        target.hurtMarked = true;
     }
 
     private static void debug(ServerPlayer player, String message) {

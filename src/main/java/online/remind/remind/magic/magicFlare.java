@@ -21,8 +21,7 @@ public class magicFlare extends Magic {
 
     @Override
     public void magicUse(LivingEntity player, LivingEntity caster, float fullMPBlastMult, LivingEntity lockOnTarget) {
-        float dmgMult = getDamageMult();
-        dmgMult *= fullMPBlastMult;
+        float dmgMult = getDamageMult() * fullMPBlastMult;
 
         FlareEntity flare = new FlareEntity(player.level(), player, dmgMult, lockOnTarget);
         flare.setOwner(caster);

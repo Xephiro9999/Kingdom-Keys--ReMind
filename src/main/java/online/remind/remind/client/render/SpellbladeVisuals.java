@@ -47,6 +47,33 @@ public final class SpellbladeVisuals {
     private static final Map<UUID, int[]> LAST_PARTICLE_TICK = new HashMap<>();
     private static net.minecraft.client.multiplayer.ClientLevel lastParticleLevel;
 
+    private record Style(double phase, float red, float green, float blue, ParticleOptions particle) {}
+
+    private static final Style FIRE_STYLE = new Style(
+            0.0D, 1.0F, 0.15F, 0.04F, ParticleTypes.SMALL_FLAME);
+    private static final Style BLIZZARD_STYLE = new Style(
+            Math.PI * 0.5D, 0.1F, 0.85F, 1.0F, ParticleTypes.SNOWFLAKE);
+    private static final Style THUNDER_STYLE = new Style(
+            Math.PI, 1.0F, 0.9F, 0.08F, ParticleTypes.ELECTRIC_SPARK);
+    private static final Style WATER_STYLE = new Style(
+            Math.PI * 1.5D, 0.1F, 0.4F, 1.0F, ParticleTypes.BUBBLE_POP);
+    private static final Style LIGHT_STYLE = new Style(
+            Math.PI * 0.25D, 1.0F, 0.94F, 0.65F, ParticleTypes.END_ROD);
+    private static final Style DARK_STYLE = new Style(
+            Math.PI * 1.25D, 0.22F, 0.13F, 0.31F, new DustParticleOptions( new Vector3f(0.06F, 0.04F, 0.08F), 1.0F ));
+
+    private static Style styleFor(SpellbladeElement element) {
+        return switch (element) {
+            case FIRE -> FIRE_STYLE;
+            case BLIZZARD -> BLIZZARD_STYLE;
+            case THUNDER -> THUNDER_STYLE;
+            case WATER -> WATER_STYLE;
+            case LIGHT -> LIGHT_STYLE;
+            case DARK -> DARK_STYLE;
+            default -> null;
+        };
+    }
+
     public static void render(
             PoseStack poseStack,
             MultiBufferSource buffer,
@@ -56,54 +83,14 @@ public final class SpellbladeVisuals {
             SpellbladeElement element,
             float age
     ) {
-        if (element == SpellbladeElement.NONE) return;
-
-        final double phase;
-        final float red, green, blue;
-        final ParticleOptions particle;
-
-        switch (element) {
-            case FIRE -> {
-                phase = 0.0D;
-                red = 1.0F; green = 0.15F; blue = 0.04F;
-                particle = ParticleTypes.SMALL_FLAME;
-            }
-            case BLIZZARD -> {
-                phase = Math.PI * 0.5D;
-                red = 0.1F; green = 0.85F; blue = 1.0F;
-                particle = ParticleTypes.SNOWFLAKE;
-            }
-            case THUNDER -> {
-                phase = Math.PI;
-                red = 1.0F; green = 0.9F; blue = 0.08F;
-                particle = ParticleTypes.ELECTRIC_SPARK;
-            }
-            case WATER -> {
-                phase = Math.PI * 1.5D;
-                red = 0.1F; green = 0.4F; blue = 1.0F;
-                particle = ParticleTypes.BUBBLE_POP;
-            }
-            case LIGHT -> {
-                phase = Math.PI * 0.25D;
-                red = 1.0F; green = 0.94F; blue = 0.65F;
-                particle = ParticleTypes.END_ROD;
-            }
-            case DARK -> {
-                phase = Math.PI * 1.25D;
-                red = 0.22F; green = 0.13F; blue = 0.31F;
-                particle = new DustParticleOptions(
-                        new Vector3f(0.06F, 0.04F, 0.08F),
-                        1.0F
-                );
-            }
-            default -> {
-                return;
-            }
+        Style style = styleFor(element);
+        if (style == null) {
+            return;
         }
 
-        drawSpiralsAndMotes(poseStack, buffer, age, phase, red, green, blue, element);
+        drawSpiralsAndMotes(poseStack, buffer, age, style.phase(), style.red(), style.green(), style.blue(), element);
         if (shouldSpawnParticles(player, hand)) {
-            spawnElementalParticle(poseStack, player, partialTick, hand, age, phase, particle);
+            spawnElementalParticle(poseStack, player, partialTick, hand, age, style.phase(), style.particle());
         }
     }
 

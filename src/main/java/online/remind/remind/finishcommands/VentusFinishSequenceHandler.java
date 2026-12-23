@@ -9,7 +9,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
@@ -18,8 +17,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import online.kingdomkeys.kingdomkeys.data.WorldData;
-import online.kingdomkeys.kingdomkeys.lib.Party;
 import online.remind.remind.KingdomKeysReMind;
 import online.remind.remind.effect.ModMobEffectsRM;
 import online.remind.remind.handler.ScriptedAttackDamageHandler;
@@ -35,7 +32,6 @@ import java.util.UUID;
 @EventBusSubscriber(modid = KingdomKeysReMind.MODID, bus = EventBusSubscriber.Bus.GAME)
 public final class VentusFinishSequenceHandler {
     private VentusFinishSequenceHandler() {}
-
 
     private static final int LOCK_AMPLIFIER = 2;
     private static final int LOCK_TICKS = 60;
@@ -122,7 +118,7 @@ public final class VentusFinishSequenceHandler {
         int connected = 0;
         for (UUID uuid : state.targets) {
             var entity = player.serverLevel().getEntity(uuid);
-            if (!(entity instanceof LivingEntity target) || !canHit(player, target, 8.0D)) continue;
+            if (!(entity instanceof LivingEntity target) || !FinishCombat.canHit(player, target, 8.0D)) continue;
             // Vanilla's hurt cooldown must not collapse our four hits into one.
             target.invulnerableTime = 0;
             float amount = state.baseDamage * HIT_DAMAGE[index];
@@ -131,14 +127,14 @@ public final class VentusFinishSequenceHandler {
             if (!hit) continue;
             connected++;
             if (index == 3) {
-                Vec3 away = horizontal(target.position().subtract(player.position()));
-                if (away.lengthSqr() < 0.01D) away = horizontal(player.getLookAngle());
+                Vec3 away = FinishCombat.horizontal(target.position().subtract(player.position()));
+                if (away.lengthSqr() < 0.01D) away = FinishCombat.horizontal(player.getLookAngle());
                 target.push(away.x * 0.65D, 0.24D, away.z * 0.65D);
                 target.hurtMarked = true;
             }
         }
 
-        Vec3 forward = horizontal(player.getLookAngle());
+        Vec3 forward = FinishCombat.horizontal(player.getLookAngle());
         Vec3 right = new Vec3(-forward.z, 0.0D, forward.x);
         Vec3 center = player.position().add(forward.scale(1.45D))
                 .add(right.scale(index % 2 == 0 ? -0.45D : 0.45D));
@@ -158,33 +154,16 @@ public final class VentusFinishSequenceHandler {
 
     private static List<UUID> initialTargets(ServerPlayer player, LivingEntity selected) {
         List<LivingEntity> targets = new ArrayList<>();
-        if (canHit(player, selected, 5.0D)) targets.add(selected);
-        Vec3 forward = horizontal(player.getLookAngle());
+        if (FinishCombat.canHit(player, selected, 5.0D)) targets.add(selected);
+        Vec3 forward = FinishCombat.horizontal(player.getLookAngle());
         List<LivingEntity> nearby = player.serverLevel().getEntitiesOfClass(
                 LivingEntity.class, player.getBoundingBox().inflate(4.5D),
-                target -> canHit(player, target, 4.5D)
-                        && forward.dot(horizontal(target.position()
+                target -> FinishCombat.canHit(player, target, 4.5D)
+                        && forward.dot(FinishCombat.horizontal(target.position()
                                 .subtract(player.position()))) >= -0.3D);
         nearby.sort(Comparator.comparingDouble(player::distanceToSqr));
         for (LivingEntity target : nearby) if (!targets.contains(target)) targets.add(target);
         return targets.stream().map(LivingEntity::getUUID).toList();
-    }
-
-    private static boolean canHit(ServerPlayer player, LivingEntity target, double radius) {
-        if (target == null || target == player || !target.isAlive() || target.isRemoved()
-                || target.level() != player.level()
-                || target.distanceToSqr(player) > radius * radius
-                || !player.hasLineOfSight(target)) return false;
-        if (target instanceof Player other && other.isSpectator()) return false;
-        if (player.getServer() == null) return false;
-        WorldData data = WorldData.get(player.getServer());
-        Party party = data == null ? null : data.getPartyFromMember(player.getUUID());
-        return party == null || party.getMember(target.getUUID()) == null || party.getFriendlyFire();
-    }
-
-    private static Vec3 horizontal(Vec3 v) {
-        Vec3 flat = new Vec3(v.x, 0.0D, v.z);
-        return flat.lengthSqr() < 1.0E-6D ? new Vec3(0, 0, 1) : flat.normalize();
     }
 
     private static void finish(ServerPlayer player) {

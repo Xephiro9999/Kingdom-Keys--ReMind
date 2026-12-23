@@ -1,6 +1,7 @@
 package online.remind.remind.network.cts;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
@@ -17,7 +18,6 @@ import online.kingdomkeys.kingdomkeys.lib.SoAState;
 import online.kingdomkeys.kingdomkeys.lib.Strings;
 import online.kingdomkeys.kingdomkeys.network.PacketHandler;
 import online.kingdomkeys.kingdomkeys.network.stc.SCSyncPlayerData;
-import online.kingdomkeys.kingdomkeys.util.Utils;
 import online.remind.remind.KingdomKeysReMind;
 import online.remind.remind.ability.ModAbilitiesRM;
 import online.remind.remind.capabilities.GlobalDataRM;
@@ -27,7 +27,8 @@ import online.remind.remind.lib.StringsRM;
 import online.remind.remind.ngplus.NGPlusRewardGranter;
 import online.remind.remind.network.PacketHandlerRM;
 
-import java.util.Iterator;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map.Entry;
 
@@ -48,6 +49,120 @@ public class CSPrestigePacket implements CustomPacketPayload {
         return msg;
     }
 
+    // Run before prestige changes level, rewards, or slot limits. Keep KK's slot keys intact.
+    private static boolean returnEquipment(ServerPlayer player, PlayerData data) {
+        var groups = List.of(
+                data.getEquippedAccessories(), data.getEquippedArmors(),
+                data.getEquippedItems(), data.getEquippedMagics()
+        );
+        var inventory = player.getInventory();
+        var planned = new ArrayList<ItemStack>(inventory.items.size());
+        for (ItemStack stack : inventory.items) {
+            planned.add(stack.copy());
+        }
+        var stock = data.getOverflow();
+        var plannedStock = new ArrayList<ItemStack>(stock.size());
+        for (ItemStack stack : stock) {
+            plannedStock.add(stack.copy());
+        }
+
+        var pending = new ArrayList<ItemStack>();
+
+        for (var group : groups) {
+            for (ItemStack equipped : group.values()) {
+                if (equipped == null || equipped.isEmpty()) {
+                    continue;
+                }
+
+                ItemStack remaining = equipped.copy();
+                mergeStacks(planned, remaining, inventory.getMaxStackSize());
+                if (!remaining.isEmpty()) {
+                    pending.add(remaining);
+                }
+            }
+        }
+
+        // If space is tight, reserve empty slots for equipment that cannot stack.
+        long freeSlots = planned.stream().filter(ItemStack::isEmpty).count();
+        boolean usedStock = false;
+        if (pending.size() > freeSlots) {
+            for (ItemStack stack : pending) {
+                int before = stack.getCount();
+                mergeStacks(plannedStock, stack, Integer.MAX_VALUE);
+                usedStock |= stack.getCount() < before;
+            }
+        }
+
+        int slotIndex = 0;
+        for (ItemStack stack : pending) {
+            while (!stack.isEmpty()) {
+                while (slotIndex < planned.size() && !planned.get(slotIndex).isEmpty()) {
+                    slotIndex++;
+                }
+
+                if (slotIndex < planned.size()) {
+                    int limit = Math.min(inventory.getMaxStackSize(), stack.getMaxStackSize());
+                    planned.set(slotIndex++, stack.split(limit));
+                } else if (plannedStock.size() < PlayerData.OVERFLOW_CAPACITY) {
+                    plannedStock.add(stack.split(stack.getMaxStackSize()));
+                    usedStock = true;
+                } else {
+                    player.sendSystemMessage(Component.literal(
+                            "NG+ paused. Make room in your inventory or KK Stock, then try again."
+                    ));
+                    return false;
+                }
+            }
+        }
+
+        // Only commit after the entire loadout fits. Preserve Stock's FIFO order.
+        if (usedStock) {
+            stock.clear();
+            stock.addAll(plannedStock);
+        }
+
+        for (int slot = 0; slot < planned.size(); slot++) {
+            ItemStack stack = planned.get(slot);
+            if (!ItemStack.matches(inventory.items.get(slot), stack)) {
+                inventory.setItem(slot, stack);
+            }
+        }
+
+        for (var group : groups) {
+            group.replaceAll((slot, stack) -> ItemStack.EMPTY);
+        }
+
+        inventory.setChanged();
+        if (usedStock) {
+            player.sendSystemMessage(Component.literal(
+                    "NG+ returned extra equipment to Kingdom Keys. Open Items > Stock to retrieve it."
+            ));
+        }
+        return true;
+    }
+
+    private static void mergeStacks(List<ItemStack> slots, ItemStack remaining, int limit) {
+        if (!remaining.isStackable()) {
+            return;
+        }
+
+        for (ItemStack current : slots) {
+            if (current.isEmpty() || !ItemStack.isSameItemSameComponents(current, remaining)) {
+                continue;
+            }
+
+            int space = Math.min(limit, current.getMaxStackSize()) - current.getCount();
+            if (space > 0) {
+                int moved = Math.min(space, remaining.getCount());
+                current.grow(moved);
+                remaining.shrink(moved);
+                if (remaining.isEmpty()) {
+                    return;
+                }
+            }
+        }
+    }
+
     public static void handle(final CSPrestigePacket message, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             Player player = ctx.player();
@@ -57,6 +172,10 @@ public class CSPrestigePacket implements CustomPacketPayload {
 
             if (!(player instanceof ServerPlayer serverPlayer)
                     || globalData == null || playerData == null) {
+                return;
+            }
+
+            if (!returnEquipment(serverPlayer, playerData)) {
                 return;
             }
 
@@ -81,6 +200,8 @@ public class CSPrestigePacket implements CustomPacketPayload {
             playerData.setMaxAP(0);
             playerData.setMaxAccessories(0);
             playerData.setMaxArmors(0);
+            playerData.setMaxMagics(0);
+            playerData.setMaxItems(0);
 
             playerData.clearAbilities();
             //playerData.setEquippedShotlock(null);
@@ -101,29 +222,6 @@ public class CSPrestigePacket implements CustomPacketPayload {
 		        }
 	        }
             System.out.println("Drive Form Abilities Added!");
-
-            //PacketHandler.sendToServer(new CSEquipAccessories());
-            if (playerData.getEquippedAccessories().size() <= Utils.getFreeSlotsForPlayer(player)) {
-                playerData.getEquippedAccessories().forEach((integer, itemStack) -> {
-                    ItemStack unequippedAccessory = playerData.equipAccessory(integer, ItemStack.EMPTY);
-                    if (!unequippedAccessory.isEmpty()) {
-                        player.addItem(unequippedAccessory);
-                    }
-                });
-            }
-            System.out.println("Accessories Yeet'd into Inventory");
-
-            //PacketHandler.sendToServer(new CSEquipArmor());
-            // Armor
-            if (playerData.getEquippedArmors().size() <= Utils.getFreeSlotsForPlayer(player)) {
-                playerData.getEquippedArmors().forEach((integer, itemStack) -> {
-                    ItemStack unequippedArmor = playerData.equipArmor(integer, ItemStack.EMPTY);
-                    if (!unequippedArmor.isEmpty()) {
-                        player.addItem(unequippedArmor);
-                    }
-                });
-            }
-            System.out.println("Armor Yeet'd into Inventory");
 
             //Utils.restartLevel(playerData, player);
             //Utils.restartLevel2(playerData, player); // Keep this for Drive Bonuses

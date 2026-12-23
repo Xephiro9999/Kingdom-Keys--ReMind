@@ -8,47 +8,41 @@ import online.kingdomkeys.kingdomkeys.magic.Magic;
 import online.remind.remind.ability.ModAbilitiesRM;
 import online.remind.remind.client.sound.ModSoundsRM;
 import online.remind.remind.entity.magic.RuinEntity;
-import online.remind.remind.lib.StringsRM;
 
 public class magicRuin extends Magic {
+    public magicRuin(ResourceLocation registryName, boolean hasToSelect, int tier, ResourceLocation gmAbility) {
+        super(registryName, hasToSelect, gmAbility);
+        setTier(tier);
+    }
 
-	public magicRuin(ResourceLocation registryName, boolean hasToSelect, int tier, ResourceLocation gmAbility) {
-		super(registryName, hasToSelect, gmAbility);
-		setTier(tier);
-	}
+    @Override
+    public boolean isProjectile() {
+        return true;
+    }
 
-	@Override
-	public boolean isProjectile() {
-		return true;
-	}
+    @Override
+    public void magicUse(LivingEntity player, LivingEntity caster, float fullMPBlastMult, LivingEntity lockOnTarget) {
+        float dmgMult = getDamageMult() + abilityStacks(caster, ModAbilitiesRM.DARKNESS_BOOST) * 0.2F;
+        dmgMult *= fullMPBlastMult;
 
-	@Override
-	public void magicUse(LivingEntity player, LivingEntity caster, float fullMPBlastMult, LivingEntity lockOnTarget) {
-		// dmg
-		float dmgMult = getDamageMult() + abilityStacks(caster, ModAbilitiesRM.DARKNESS_BOOST) * 0.2F;
-		dmgMult *= fullMPBlastMult;
+        int tier = getTier();
+        if (tier < 0 || tier > 2) {
+            return;
+        }
 
-		switch (getTier()) {
-		case 0:
-			ThrowableProjectile ruin = new RuinEntity(player.level(), player, dmgMult, 2);
-			player.level().addFreshEntity(ruin);
-			ruin.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, 2F, 0);
-			break;
-		case 1:
-			ThrowableProjectile ruinra = new RuinEntity(player.level(), player, dmgMult * 1.5F, 3);
-			player.level().addFreshEntity(ruinra);
-			ruinra.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, 2F, 0);
-			break;
-		case 2:
-			ThrowableProjectile ruinaga = new RuinEntity(player.level(), player, dmgMult * 2.5F, 4);
-			player.level().addFreshEntity(ruinaga);
-			ruinaga.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, 2F, 0);
-			break;
-		}
-	}
+        float damage = switch (tier) {
+            case 1 -> dmgMult * 1.5F;
+            case 2 -> dmgMult * 2.5F;
+            default -> dmgMult;
+        };
 
-	@Override
-	public void playMagicCastSound(LivingEntity player, LivingEntity caster) {
-		player.level().playSound(null, player.blockPosition(), ModSoundsRM.RUIN.get(), SoundSource.PLAYERS, 1F, 1F);
-	}
+        ThrowableProjectile ruin = new RuinEntity(player.level(), player, damage, tier + 2);
+        player.level().addFreshEntity(ruin);
+        ruin.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, 2F, 0);
+    }
+
+    @Override
+    public void playMagicCastSound(LivingEntity player, LivingEntity caster) {
+        player.level().playSound(null, player.blockPosition(), ModSoundsRM.RUIN.get(), SoundSource.PLAYERS, 1F, 1F);
+    }
 }

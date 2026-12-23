@@ -1,14 +1,14 @@
-
 package online.remind.remind.ngplus;
 
 import net.minecraft.resources.ResourceLocation;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 public class NGPlusRewardData {
+
+    static final List<String> CHOICES = List.of("COMMON", "WARRIOR", "MYSTIC", "GUARDIAN");
 
     public record Reward(
             ResourceLocation ability,

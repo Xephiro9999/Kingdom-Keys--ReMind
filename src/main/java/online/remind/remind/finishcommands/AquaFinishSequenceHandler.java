@@ -20,8 +20,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import online.kingdomkeys.kingdomkeys.data.WorldData;
-import online.kingdomkeys.kingdomkeys.lib.Party;
 import online.remind.remind.KingdomKeysReMind;
 import online.remind.remind.effect.ModMobEffectsRM;
 import online.remind.remind.handler.ScriptedAttackDamageHandler;
@@ -163,7 +161,7 @@ public final class AquaFinishSequenceHandler {
         int connected = 0;
         for (LivingEntity target : player.serverLevel().getEntitiesOfClass(
                 LivingEntity.class, player.getBoundingBox().inflate(RADIUS),
-                e -> canHit(player, e, RADIUS))) {
+                e -> FinishCombat.canHit(player, e, RADIUS))) {
             target.invulnerableTime = 0;
             boolean damaged = ScriptedAttackDamageHandler.hurt(() ->
                     target.hurt(player.damageSources().indirectMagic(player, player),
@@ -195,18 +193,6 @@ public final class AquaFinishSequenceHandler {
                 SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.3F, 0.82F);
         if (DEBUG) player.sendSystemMessage(Component.literal(
                 "[Aqua Finish] Magic burst: " + connected + " hit(s)"));
-    }
-
-    private static boolean canHit(ServerPlayer player, LivingEntity target, double radius) {
-        if (target == null || target == player || !target.isAlive() || target.isRemoved()
-                || target.level() != player.level()
-                || target.distanceToSqr(player) > radius * radius
-                || !player.hasLineOfSight(target)) return false;
-        if (target instanceof Player other && other.isSpectator()) return false;
-        if (player.getServer() == null) return false;
-        WorldData world = WorldData.get(player.getServer());
-        Party party = world == null ? null : world.getPartyFromMember(player.getUUID());
-        return party == null || party.getMember(target.getUUID()) == null || party.getFriendlyFire();
     }
 
     public static boolean isActive(Player player) {

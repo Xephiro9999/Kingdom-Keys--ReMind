@@ -1,4 +1,3 @@
-
 package online.remind.remind.magic;
 
 import net.minecraft.ChatFormatting;
@@ -33,11 +32,6 @@ import online.kingdomkeys.kingdomkeys.network.stc.SCShowOverlayPacket;
 import java.util.List;
 
 public class magicSteal extends Magic {
-
-    // ============================================================
-    // STEAL CONFIGURATION
-    // ============================================================
-
     private static final double BASE_CHANCE = 35.0D;
     private static final double LUCKY_STRIKE_BONUS = 5.0D;
     private static final double LOOTING_BONUS = 3.0D;
@@ -71,10 +65,6 @@ public class magicSteal extends Magic {
         setTier(tier);
     }
 
-    // ============================================================
-    // MAIN SPELL
-    // ============================================================
-
     @Override
     public void magicUse(
             LivingEntity player,
@@ -82,245 +72,90 @@ public class magicSteal extends Magic {
             float fullMPBlastMult,
             LivingEntity lockOnEntity
     ) {
-
         if (!(caster instanceof ServerPlayer serverPlayer)) {
             return;
         }
 
         ServerLevel level = serverPlayer.serverLevel();
-
-        // ========================================================
-        // TARGETING - KEEP WORKING FALLBACK
-        // ========================================================
-
-        Mob target = lockOnEntity instanceof Mob mob
-                ? mob
-                : null;
-
-        if (target == null) {
-
-            Vec3 eyePos = serverPlayer.getEyePosition();
-            Vec3 look = serverPlayer.getLookAngle();
-
-            Vec3 endPos = eyePos.add(
-                    look.scale(TARGET_RANGE)
-            );
-
-            AABB searchBox = serverPlayer.getBoundingBox()
-                    .expandTowards(look.scale(TARGET_RANGE))
-                    .inflate(1.0D);
-
-            EntityHitResult hit =
-                    ProjectileUtil.getEntityHitResult(
-                            serverPlayer,
-                            eyePos,
-                            endPos,
-                            searchBox,
-                            entity -> entity instanceof Mob
-                                    && entity.isAlive()
-                                    && entity != serverPlayer,
-                            0.0D
-                    );
-
-            if (hit != null
-                    && hit.getEntity() instanceof Mob foundMob) {
-                target = foundMob;
-            }
-        }
-
+        Mob target = findTarget(serverPlayer, lockOnEntity);
         if (target == null || !target.isAlive()) {
-            sendFailure(
-                    serverPlayer,
-                    "No valid enemy to steal from!"
-            );
+            sendFailure(serverPlayer, "No valid enemy to steal from!");
             return;
         }
-
         if (target.level() != level) {
-            sendFailure(
-                    serverPlayer,
-                    "Target is in another dimension!"
-            );
+            sendFailure(serverPlayer, "Target is in another dimension!");
             return;
         }
 
-        // ========================================================
-        // CHECK INDEPENDENT REWARD FLAGS
-        // ========================================================
-
-        boolean itemStolen =
-                target.getPersistentData()
-                        .getBoolean(STEAL_ITEM_SUCCESS)
-                        || target.getPersistentData()
-                        .getBoolean(LEGACY_STEAL_SUCCESS);
-
-        boolean munnyStolen =
-                target.getPersistentData()
-                        .getBoolean(STEAL_MUNNY_SUCCESS);
-
+        var flags = target.getPersistentData();
+        boolean itemStolen = flags.getBoolean(STEAL_ITEM_SUCCESS) || flags.getBoolean(LEGACY_STEAL_SUCCESS);
+        boolean munnyStolen = flags.getBoolean(STEAL_MUNNY_SUCCESS);
         if (itemStolen && munnyStolen) {
-            sendFailure(
-                    serverPlayer,
-                    "Nothing left to steal!"
-            );
+            sendFailure(serverPlayer, "Nothing left to steal!");
             return;
         }
 
-        // ========================================================
-        // SELECT REWARD BEFORE CHANCE CALCULATION
-        // ========================================================
+        // Only draw a selection roll when both rewards are available.
+        boolean stealItem = !itemStolen && (munnyStolen || serverPlayer.getRandom().nextDouble() < ITEM_WEIGHT);
+        PlayerData casterData = PlayerData.get(serverPlayer);
+        int luckyStrikes = casterData.getNumberOfAbilitiesEquipped(ModAbilities.LUCKY_STRIKE);
+        int looting = getLootingLevel(serverPlayer);
+        int failures = flags.getInt(STEAL_FAILURES);
+        double chance = calculateStealChance(luckyStrikes, looting, failures, stealItem);
 
-        boolean stealItem;
-
-        if (itemStolen) {
-            stealItem = false;
-
-        } else if (munnyStolen) {
-            stealItem = true;
-
-        } else {
-            stealItem =
-                    serverPlayer.getRandom().nextDouble()
-                            < ITEM_WEIGHT;
-        }
-
-        // ========================================================
-        // PLAYER STATS AND ENCHANTMENTS
-        // ========================================================
-
-        PlayerData casterData =
-                PlayerData.get(serverPlayer);
-
-        int luckyStrikes =
-                casterData.getNumberOfAbilitiesEquipped(
-                        ModAbilities.LUCKY_STRIKE
-                );
-
-        // Read the player's MAIN-HAND weapon.
-        // Uses the gameplay enchantment level, so compatible
-        // enchantment modifications can be respected.
-        int lootingLevel = getLootingLevel(serverPlayer);
-
-        int failures =
-                target.getPersistentData()
-                        .getInt(STEAL_FAILURES);
-
-        double chance = calculateStealChance(
-                luckyStrikes,
-                lootingLevel,
-                failures,
-                stealItem
-        );
-
-        // ========================================================
-        // SUCCESS CHECK
-        // ========================================================
-
-        double roll =
-                serverPlayer.getRandom().nextDouble() * 100.0D;
-
-        if (roll >= chance) {
-
+        if (serverPlayer.getRandom().nextDouble() * 100.0D >= chance) {
             registerFailure(target);
-
-            sendFailure(
-                    serverPlayer,
-                    "Steal failed!"
-            );
-
+            sendFailure(serverPlayer, "Steal failed!");
             return;
         }
 
-        // ========================================================
-        // ATTEMPT SELECTED REWARD
-        // ========================================================
-
-        boolean success;
-
-        if (stealItem) {
-
-            success = tryStealItem(
-                    serverPlayer,
-                    target
-            );
-
-            // If an item loot roll produces nothing,
-            // try the available Munny reward instead.
-            //
-            // IMPORTANT: Re-roll using the chance WITHOUT
-            // Looting so Looting never boosts Munny stealing.
-            if (!success && !munnyStolen) {
-
-                double munnyChance =
-                        calculateStealChance(
-                                luckyStrikes,
-                                0,
-                                failures,
-                                false
-                        );
-
-                double munnyRoll =
-                        serverPlayer.getRandom()
-                                .nextDouble() * 100.0D;
-
-                if (munnyRoll < munnyChance) {
-
-                    success = stealMunny(
-                            serverPlayer,
-                            target,
-                            casterData
-                    );
-                }
-            }
-
-        } else {
-
-            success = stealMunny(
-                    serverPlayer,
-                    target,
-                    casterData
-            );
-        }
-
-        // ========================================================
-        // COMPLETE ATTEMPT
-        // ========================================================
-
-        if (success) {
-
-            target.getPersistentData().putInt(
-                    STEAL_FAILURES,
-                    0
-            );
-
-            level.playSound(
-                    null,
-                    serverPlayer.getX(),
-                    serverPlayer.getY(),
-                    serverPlayer.getZ(),
-                    ModSounds.itemget.get(),
-                    SoundSource.PLAYERS,
-                    1.0F,
-                    1.0F
-            );
-
-        } else {
-
+        if (!awardReward(serverPlayer, target, casterData, stealItem, munnyStolen, luckyStrikes, failures)) {
             registerFailure(target);
-
-            sendFailure(
-                    serverPlayer,
-                    "Nothing could be stolen!"
-            );
+            sendFailure(serverPlayer, "Nothing could be stolen!");
+            return;
         }
+
+        target.getPersistentData().putInt(STEAL_FAILURES, 0);
+        level.playSound(null, serverPlayer.getX(), serverPlayer.getY(), serverPlayer.getZ(),
+                ModSounds.itemget.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
     }
 
-    // ============================================================
-    // LOOTING ENCHANTMENT LOOKUP
-    // ============================================================
+    private static Mob findTarget(ServerPlayer player, LivingEntity lockOnEntity) {
+        if (lockOnEntity instanceof Mob mob) {
+            return mob;
+        }
+
+        Vec3 eye = player.getEyePosition();
+        Vec3 reach = player.getLookAngle().scale(TARGET_RANGE);
+        AABB bounds = player.getBoundingBox().expandTowards(reach).inflate(1.0D);
+        EntityHitResult hit = ProjectileUtil.getEntityHitResult(
+                player, eye, eye.add(reach), bounds,
+                entity -> entity instanceof Mob && entity.isAlive() && entity != player, 0.0D
+        );
+
+        return hit != null && hit.getEntity() instanceof Mob mob ? mob : null;
+    }
+
+    private static boolean awardReward(
+            ServerPlayer player, Mob target, PlayerData data, boolean stealItem,
+            boolean munnyStolen, int luckyStrikes, int failures
+    ) {
+        if (!stealItem) {
+            return stealMunny(player, target, data);
+        }
+        if (tryStealItem(player, target)) {
+            return true;
+        }
+        if (munnyStolen) {
+            return false;
+        }
+
+        // Empty loot tables allow a separate Munny roll without the Looting bonus.
+        double chance = calculateStealChance(luckyStrikes, 0, failures, false);
+        return player.getRandom().nextDouble() * 100.0D < chance && stealMunny(player, target, data);
+    }
 
     private static int getLootingLevel(ServerPlayer player) {
-
         ItemStack weapon = player.getMainHandItem();
 
         if (weapon.isEmpty()) {
@@ -340,17 +175,12 @@ public class magicSteal extends Magic {
         );
     }
 
-    // ============================================================
-    // STEAL CHANCE CALCULATION
-    // ============================================================
-
     private static double calculateStealChance(
             int luckyStrikes,
             int lootingLevel,
             int failures,
             boolean stealItem
     ) {
-
         double chance =
                 BASE_CHANCE
                         + luckyStrikes * LUCKY_STRIKE_BONUS
@@ -367,15 +197,10 @@ public class magicSteal extends Magic {
         );
     }
 
-    // ============================================================
-    // ITEM STEAL
-    // ============================================================
-
     private static boolean tryStealItem(
             ServerPlayer player,
             Mob target
     ) {
-
         ServerLevel level = player.serverLevel();
         MinecraftServer server = level.getServer();
 
@@ -486,16 +311,11 @@ public class magicSteal extends Magic {
         return true;
     }
 
-    // ============================================================
-    // MUNNY STEAL
-    // ============================================================
-
     private static boolean stealMunny(
             ServerPlayer player,
             Mob target,
             PlayerData casterData
     ) {
-
         if (target.getPersistentData()
                 .getBoolean(STEAL_MUNNY_SUCCESS)) {
             return false;
@@ -534,15 +354,10 @@ public class magicSteal extends Magic {
         return true;
     }
 
-    // ============================================================
-    // MUNNY VALUE
-    // ============================================================
-
     private static int calculateStolenMunny(
             ServerPlayer player,
             Mob target
     ) {
-
         float maxHealth = target.getMaxHealth();
 
         int minimum;
@@ -575,12 +390,7 @@ public class magicSteal extends Magic {
         );
     }
 
-    // ============================================================
-    // FAILURE TRACKING
-    // ============================================================
-
     private static void registerFailure(Mob target) {
-
         int failures = target.getPersistentData()
                 .getInt(STEAL_FAILURES);
 
@@ -590,15 +400,10 @@ public class magicSteal extends Magic {
         );
     }
 
-    // ============================================================
-    // ERROR FEEDBACK
-    // ============================================================
-
     private static void sendFailure(
             ServerPlayer player,
             String message
     ) {
-
         player.displayClientMessage(
                 Component.literal(message)
                         .withStyle(ChatFormatting.RED),
@@ -616,10 +421,6 @@ public class magicSteal extends Magic {
                 1.0F
         );
     }
-
-    // ============================================================
-    // SPELL SOUND
-    // ============================================================
 
     @Override
     public void playMagicCastSound(
