@@ -14,9 +14,12 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import online.kingdomkeys.kingdomkeys.data.PlayerData;
+import online.kingdomkeys.kingdomkeys.network.PacketHandler;
+import online.kingdomkeys.kingdomkeys.network.stc.SCSyncPlayerData;
 import online.remind.remind.KingdomKeysReMind;
 import online.remind.remind.integration.ArsArcanumAnimationBridge;
 import online.remind.remind.lib.StringsRM;
+import online.remind.remind.network.stc.SCComboCommands;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -124,6 +127,8 @@ public class ArsArcanumSequenceHandler {
             return;
         }
 
+        clearCommands(player);
+        KingdomKeysReMind.LOGGER.info("[ComboRC] Ars started for {}", player.getScoreboardName());
         ACTIVE.put(
                 player.getUUID(),
                 new ArsArcanumState(
@@ -142,6 +147,17 @@ public class ArsArcanumSequenceHandler {
 
     public static void cancel(ServerPlayer player) {
         ACTIVE.remove(player.getUUID());
+        clearCommands(player);
+    }
+
+    private static void clearCommands(ServerPlayer player) {
+        PlayerData data = PlayerData.get(player);
+        boolean removed = data.removeReactionCommand(ResourceLocation.parse(StringsRM.ArsBashRC));
+        removed |= data.removeReactionCommand(ResourceLocation.parse(StringsRM.ArsFinishRC));
+        if (removed) {
+            PacketHandler.sendTo(new SCSyncPlayerData(player), player);
+            SCComboCommands.send(player);
+        }
     }
 
 
@@ -158,6 +174,7 @@ public class ArsArcanumSequenceHandler {
             ArsArcanumState state = entry.getValue();
 
             if (player == null || !player.isAlive()) {
+                if (player != null) clearCommands(player);
                 iterator.remove();
                 continue;
             }
@@ -165,6 +182,8 @@ public class ArsArcanumSequenceHandler {
             LivingEntity target = getTarget(player, state);
 
             if (target == null) {
+                KingdomKeysReMind.LOGGER.info("[ComboRC] {} lost target in {}", player.getScoreboardName(), state.phase);
+                clearCommands(player);
                 iterator.remove();
                 continue;
             }
@@ -188,7 +207,9 @@ public class ArsArcanumSequenceHandler {
                 if (state.hitIndex >= ARCANUM_HIT_TICKS.length) {
                     state.phase = Phase.WAITING_FOR_BASH; // Pause the automatic sequence here
                     state.waitTicks = 0;
-                    showBashRC(player); // Hand control over to the Bash RC
+                    showBashRC(player);
+                    PacketHandler.sendTo(new SCSyncPlayerData(player), player);
+                    SCComboCommands.send(player);
                 }
 
                 continue;
@@ -197,14 +218,20 @@ public class ArsArcanumSequenceHandler {
             if (state.phase == Phase.WAITING_FOR_BASH) {
                 state.waitTicks++; // Nothing attacks automatically while waiting for Bash
 
-                if (state.waitTicks > RC_TIMEOUT) iterator.remove(); // RC expired without being used
+                if (state.waitTicks > RC_TIMEOUT) {
+                    clearCommands(player);
+                    iterator.remove();
+                }
                 continue;
             }
 
             if (state.phase == Phase.WAITING_FOR_FINISH) {
                 state.waitTicks++; // Nothing attacks automatically while waiting for Finish
 
-                if (state.waitTicks > RC_TIMEOUT) iterator.remove(); // RC expired without being used
+                if (state.waitTicks > RC_TIMEOUT) {
+                    clearCommands(player);
+                    iterator.remove();
+                }
             }
         }
     }
@@ -479,12 +506,15 @@ public class ArsArcanumSequenceHandler {
 
         if (state.bashCount < 5) {
             showBashRC(player); // Bash 1-4 reopen the Bash RC
+            SCComboCommands.send(player);
             return;
         }
 
+        PlayerData.get(player).removeReactionCommand(ResourceLocation.parse(StringsRM.ArsBashRC));
         state.phase = Phase.WAITING_FOR_FINISH; // Bash 5 ends the Bash portion
         state.waitTicks = 0;
         showFinishRC(player); // Replace Bash with Finish
+        SCComboCommands.send(player);
     }
 
     public static void useFinish(ServerPlayer player) {
@@ -501,6 +531,8 @@ public class ArsArcanumSequenceHandler {
 
         faceTarget(player, target);
         pullTowardTarget(player, target);
+        PlayerData.get(player).removeReactionCommand(ResourceLocation.parse(StringsRM.ArsFinishRC));
+        SCComboCommands.send(player);
         performHit(player, target, state.baseDamage, 13); // Finish is the 13th and final hit
 
         ACTIVE.remove(player.getUUID()); // Ars Arcanum is finished

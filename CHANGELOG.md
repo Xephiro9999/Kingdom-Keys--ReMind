@@ -11,8 +11,8 @@
 - **[FIX]** Silence is fixed and works.
 - **[FIX]** Turned off Debug from the Situation Gauge to prevent console spam.
 - **[FIX]** Comet/Meteor no longer damage or affect the caster.
-- **[FIX?]** Ars Arcanum RC not showing consistently on Servers.
-- **[FIX?]** Aerial Slam RC not showing consistently on Servers.
+- **[FIX]** Ars Arcanum RC not showing consistently on Servers.
+- **[FIX]** Aerial Slam RC not showing consistently on Servers.
 - **[FIX]** Walker Abilities should work better and more consistently.
 - **[FIX]** Komory Bat no longer has ESP/Wall Hacks.
 - **[FIX]** Komory Bat will now wander instead of stay above the summoner.
@@ -25,6 +25,7 @@
   - The files are split as `common.json`, `warrior.json`, `mystic.json`, and `guardian.json`. All can be found in `..\data\kkremind\ng_plus\`
 - **[REWORK]** Steal now can take items from the mob's loot pool alongside munny!
 - **[CHANGE]** Spellblade has a better visual now.
+- **[CHANGE]** Tonberry, Tonberry King, Cactuar, and Jumbo Cactuar have updated models, textures, and animations to better reflect their Source Material counterparts.
 - **[CHANGE]** Flans can now spawn during the day. 
 - **[CHANGE]** If your inventory is full when you NG+, your spells and items will be put into KK's Stock Menu.
 - **[CHANGE]** Bombs in the Overworld should spawn more consistently. And can now spawn in deserts and badlands biomes.
@@ -138,7 +139,6 @@ Use Revolver to synth the next one up and so on! And each is stronger than the l
 - 16/2 Stats
 - Spellblade
 - Berserk Charge x2
-
 
 ---
 
@@ -409,3 +409,6 @@ __*Examples*__
 ---
 - Lv. 3
   - [WIP]
+
+---
+

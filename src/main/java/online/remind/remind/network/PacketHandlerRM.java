@@ -13,6 +13,7 @@ import online.remind.remind.KingdomKeysReMind;
 import online.remind.remind.capabilities.GlobalDataRM;
 import online.remind.remind.handler.InputHandlerRM;
 import online.remind.remind.network.cts.*;
+import online.remind.remind.network.stc.SCComboCommands;
 import online.remind.remind.network.stc.SCFinishCommandDataPacket;
 import online.remind.remind.network.stc.SCOrganizationPanelSyncPacket;
 import online.remind.remind.network.stc.SCSyncGlobalCapabilityToAllPacketRM;
@@ -25,6 +26,7 @@ public class PacketHandlerRM {
         PayloadRegistrar registrar = event.registrar(KingdomKeysReMind.MODID);
         KingdomKeysReMind.LOGGER.info("REGISTERING PACKETS");
         //ServerToClient
+        registrar.playToClient(SCComboCommands.TYPE, SCComboCommands.STREAM_CODEC, SCComboCommands::handle);
         registrar.playToClient(SCSyncGlobalCapabilityToAllPacketRM.TYPE, SCSyncGlobalCapabilityToAllPacketRM.STREAM_CODEC, SCSyncGlobalCapabilityToAllPacketRM::handle);
         registrar.playToClient(SCOrganizationPanelSyncPacket.TYPE, SCOrganizationPanelSyncPacket.STREAM_CODEC, SCOrganizationPanelSyncPacket::handle);
 

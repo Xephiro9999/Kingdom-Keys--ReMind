@@ -20,8 +20,11 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import online.kingdomkeys.kingdomkeys.data.PlayerData;
 import online.kingdomkeys.kingdomkeys.data.WorldData;
 import online.kingdomkeys.kingdomkeys.lib.Party;
+import online.kingdomkeys.kingdomkeys.network.PacketHandler;
+import online.kingdomkeys.kingdomkeys.network.stc.SCSyncPlayerData;
 import online.remind.remind.KingdomKeysReMind;
 import online.remind.remind.lib.StringsRM;
+import online.remind.remind.network.stc.SCComboCommands;
 import online.remind.remind.integration.AerialSlamAnimationBridge;
 
 import java.util.HashMap;
@@ -78,6 +81,7 @@ public class AerialSlamSequenceHandler {
         if (player == null || target == null || !player.isAlive() || !target.isAlive()) return;
         if (ACTIVE.containsKey(player.getUUID())) return;
 
+        KingdomKeysReMind.LOGGER.info("[ComboRC] Slam started for {}", player.getScoreboardName());
         ACTIVE.put(player.getUUID(), new AerialSlamState(target.getUUID(), target.level().dimension(), baseDamage));
     }
 
@@ -96,11 +100,20 @@ public class AerialSlamSequenceHandler {
 
     public static void cancel(ServerPlayer player) {
         ACTIVE.remove(player.getUUID());
-        PlayerData.get(player).removeReactionCommand(ResourceLocation.parse(StringsRM.AerialSlamRC));
+        clearSlamRC(player);
+    }
+
+    private static void clearSlamRC(ServerPlayer player) {
+        if (PlayerData.get(player).removeReactionCommand(ResourceLocation.parse(StringsRM.AerialSlamRC))) {
+            PacketHandler.sendTo(new SCSyncPlayerData(player), player);
+            SCComboCommands.send(player);
+        }
     }
 
     private static void showSlamRC(ServerPlayer player) {
         PlayerData.get(player).addReactionCommand(ResourceLocation.parse(StringsRM.AerialSlamRC), player, SLAM_RC_DURATION);
+        PacketHandler.sendTo(new SCSyncPlayerData(player), player);
+        SCComboCommands.send(player);
     }
 
     @SubscribeEvent
@@ -116,6 +129,7 @@ public class AerialSlamSequenceHandler {
             AerialSlamState state = entry.getValue();
 
             if (player == null || !player.isAlive()) {
+                if (player != null) clearSlamRC(player);
                 iterator.remove();
                 continue;
             }
@@ -123,7 +137,8 @@ public class AerialSlamSequenceHandler {
             LivingEntity target = getTarget(player, state);
 
             if (target == null) {
-                PlayerData.get(player).removeReactionCommand(ResourceLocation.parse(StringsRM.AerialSlamRC));
+                KingdomKeysReMind.LOGGER.info("[ComboRC] {} lost target in {}", player.getScoreboardName(), state.phase);
+                clearSlamRC(player);
                 iterator.remove();
                 continue;
             }
@@ -183,7 +198,7 @@ public class AerialSlamSequenceHandler {
                 }
 
                 if (state.waitTicks > SLAM_RC_TIMEOUT) {
-                    PlayerData.get(player).removeReactionCommand(ResourceLocation.parse(StringsRM.AerialSlamRC));
+                    clearSlamRC(player);
                     iterator.remove();
                 }
 
@@ -236,7 +251,10 @@ public class AerialSlamSequenceHandler {
     private static boolean performLaunchSlash(ServerPlayer player, LivingEntity target, float baseDamage) {
         boolean hit = applyScriptedDamage(player, target, baseDamage * LAUNCH_DAMAGE_MULTIPLIER);
 
-        if (!hit) return false; // No successful hit means no knock-up
+        if (!hit) {
+            KingdomKeysReMind.LOGGER.info("[ComboRC] Slam launch damage rejected");
+            return false;
+        }
 
         target.setDeltaMovement(0.0D, 1.15D, 0.0D); // Launch only after damage connects
         target.hurtMarked = true;
@@ -262,6 +280,7 @@ public class AerialSlamSequenceHandler {
 
         PlayerData.get(player).removeReactionCommand(ResourceLocation.parse(StringsRM.AerialSlamRC));
 
+        SCComboCommands.send(player);
         state.phase = Phase.SLAM;
         state.tick = 0;
         state.waitTicks = 0;

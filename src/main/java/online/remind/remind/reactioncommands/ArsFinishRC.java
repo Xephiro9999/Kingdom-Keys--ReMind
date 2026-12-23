@@ -24,6 +24,9 @@ public class ArsFinishRC extends ReactionCommand {
 
     @Override
     public boolean conditionsToAppear(Player player, LivingEntity livingEntity) {
+        if (player.level().isClientSide()) {
+            return PlayerData.get(player).getReactionCommands().containsKey(getRegistryName());
+        }
         return ArsArcanumSequenceHandler.canUseFinish(player); // Only show after Bash #5
     }
 
