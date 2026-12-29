@@ -15,6 +15,10 @@
     "SleepMobAiMixin",
     "SleepShotlockMixin"
   ],
-  "client": [],
+  "client": [
+    "BurstCameraMixin",
+    "BurstBladeMixin",
+    "BurstViewMixin"
+  ],
   "minVersion": "0.8"
 }

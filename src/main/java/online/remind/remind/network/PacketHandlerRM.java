@@ -25,6 +25,7 @@ public class PacketHandlerRM {
     public static void register(final RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(KingdomKeysReMind.MODID);
         KingdomKeysReMind.LOGGER.info("REGISTERING PACKETS");
+        online.remind.remind.gunbreaker.BurstNetwork.register(registrar);
         //ServerToClient
         registrar.playToClient(SCComboCommands.TYPE, SCComboCommands.STREAM_CODEC, SCComboCommands::handle);
         registrar.playToClient(SCSyncGlobalCapabilityToAllPacketRM.TYPE, SCSyncGlobalCapabilityToAllPacketRM.STREAM_CODEC, SCSyncGlobalCapabilityToAllPacketRM::handle);

@@ -1,6 +1,11 @@
 package online.remind.remind.integration.epicfight.init;
 
 import online.remind.remind.KingdomKeysReMind;
+import net.minecraft.server.level.ServerPlayer;
+import online.remind.remind.gunbreaker.GunbreakerFinish;
+import yesman.epicfight.api.animation.types.ActionAnimation;
+import yesman.epicfight.world.capabilities.EpicFightCapabilities;
+import yesman.epicfight.world.capabilities.entitypatch.player.ServerPlayerPatch;
 import yesman.epicfight.api.animation.AnimationManager;
 import yesman.epicfight.api.animation.AnimationManager.AnimationAccessor;
 import yesman.epicfight.api.animation.property.AnimationProperty;
@@ -22,8 +27,32 @@ final class GunbladeAnimations {
     static AnimationAccessor<MovementAnimation> WALK, RUN;
     static AnimationAccessor<ComboAttackAnimation> AUTO1, AUTO2, AUTO3, FINISHER, BEAT_FANG;
 
+    private static AnimationAccessor<ActionAnimation> RENZOKUKEN, LION_HEART;
+
+    private static ActionAnimation burst(AnimationAccessor<ActionAnimation> accessor) {
+        ActionAnimation action = new ActionAnimation(.025F, accessor, Armatures.BIPED);
+        action.addProperty(AnimationProperty.ActionAnimationProperty.STOP_MOVEMENT, true);
+        action.addProperty(AnimationProperty.ActionAnimationProperty.MOVE_VERTICAL, false);
+        return action;
+    }
+
     static void register(AnimationManager.AnimationRegistryEvent event) {
         event.newBuilder(KingdomKeysReMind.MODID, builder -> {
+            RENZOKUKEN = builder.nextAccessor("biped/gunblade/renzokuken", GunbladeAnimations::burst);
+            LION_HEART = builder.nextAccessor("biped/gunblade/lion_heart_finish", GunbladeAnimations::burst);
+            GunbreakerFinish.motion = new GunbreakerFinish.Motion() {
+                public boolean play(ServerPlayer player, boolean lion) {
+                    ServerPlayerPatch patch = EpicFightCapabilities.getEntityPatch(player,ServerPlayerPatch.class);
+                    if (patch == null || !patch.isEpicFightMode()) return false;
+                    patch.playAnimationSynchronized(lion ? LION_HEART : RENZOKUKEN, 0F);
+                    return true;
+                }
+
+                public void stop(ServerPlayer player, boolean lion) {
+                    ServerPlayerPatch patch = EpicFightCapabilities.getEntityPatch(player,ServerPlayerPatch.class);
+                    if (patch != null) patch.stopPlaying(lion ? LION_HEART : RENZOKUKEN);
+                }
+            };
             IDLE = builder.nextAccessor("biped/gunblade/gunblade_idle", a -> new StaticAnimation(true, a, Armatures.BIPED));
             WALK = builder.nextAccessor("biped/gunblade/gunblade_walk", a -> new MovementAnimation(true, a, Armatures.BIPED));
             RUN = builder.nextAccessor("biped/gunblade/gunblade_run", a -> new MovementAnimation(true, a, Armatures.BIPED));

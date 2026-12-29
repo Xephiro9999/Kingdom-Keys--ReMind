@@ -79,7 +79,7 @@ public class TriggerRC extends ReactionCommand {
             float amount
     ) {}
 
-    private static boolean isGunblade(ItemStack stack) {
+    public static boolean isGunblade(ItemStack stack) {
         if (stack.isEmpty()) return false;
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         return KingdomKeysReMind.MODID.equals(id.getNamespace())
@@ -96,11 +96,21 @@ public class TriggerRC extends ReactionCommand {
         return data != null && data.isFormActive(ModDriveFormsRM.GUNBREAKER);
     }
 
-    // Call this once from EntityEventsRM.hurtPostEvent, before its victim-player check.
-    // No automatic event subscriber: use the same registered events class as Exceed.
+    public static void clearForFinish(ServerPlayer player) {
+        HITS.remove(player);
+        player.removeEffect(ModMobEffectsRM.TRIGGER_WINDOW);
+        PlayerData data = PlayerData.get(player);
+        if (data != null) {
+            data.removeReactionCommand(RC_ID);
+            data.removeReactionCommand(ResourceLocation.fromNamespaceAndPath("kkremind", "rc_gunbreaker"));
+            PacketHandler.sendTo(new SCSyncPlayerData(player), player);
+        }
+    }
+
     public static void onMeleeDamage(LivingDamageEvent.Post event) {
         DamageSource source = event.getSource();
         if (!(source.getEntity() instanceof ServerPlayer player)) return;
+        if (online.remind.remind.gunbreaker.GunbreakerFinish.active(player)) return;
 
         ItemStack weapon = player.getMainHandItem();
         if (!isGunblade(weapon)) return;

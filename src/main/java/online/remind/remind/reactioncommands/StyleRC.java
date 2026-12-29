@@ -119,6 +119,12 @@ public class StyleRC extends ReactionCommand {
 		// ------------------------------------------------------------
 		// 2. FINISHER (already in this Style)
 		// ------------------------------------------------------------
+		if (type.equals(KingdomKeysReMind.MODID + ":" + StringsRM.gunbreaker)) {
+			if (player instanceof ServerPlayer serverPlayer) {
+				online.remind.remind.gunbreaker.GunbreakerFinish.start(serverPlayer, target, ignored);
+			}
+			return;
+		}
 		useStyleFinisher(player);
 
 		// Exit Style
