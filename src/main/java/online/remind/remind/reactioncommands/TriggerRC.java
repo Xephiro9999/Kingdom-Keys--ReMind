@@ -23,6 +23,7 @@ import online.kingdomkeys.kingdomkeys.util.Utils;
 import online.remind.remind.KingdomKeysReMind;
 import online.remind.remind.driveform.ModDriveFormsRM;
 import online.remind.remind.effect.ModMobEffectsRM;
+import online.remind.remind.entity.enemies.data.MonsterDefenseLoader;
 
 import java.util.Map;
 import java.util.Set;

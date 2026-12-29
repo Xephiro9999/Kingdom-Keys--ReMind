@@ -18,9 +18,11 @@ public class EpicRMMovesets {
     public static final DeferredMoveset GUNBLADE = MOVESETS.registerMoveset("gunblade", () -> Moveset.builder()
             .addComboAttacks(GunbladeAnimations.AUTO1, GunbladeAnimations.AUTO2, GunbladeAnimations.AUTO3,
                     GunbladeAnimations.FINISHER, Animations.SWORD_DASH, GunbladeAnimations.BEAT_FANG)
+            .addLivingMotionModifier(LivingMotions.BLOCK, Animations.SWORD_DUAL_GUARD)
             .addLivingMotionModifier(LivingMotions.IDLE, GunbladeAnimations.IDLE)
             .addLivingMotionModifier(LivingMotions.WALK, GunbladeAnimations.WALK)
-            .addLivingMotionModifier(LivingMotions.RUN, GunbladeAnimations.RUN));
+            .addLivingMotionModifier(LivingMotions.RUN, GunbladeAnimations.RUN)
+            .addGuardAnimations(GuardSkill.BlockType.GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.ADVANCED_GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.GUARD_BREAK, Animations.BIPED_COMMON_NEUTRALIZED));
 
 
 

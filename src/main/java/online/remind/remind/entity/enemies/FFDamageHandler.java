@@ -10,6 +10,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import online.remind.remind.KingdomKeysReMind;
+import online.remind.remind.entity.enemies.data.MonsterDefenseLoader;
 import online.remind.remind.reactioncommands.TriggerRC;
 
 @EventBusSubscriber(
@@ -55,18 +56,31 @@ public class FFDamageHandler {
         }
 
         int defense;
+
         if (event.getEntity() instanceof PackEnemyEntity enemy) {
-            defense = enemy.kind().defense;
+            defense = enemy.kind().getDefense();
         } else if (event.getEntity() instanceof BombEntity bomb) {
-            defense = bomb.isVolcano() ? VOLCANO_DEF : bomb.isGrenade() ? GRENADE_DEF : BOMB_DEF;
+            if (bomb.isVolcano()) {
+                defense = MonsterDefenseLoader.getDefense("volcano", VOLCANO_DEF);
+            } else if (bomb.isGrenade()) {
+                defense = MonsterDefenseLoader.getDefense("grenade", GRENADE_DEF);
+            } else {
+                defense = MonsterDefenseLoader.getDefense("bomb", BOMB_DEF);
+            }
         } else if (event.getEntity() instanceof FlanEntity) {
-            defense = FLAN_DEF;
+            defense = MonsterDefenseLoader.getDefense("flan", FLAN_DEF);
         } else if (event.getEntity() instanceof IronGiantEntity) {
-            defense = IRON_GIANT_DEF;
+            defense = MonsterDefenseLoader.getDefense("iron_giant", IRON_GIANT_DEF);
         } else if (event.getEntity() instanceof CactuarEntity cactuar) {
-            defense = cactuar.isJumbo() ? JUMBO_CACTUAR_DEF : CACTUAR_DEF;
+            if (cactuar.isJumbo()) {
+                defense = MonsterDefenseLoader.getDefense("jumbo_cactuar", JUMBO_CACTUAR_DEF);
+            } else {
+                defense = MonsterDefenseLoader.getDefense("cactuar", CACTUAR_DEF);
+            }
+        } else if (event.getEntity() instanceof TonberryKingEntity) {
+            defense = MonsterDefenseLoader.getDefense("tonberry_king", TONBERRY_KING_DEF);
         } else if (event.getEntity() instanceof TonberryEntity) {
-            defense = event.getEntity() instanceof TonberryKingEntity ? TONBERRY_KING_DEF : TONBERRY_DEF;
+            defense = MonsterDefenseLoader.getDefense("tonberry", TONBERRY_DEF);
         } else {
             return;
         }

@@ -1,5 +1,7 @@
 package online.remind.remind.entity.enemies;
 
+import online.remind.remind.entity.enemies.data.MonsterDefenseLoader;
+
 public enum EnemyKind {
 
     BITE_BUG(
@@ -59,14 +61,20 @@ public enum EnemyKind {
     public final double armor;
     public final int defense;
 
-    // 100 DEF halves incoming damage. Each point adds 1% effective health.
+    // Data-driven Defense Stats
+    public int getDefense() {
+        return MonsterDefenseLoader.getDefense(id, defense);
+    }
+
+    // 100 DEF halves incoming damage.
     public float applyDefense(float damage) {
-        return applyDefense(damage, defense);
+        return applyDefense(damage, getDefense());
     }
 
     public static float applyDefense(float damage, int defense) {
         return damage * (100.0F / (100.0F + defense));
     }
+
     public final double speed;
     public final int xp;
     public final int eggBase;

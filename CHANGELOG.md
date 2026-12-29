@@ -31,6 +31,7 @@
 - **[CHANGE]** Bombs in the Overworld should spawn more consistently. And can now spawn in deserts and badlands biomes.
 - **[CHANGE]** Cactuars now have a chance to drop Chocobo Feather and Haste Spell.
 - **[CHANGE]** Jumbo Cactuar now has a chance to drop Chocobo Wing and Hastera/Hastega Spells.
+- **[NEW/CHANGE]** Re:Mind's enemies now have data-driven DEF stats with a hardcoded fallback just in case.
 - **[ADJUST]** Chirithy now learns Auto-Life at level 50.
 - **[ADDED]** Tonberry Spawn Egg
 - **[ADDED]** Cactuar Spawn Egg
@@ -126,7 +127,9 @@ The following Gunblades were added:
 - Punishment
 - Lion Heart
 
-Use Revolver to synth the next one up and so on! And each is stronger than the last.
+Use Revolver to synth the next one up and so on! And each is stronger than the last. 
+
+As well, they come with their own moveset with Epic Fight!
 
 ---
 

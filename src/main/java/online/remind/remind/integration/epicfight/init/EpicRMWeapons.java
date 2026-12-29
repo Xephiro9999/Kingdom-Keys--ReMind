@@ -37,6 +37,7 @@ public class EpicRMWeapons {
             .hitSound(EpicFightSounds.BLADE_HIT)
             .collider(KKCollider.KEYBLADE)
             .setTierValues(0, 10d, 0.7, 0.3)
+            .addTag(EpicFight.identifier("kk_weapon"))
             .addMoveset(CapabilityItem.Styles.COMMON, EpicRMMovesets.GUNBLADE)
             .addMoveset(CapabilityItem.Styles.ONE_HAND, EpicRMMovesets.GUNBLADE));
 
