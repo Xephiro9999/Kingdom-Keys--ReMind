@@ -1,3 +1,8 @@
 {
-  "defense": 45
+  "defense": 45,
+  "elements": {
+    "blizzard": 2.0,
+    "water": 2.0,
+    "fire": -1.5
+  }
 }

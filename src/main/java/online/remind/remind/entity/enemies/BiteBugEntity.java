@@ -1,5 +1,6 @@
 package online.remind.remind.entity.enemies;
 
+import online.remind.remind.entity.enemies.data.MonsterDefenseLoader;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.server.level.ServerLevel;
@@ -59,6 +60,12 @@ public class BiteBugEntity extends PackFlyingEnemyEntity {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        Float factor = MonsterDefenseLoader.override(kind().id, source);
+        if (factor != null) {
+            if (MonsterDefenseLoader.absorbOrBlock(this, amount, factor)) return false;
+            return super.hurt(source, amount * factor);
+        }
+
         if (source.is(KKDamageTypes.ICE)) {
             amount *= ICE_MULTIPLIER;
 

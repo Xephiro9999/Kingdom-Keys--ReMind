@@ -1,3 +1,6 @@
 {
-  "defense": 20
+  "defense": 20,
+  "elements": {
+    "water": 2.25
+  }
 }

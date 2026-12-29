@@ -1,6 +1,7 @@
 package online.remind.remind.entity.enemies;
 
 import java.util.EnumSet;
+import online.remind.remind.entity.enemies.data.MonsterDefenseLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -196,6 +197,12 @@ public final class IronGiantEntity extends Monster implements GeoEntity {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        Float factor = MonsterDefenseLoader.override("iron_giant", source);
+        if (factor != null) {
+            if (MonsterDefenseLoader.absorbOrBlock(this, amount, factor)) return false;
+            return super.hurt(source, amount * factor);
+        }
+
         if (source.is(KKDamageTypes.LIGHTNING) || source.is(DamageTypes.LIGHTNING_BOLT)) {
             amount *= LIGHTNING_MULTIPLIER;
         }

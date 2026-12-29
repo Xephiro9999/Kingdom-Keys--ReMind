@@ -1,5 +1,6 @@
 package online.remind.remind.entity.enemies;
 
+import online.remind.remind.entity.enemies.data.MonsterDefenseLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -1013,47 +1014,29 @@ public class BombEntity extends Monster implements GeoEntity {
             float amount
     ) {
 
-        if (source.is(DamageTypes.IN_FIRE) || source.is(DamageTypes.ON_FIRE) || source.is(DamageTypes.FIREBALL) || source.is(DamageTypes.CAMPFIRE)){
-            this.heal(amount);
+        if (source.is(DamageTypes.IN_FIRE) || source.is(DamageTypes.ON_FIRE)
+                || source.is(DamageTypes.FIREBALL) || source.is(DamageTypes.CAMPFIRE)) {
+            MonsterDefenseLoader.absorbOrBlock(this, amount, -1.0F);
             return false;
         }
 
-
+        String id = isVolcano() ? "volcano" : isGrenade() ? "grenade" : "bomb";
+        Float factor = MonsterDefenseLoader.override(id, source);
         if (isFireDamage(source)) {
-
-            if (this.level().isClientSide) {
-                return true;
-            }
-
-            if (this.isDeadOrDying()
-                    || this.getBombAction() == ACTION_SELF_DESTRUCT) {
+            if (level().isClientSide) return true;
+            if (isDeadOrDying() || getBombAction() == ACTION_SELF_DESTRUCT || amount <= 0.0F) {
                 return false;
             }
-
-            /*
-             * Heal by exactly as much damage the Fire hit
-             * would have dealt.
-             *
-             * LivingEntity#heal automatically caps at max health.
-             */
-            this.heal(amount * 1.5f);
-
+            // Growth belongs to the Fire hit, independent of the configured healing.
+            if (factor == null) factor = -1.5F;
+            boolean consumed = MonsterDefenseLoader.absorbOrBlock(this, amount, factor);
             growFromFireDamage();
-
-            return false;
+            return !consumed && super.hurt(source, amount * factor);
         }
 
-        if (isIceOrWaterDamage(source)) {
-            amount *= 2F;
-        }
-
-        /*
-         * Everything that isn't Fire behaves normally.
-         */
-        return super.hurt(
-                source,
-                amount
-        );
+        if (MonsterDefenseLoader.absorbOrBlock(this, amount, factor)) return false;
+        float multiplier = factor != null ? factor : (isIceOrWaterDamage(source) ? 2.0F : 1.0F);
+        return super.hurt(source, amount * multiplier);
     }
 
     private boolean isIceOrWaterDamage(

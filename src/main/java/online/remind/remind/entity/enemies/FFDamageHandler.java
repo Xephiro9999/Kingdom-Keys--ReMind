@@ -67,8 +67,9 @@ public class FFDamageHandler {
             } else {
                 defense = MonsterDefenseLoader.getDefense("bomb", BOMB_DEF);
             }
-        } else if (event.getEntity() instanceof FlanEntity) {
-            defense = MonsterDefenseLoader.getDefense("flan", FLAN_DEF);
+        } else if (event.getEntity() instanceof FlanEntity flan) {
+            defense = MonsterDefenseLoader.getDefense(flan.getVariantName(),
+                    MonsterDefenseLoader.getDefense("flan", FLAN_DEF));
         } else if (event.getEntity() instanceof IronGiantEntity) {
             defense = MonsterDefenseLoader.getDefense("iron_giant", IRON_GIANT_DEF);
         } else if (event.getEntity() instanceof CactuarEntity cactuar) {
@@ -90,9 +91,35 @@ public class FFDamageHandler {
             damage = EnemyKind.applyDefense(damage, defense);
         }
 
-        // Keep the original per-hit caps and minimum after DEF, including on Trigger hits.
+        // Most entities apply their overrides inside hurt(), before vanilla damage.
+        // These use late damage handling so existing caps and Trigger behavior survive.
+        boolean trigger = TriggerRC.isTriggerDamage(source, event.getEntity());
+        Float factor = null;
+        if (!trigger) {
+            if (event.getEntity() instanceof BehemothEntity) {
+                factor = MonsterDefenseLoader.override("behemoth", source);
+            } else if (event.getEntity() instanceof TonberryEntity tonberry) {
+                factor = MonsterDefenseLoader.override(
+                        tonberry instanceof TonberryKingEntity ? "tonberry_king" : "tonberry", source);
+            } else if (event.getEntity() instanceof CactuarEntity cactuar) {
+                factor = MonsterDefenseLoader.override(
+                        cactuar.isJumbo() ? "jumbo_cactuar" : "cactuar", source);
+            }
+        }
+
+        if (factor != null && factor <= 0.0F) {
+            event.setNewDamage(0.0F);
+            return;
+        }
+        if (factor != null) damage *= factor;
+
         if (event.getEntity() instanceof CactuarEntity cactuar) {
-            damage = Math.max(1.0F, handleCactuarDamage(cactuar, source, damage));
+            if (factor == null) {
+                damage = handleCactuarDamage(cactuar, source, damage);
+            } else if (cactuar.isJumbo()) {
+                damage = Math.min(damage, isKKWaterDamage(source) ? 140.0F : 35.0F);
+            }
+            damage = Math.max(1.0F, damage);
         } else if (event.getEntity() instanceof TonberryKingEntity king) {
             // King extends Tonberry, so it must be checked first.
             damage = Math.max(1.0F, handleTonberryKingDamage(king, source, damage));

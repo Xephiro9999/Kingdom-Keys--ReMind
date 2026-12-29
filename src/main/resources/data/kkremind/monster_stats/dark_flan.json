@@ -1,0 +1,12 @@
+{
+  "defense": 10,
+  "elements": {
+    "fire": 0.05,
+    "blizzard": 0.05,
+    "thunder": 0.05,
+    "water": 0.05,
+    "air": 0.05,
+    "light": 1.0,
+    "dark": -1.0
+  }
+}

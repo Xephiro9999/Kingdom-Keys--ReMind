@@ -1,5 +1,7 @@
 package online.remind.remind.entity.enemies;
 
+import online.remind.remind.entity.enemies.data.MonsterDefenseLoader;
+import online.remind.remind.reactioncommands.TriggerRC;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
@@ -1207,6 +1209,11 @@ public class CactuarEntity extends Monster implements GeoEntity {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        // Leave positive multipliers to FFDamageHandler at the original damage stage.
+        if (!TriggerRC.isTriggerDamage(source, this) && MonsterDefenseLoader.absorbOrBlock(
+                this, amount, MonsterDefenseLoader.override(isJumbo() ? "jumbo_cactuar" : "cactuar", source))) {
+            return false;
+        }
         return super.hurt(source, amount);
     }
 

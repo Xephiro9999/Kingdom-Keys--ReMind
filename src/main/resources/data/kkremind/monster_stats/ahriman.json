@@ -1,3 +1,7 @@
 {
-  "defense": 30
+  "defense": 30,
+  "elements": {
+    "dark": 0.5,
+    "light": 1.5
+  }
 }

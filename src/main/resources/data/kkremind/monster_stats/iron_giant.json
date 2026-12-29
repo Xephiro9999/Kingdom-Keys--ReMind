@@ -1,3 +1,6 @@
 {
-  "defense": 100
+  "defense": 100,
+  "elements": {
+    "thunder": 1.5
+  }
 }

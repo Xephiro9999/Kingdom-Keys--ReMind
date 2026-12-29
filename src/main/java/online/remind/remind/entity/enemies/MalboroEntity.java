@@ -1,6 +1,7 @@
 package online.remind.remind.entity.enemies;
 
 import java.util.*;
+import online.remind.remind.entity.enemies.data.MonsterDefenseLoader;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -52,6 +53,12 @@ public class MalboroEntity extends PackEnemyEntity {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        Float factor = MonsterDefenseLoader.override(kind().id, source);
+        if (factor != null) {
+            if (MonsterDefenseLoader.absorbOrBlock(this, amount, factor)) return false;
+            return super.hurt(source, amount * factor);
+        }
+
         if (source.is(KKDamageTypes.FIRE) || source.is(DamageTypeTags.IS_FIRE)) {
             amount *= 1.5F;
         } else if (source.is(KKDamageTypes.WATER)) {

@@ -1,5 +1,6 @@
 package online.remind.remind.entity.enemies;
 
+import online.remind.remind.entity.enemies.data.MonsterDefenseLoader;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -432,13 +433,11 @@ public class FlanEntity extends Monster implements GeoEntity {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (isOwnElementDamage(source)) {
-            if (!level().isClientSide) {
-                heal(amount);
-            }
-
-            return false;
-        }
+        Float factor = MonsterDefenseLoader.override(getVariantName(), source);
+        if (factor == null) factor = MonsterDefenseLoader.override("flan", source);
+        if (factor == null && isOwnElementDamage(source)) factor = -1.0F;
+        if (MonsterDefenseLoader.absorbOrBlock(this, amount, factor)) return false;
+        if (factor != null) return super.hurt(source, amount * factor);
 
         if (isWeaknessDamage(source)) {
             return super.hurt(source, amount);

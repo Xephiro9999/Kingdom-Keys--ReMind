@@ -1,5 +1,7 @@
 package online.remind.remind.entity.enemies;
 
+import online.remind.remind.entity.enemies.data.MonsterDefenseLoader;
+import online.remind.remind.reactioncommands.TriggerRC;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -428,6 +430,11 @@ public class TonberryEntity extends Monster implements GeoEntity {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        // Leave positive multipliers to FFDamageHandler at the original damage stage.
+        if (!TriggerRC.isTriggerDamage(source, this) && MonsterDefenseLoader.absorbOrBlock(
+                this, amount, MonsterDefenseLoader.override(this instanceof TonberryKingEntity ? "tonberry_king" : "tonberry", source))) {
+            return false;
+        }
         boolean hurt = super.hurt(source, amount);
 
         if (!hurt) {

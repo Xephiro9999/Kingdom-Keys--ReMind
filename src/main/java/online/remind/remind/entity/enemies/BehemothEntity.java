@@ -1,5 +1,8 @@
 package online.remind.remind.entity.enemies;
 
+import online.remind.remind.entity.enemies.data.MonsterDefenseLoader;
+import online.remind.remind.reactioncommands.TriggerRC;
+import net.minecraft.world.damagesource.DamageSource;
 import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -36,6 +39,16 @@ public class BehemothEntity extends PackEnemyEntity {
     private static final double MARK_RADIUS = 3.5D;
 
     private boolean fought;
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        // Leave positive multipliers to FFDamageHandler at the original damage stage.
+        if (!TriggerRC.isTriggerDamage(source, this) && MonsterDefenseLoader.absorbOrBlock(
+                this, amount, MonsterDefenseLoader.override(kind().id, source))) {
+            return false;
+        }
+        return super.hurt(source, amount);
+    }
 
     public BehemothEntity(EntityType<? extends BehemothEntity> type, Level level) {
         super(type, level, EnemyKind.BEHEMOTH);
