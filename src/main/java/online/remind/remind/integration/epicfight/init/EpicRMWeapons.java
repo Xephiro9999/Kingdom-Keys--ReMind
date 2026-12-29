@@ -32,6 +32,14 @@ public class EpicRMWeapons {
 
     public static final ItemPresetRegister WEAPONS = ItemPresetRegister.create(KingdomKeysReMind.MODID);
 
+    public static final DeferredWeapon GUNBLADE = WEAPONS.registerWeapon("gunblade", () -> WeaponCapability.builder()
+            .category(EpicKKWeaponEnum.KK_KEYBLADE)
+            .hitSound(EpicFightSounds.BLADE_HIT)
+            .collider(KKCollider.KEYBLADE)
+            .setTierValues(0, 10d, 0.7, 0.3)
+            .addMoveset(CapabilityItem.Styles.COMMON, EpicRMMovesets.GUNBLADE)
+            .addMoveset(CapabilityItem.Styles.ONE_HAND, EpicRMMovesets.GUNBLADE));
+
     public static final DeferredWeapon KEYBLADE = WEAPONS.registerWeapon("xephiro",
             () -> WeaponCapability.builder()
                     .category(EpicKKWeaponEnum.KK_KEYBLADE)

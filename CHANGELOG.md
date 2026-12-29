@@ -365,7 +365,6 @@ Affected Keyblades:
   - Stats: 6/2 -> 13/7, 8 Abilities
 - Guardian's Hope
   - Stats: 2/6 -> 7/12, 8 Abilities
-- 
 
 ---
 

@@ -15,6 +15,13 @@ import yesman.epicfight.world.capabilities.item.CapabilityItem;
 public class EpicRMMovesets {
     public static final MovesetRegister MOVESETS = MovesetRegister.create(KingdomKeysReMind.MODID);
 
+    public static final DeferredMoveset GUNBLADE = MOVESETS.registerMoveset("gunblade", () -> Moveset.builder()
+            .addComboAttacks(GunbladeAnimations.AUTO1, GunbladeAnimations.AUTO2, GunbladeAnimations.AUTO3,
+                    GunbladeAnimations.FINISHER, Animations.SWORD_DASH, Animations.SWORD_AIR_SLASH)
+            .addLivingMotionModifier(LivingMotions.IDLE, GunbladeAnimations.IDLE)
+            .addLivingMotionModifier(LivingMotions.WALK, GunbladeAnimations.WALK)
+            .addLivingMotionModifier(LivingMotions.RUN, GunbladeAnimations.RUN));
+
 
 
 
