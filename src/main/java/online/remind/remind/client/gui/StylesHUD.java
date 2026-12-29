@@ -105,6 +105,9 @@ public class StylesHUD {
                 case "kkremind:form_ex_soldier":
                     guiGraphics.setColor(0.0f,0.85f,0.55f ,1);
                     break;
+                case "kkremind:form_gunbreaker":
+                    guiGraphics.setColor(0.75f,0.75f,0.75f ,1);
+                    break;
             }
             guiGraphics.drawCenteredString(Minecraft.getInstance().font, title, event.getSubMenu().getX() + ((event.getSubMenu().getWidth() - 8) / 2) + 1, event.getSubMenu().getY() + 4, 0xFFFFFF);
 

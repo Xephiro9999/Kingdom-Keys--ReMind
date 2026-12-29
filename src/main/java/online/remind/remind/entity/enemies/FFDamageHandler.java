@@ -10,12 +10,24 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import online.remind.remind.KingdomKeysReMind;
+import online.remind.remind.reactioncommands.TriggerRC;
 
 @EventBusSubscriber(
         modid = KingdomKeysReMind.MODID,
         bus = EventBusSubscriber.Bus.GAME
 )
 public class FFDamageHandler {
+
+    private static final int BOMB_DEF = 30;
+    private static final int GRENADE_DEF = 40;
+    private static final int VOLCANO_DEF = 50;
+    // Flans already resist 95% of damage outside their elemental weakness.
+    private static final int FLAN_DEF = 10;
+    private static final int IRON_GIANT_DEF = 75;
+    private static final int CACTUAR_DEF = 20;
+    private static final int JUMBO_CACTUAR_DEF = 40;
+    private static final int TONBERRY_DEF = 50;
+    private static final int TONBERRY_KING_DEF = 80;
 
     /*
      * This runs late so it sees the final damage after other systems,
@@ -42,25 +54,39 @@ public class FFDamageHandler {
             return;
         }
 
+        int defense;
+        if (event.getEntity() instanceof PackEnemyEntity enemy) {
+            defense = enemy.kind().defense;
+        } else if (event.getEntity() instanceof BombEntity bomb) {
+            defense = bomb.isVolcano() ? VOLCANO_DEF : bomb.isGrenade() ? GRENADE_DEF : BOMB_DEF;
+        } else if (event.getEntity() instanceof FlanEntity) {
+            defense = FLAN_DEF;
+        } else if (event.getEntity() instanceof IronGiantEntity) {
+            defense = IRON_GIANT_DEF;
+        } else if (event.getEntity() instanceof CactuarEntity cactuar) {
+            defense = cactuar.isJumbo() ? JUMBO_CACTUAR_DEF : CACTUAR_DEF;
+        } else if (event.getEntity() instanceof TonberryEntity) {
+            defense = event.getEntity() instanceof TonberryKingEntity ? TONBERRY_KING_DEF : TONBERRY_DEF;
+        } else {
+            return;
+        }
+
+        // Trigger bonuses already reflect the original hit's DEF reduction.
+        if (defense > 0 && !TriggerRC.isTriggerDamage(source, event.getEntity())) {
+            damage = EnemyKind.applyDefense(damage, defense);
+        }
+
+        // Keep the original per-hit caps and minimum after DEF, including on Trigger hits.
         if (event.getEntity() instanceof CactuarEntity cactuar) {
-            damage = handleCactuarDamage(cactuar, source, damage);
-            event.setNewDamage(Math.max(1.0F, damage));
-            return;
+            damage = Math.max(1.0F, handleCactuarDamage(cactuar, source, damage));
+        } else if (event.getEntity() instanceof TonberryKingEntity king) {
+            // King extends Tonberry, so it must be checked first.
+            damage = Math.max(1.0F, handleTonberryKingDamage(king, source, damage));
+        } else if (event.getEntity() instanceof TonberryEntity tonberry) {
+            damage = Math.max(1.0F, handleTonberryDamage(tonberry, source, damage));
         }
 
-        /*
-         * Check TonberryKingEntity BEFORE TonberryEntity because King extends Tonberry.
-         */
-        if (event.getEntity() instanceof TonberryKingEntity tonberryKing) {
-            damage = handleTonberryKingDamage(tonberryKing, source, damage);
-            event.setNewDamage(Math.max(1.0F, damage));
-            return;
-        }
-
-        if (event.getEntity() instanceof TonberryEntity tonberry) {
-            damage = handleTonberryDamage(tonberry, source, damage);
-            event.setNewDamage(Math.max(1.0F, damage));
-        }
+        event.setNewDamage(damage);
     }
 
     private static float handleCactuarDamage(CactuarEntity cactuar, DamageSource source, float damage) {

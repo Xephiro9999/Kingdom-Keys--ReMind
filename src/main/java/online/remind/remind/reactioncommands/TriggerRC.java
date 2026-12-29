@@ -220,6 +220,12 @@ public class TriggerRC extends ReactionCommand {
         return true;
     }
 
+    // Both manual and automatic bonuses are based on an already mitigated hit.
+    public static boolean isTriggerDamage(DamageSource source, LivingEntity target) {
+        TriggerDamage trigger = TRIGGER_DAMAGE.get();
+        return trigger != null && source == trigger.source() && target == trigger.target();
+    }
+
     public static void onTriggerDamagePre(LivingDamageEvent.Pre event) {
         TriggerDamage trigger = TRIGGER_DAMAGE.get();
 
