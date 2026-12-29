@@ -5,11 +5,13 @@ import yesman.epicfight.api.animation.AnimationManager;
 import yesman.epicfight.api.animation.AnimationManager.AnimationAccessor;
 import yesman.epicfight.api.animation.property.AnimationProperty;
 import yesman.epicfight.api.animation.property.AnimationProperty.AttackAnimationProperty;
+import yesman.epicfight.api.animation.property.AnimationProperty.AttackPhaseProperty;
 import yesman.epicfight.api.animation.types.AttackAnimation.Phase;
 import yesman.epicfight.api.animation.types.ComboAttackAnimation;
 import yesman.epicfight.api.animation.types.MovementAnimation;
 import yesman.epicfight.api.animation.types.StaticAnimation;
 import yesman.epicfight.api.collider.MultiOBBCollider;
+import yesman.epicfight.api.utils.math.ValueModifier;
 import yesman.epicfight.gameasset.Armatures;
 
 final class GunbladeAnimations {
@@ -17,7 +19,7 @@ final class GunbladeAnimations {
 
     static AnimationAccessor<StaticAnimation> IDLE;
     static AnimationAccessor<MovementAnimation> WALK, RUN;
-    static AnimationAccessor<ComboAttackAnimation> AUTO1, AUTO2, AUTO3, FINISHER;
+    static AnimationAccessor<ComboAttackAnimation> AUTO1, AUTO2, AUTO3, FINISHER, BEAT_FANG;
 
     static void register(AnimationManager.AnimationRegistryEvent event) {
         event.newBuilder(KingdomKeysReMind.MODID, builder -> {
@@ -36,6 +38,12 @@ final class GunbladeAnimations {
                             .addProperty(AttackAnimationProperty.ATTACK_SPEED_FACTOR, 0F)
                             .addProperty(AnimationProperty.ActionAnimationProperty.STOP_MOVEMENT, true)
                             .addProperty(AttackAnimationProperty.FIXED_MOVE_DISTANCE, true));
+            BEAT_FANG = builder.nextAccessor("biped/gunblade/beat_fang", a ->
+                    new ComboAttackAnimation(.04F, a, Armatures.BIPED, beatFangPhases())
+                            .addProperty(AttackAnimationProperty.ATTACK_SPEED_FACTOR, 0F)
+                            .addProperty(AnimationProperty.ActionAnimationProperty.STOP_MOVEMENT, true)
+                            .addProperty(AnimationProperty.ActionAnimationProperty.MOVE_VERTICAL, true)
+                            .addProperty(AttackAnimationProperty.FIXED_MOVE_DISTANCE, true));
         });
     }
 
@@ -46,6 +54,38 @@ final class GunbladeAnimations {
 
     private static Phase phase(float start, float hit, float end, float recovery) {
         return new Phase(start, start, hit, end, recovery, recovery, Armatures.BIPED.get().toolR, blade());
+    }
+
+    private static Phase[] beatFangPhases() {
+        // One continuous 155-frame source animation, with independent hit windows at the
+        // eleven weapon-velocity peaks. The gaps stay inside this action so they do not
+        // require eleven separate combo inputs.
+        int[] hitFrames = {12, 29, 54, 64, 72, 88, 110, 115, 122, 128, 135};
+        float fps = 30F;
+        float animationEnd = 154F / fps;
+        Phase[] phases = new Phase[hitFrames.length];
+
+        for (int i = 0; i < hitFrames.length; i++) {
+            float phaseStart = i == 0 ? 0F : (hitFrames[i - 1] + hitFrames[i]) / (2F * fps);
+            float phaseEnd = i == hitFrames.length - 1
+                    ? animationEnd
+                    : (hitFrames[i] + hitFrames[i + 1]) / (2F * fps);
+            float preDelay = Math.max(phaseStart, (hitFrames[i] - 2F) / fps);
+            float contact = Math.min(phaseEnd, (hitFrames[i] + 1F) / fps);
+            float recovery = i == hitFrames.length - 1
+                    ? Math.min(phaseEnd, (hitFrames[i] + 5F) / fps)
+                    : phaseEnd;
+
+            Phase phase = new Phase(phaseStart, phaseStart, preDelay, contact, recovery, phaseEnd,
+                    Armatures.BIPED.get().toolR, blade());
+            phase.addProperty(AttackPhaseProperty.DAMAGE_MODIFIER,
+                    ValueModifier.multiplier(i == hitFrames.length - 1 ? .50F : .15F));
+            phase.addProperty(AttackPhaseProperty.IMPACT_MODIFIER,
+                    ValueModifier.multiplier(i == hitFrames.length - 1 ? 1.5F : .5F));
+            phases[i] = phase;
+        }
+
+        return phases;
     }
 
     private static AnimationAccessor<ComboAttackAnimation> attack(AnimationManager.AnimationBuilder builder,

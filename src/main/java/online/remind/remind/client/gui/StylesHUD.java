@@ -65,6 +65,7 @@ public class StylesHUD {
         styles.add(ModDriveFormsRM.DARK_IMPULSE.get().getRegistryName());
         styles.add(ModDriveFormsRM.BLOOSTLUST.get().getRegistryName());
         styles.add(ModDriveFormsRM.EXSOLDIER.get().getRegistryName());
+        styles.add(ModDriveFormsRM.GUNBREAKER.get().getRegistryName());
 
         if(styles.contains(form)){
             title = Component.translatable(driveForm.getTranslationKey()).withStyle(ClientUtils.KK_Font_EXP);

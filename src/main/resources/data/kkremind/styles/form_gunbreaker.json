@@ -1,0 +1,8 @@
+{
+  "target": "kkremind:form_gunbreaker",
+  "finisher": "kkremind:rc_gunbreaker",
+  "style_level": 1,
+  "elements": ["physical"],
+  "requires_specific_weapons": true,
+  "required_weapons": ["kkremind:revolver","kkremind:shear_trigger","kkremind:cutting_trigger","kkremind:flame_saber","kkremind:twin_lance","kkremind:punishment","kkremind:lion_heart"]
+}

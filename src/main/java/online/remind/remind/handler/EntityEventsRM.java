@@ -497,6 +497,7 @@ public class EntityEventsRM {
 				ModDriveFormsRM.SPELLWEAVER.location(),
 				ModDriveFormsRM.BLOOSTLUST.location(),
 				ModDriveFormsRM.EXSOLDIER.location(),
+				ModDriveFormsRM.GUNBREAKER.location(),
 				ModDriveFormsRM.DRACONIC_LIBERATION.location(),
 				ModDriveFormsRM.KITSUNES_RAGE.location()
 		};

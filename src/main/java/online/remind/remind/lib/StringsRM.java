@@ -43,6 +43,7 @@ public class StringsRM {
         darkImpulse = StringsRM.DFMA_Prefix+"dark_impulse",
         bloodlust = StringsRM.DFMA_Prefix+"bloodlust",
         exSoldier = StringsRM.DFMA_Prefix+"ex_soldier",
+        gunbreaker = StringsRM.DFMA_Prefix+"gunbreaker",
 
         regenForm = StringsRM.DFMA_Prefix+"regen",
         draconicLiberation = StringsRM.DFMA_Prefix+"draconic_liberation",
@@ -284,6 +285,7 @@ public class StringsRM {
         DarkImpulseRC = KingdomKeysReMind.MODID+":"+StringsRM.RCMA_Prefix+"dark_impulse",
         BloodlustRC = KingdomKeysReMind.MODID+":"+StringsRM.RCMA_Prefix+"bloodlust",
         ExSoldierRC = KingdomKeysReMind.MODID+":"+StringsRM.RCMA_Prefix+"ex_soldier",
+        GunbreakerRC = KingdomKeysReMind.MODID+":"+StringsRM.RCMA_Prefix+"gunbreaker",
 
         RegenRC = KingdomKeysReMind.MODID+":"+StringsRM.RCMA_Prefix+"regen",
         ExceedRC = KingdomKeysReMind.MODID+":"+StringsRM.RCMA_Prefix+"exceed",

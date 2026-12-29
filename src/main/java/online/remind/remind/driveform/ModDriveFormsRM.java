@@ -42,6 +42,7 @@ public class ModDriveFormsRM {
             // Re:Mind Original Styles
             BLOOSTLUST = register(StringsRM.DFMA_Prefix+"bloodlust", () -> new StyleBloodlust(ResourceLocation.fromNamespaceAndPath(KingdomKeysReMind.MODID, StringsRM.DFMA_Prefix + "bloodlust"), order++, ResourceLocation.fromNamespaceAndPath(KingdomKeysReMind.MODID, "textures/models/armor/regen.png"), false, true)),
             EXSOLDIER = register(StringsRM.DFMA_Prefix+"ex_soldier", () -> new StyleExSOLDIER(ResourceLocation.fromNamespaceAndPath(KingdomKeysReMind.MODID, StringsRM.DFMA_Prefix + "ex_soldier"), order++, ResourceLocation.fromNamespaceAndPath(KingdomKeysReMind.MODID, "textures/models/armor/regen.png"), false, true)),
+            GUNBREAKER = register(StringsRM.DFMA_Prefix+"gunbreaker", () -> new StyleGunbreaker(ResourceLocation.fromNamespaceAndPath(KingdomKeysReMind.MODID, StringsRM.DFMA_Prefix + "gunbreaker"), order++, ResourceLocation.fromNamespaceAndPath(KingdomKeysReMind.MODID, "textures/models/armor/regen.png"), false, true)),
 
         // Commission Forms
 

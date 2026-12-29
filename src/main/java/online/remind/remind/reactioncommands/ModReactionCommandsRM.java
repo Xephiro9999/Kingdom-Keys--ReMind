@@ -49,6 +49,7 @@ public class ModReactionCommandsRM {
 
         // FF Styles
         EX_SOLDIER_RC = register(StringsRM.RCMA_Prefix+"ex_soldier", () -> new StyleRC(ResourceLocation.parse(StringsRM.ExSoldierRC),false, KingdomKeysReMind.MODID+":"+StringsRM.exSoldier)),
+        GUNBREAKER_RC = register(StringsRM.RCMA_Prefix+"gunbreaker", () -> new StyleRC(ResourceLocation.parse(StringsRM.GunbreakerRC),false, KingdomKeysReMind.MODID+":"+StringsRM.gunbreaker)),
 
         // FF Weapon RCs
         TRIGGER = register(StringsRM.RCMA_Prefix+"trigger", () -> new TriggerRC(ResourceLocation.parse(StringsRM.TriggerRC), true)),
