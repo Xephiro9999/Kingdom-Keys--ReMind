@@ -21,6 +21,7 @@ import online.kingdomkeys.kingdomkeys.network.stc.SCSyncPlayerData;
 import online.kingdomkeys.kingdomkeys.reactioncommands.ReactionCommand;
 import online.kingdomkeys.kingdomkeys.util.Utils;
 import online.remind.remind.KingdomKeysReMind;
+import online.remind.remind.driveform.ModDriveFormsRM;
 import online.remind.remind.effect.ModMobEffectsRM;
 
 import java.util.Map;
@@ -39,6 +40,7 @@ public class TriggerRC extends ReactionCommand {
 
     private static final int WINDOW_TICKS = 5;
     private static final float BONUS_MULTIPLIER = 0.50F;
+    private static final float AUTO_TRIGGER_MULTIPLIER = 0.25F;
     private static final boolean DEBUG = true;
 
     private static final Set<String> GUNBLADES = Set.of(
@@ -88,6 +90,11 @@ public class TriggerRC extends ReactionCommand {
         return data != null && data.isAbilityEquipped(ABILITY_ID);
     }
 
+    private static boolean isAutoTrigger(Player player) {
+        PlayerData data = PlayerData.get(player);
+        return data != null && data.isFormActive(ModDriveFormsRM.GUNBREAKER);
+    }
+
     // Call this once from EntityEventsRM.hurtPostEvent, before its victim-player check.
     // No automatic event subscriber: use the same registered events class as Exceed.
     public static void onMeleeDamage(LivingDamageEvent.Post event) {
@@ -111,7 +118,7 @@ public class TriggerRC extends ReactionCommand {
         if (source instanceof StopDamageSource
                 || source.getDirectEntity() != player
                 || !"player".equals(source.getMsgId())
-                || !hasTrigger(player)
+                || (!hasTrigger(player) && !isAutoTrigger(player))
                 || !player.isAlive()
                 || !target.isAlive()
                 || target == player
@@ -123,6 +130,25 @@ public class TriggerRC extends ReactionCommand {
 
         PlayerData data = PlayerData.get(player);
         if (data == null) return;
+
+        if (isAutoTrigger(player)) {
+
+            HITS.remove(player);
+
+            boolean hadWindow = player.removeEffect(ModMobEffectsRM.TRIGGER_WINDOW);
+            boolean hadRC = data.getReactionCommands().containsKey(RC_ID);
+
+            if (hadRC) {
+                data.removeReactionCommand(RC_ID);
+            }
+
+            if (hadWindow || hadRC) {
+                PacketHandler.sendTo(new SCSyncPlayerData(player), player);
+            }
+
+            executeTrigger(player, target, damage);
+            return;
+        }
 
         long now = player.level().getGameTime();
         PendingHit previous = HITS.get(player);
@@ -169,8 +195,11 @@ public class TriggerRC extends ReactionCommand {
 
     @Override
     public boolean conditionsToAppear(Player player, LivingEntity livingEntity) {
-        if (!player.isAlive() || !player.hasEffect(ModMobEffectsRM.TRIGGER_WINDOW)
-                || !isGunblade(player.getMainHandItem()) || !hasTrigger(player)) {
+        if (isAutoTrigger(player)
+                || !player.isAlive()
+                || !player.hasEffect(ModMobEffectsRM.TRIGGER_WINDOW)
+                || !isGunblade(player.getMainHandItem())
+                || !hasTrigger(player)) {
             if (player instanceof ServerPlayer serverPlayer) {
                 HITS.remove(serverPlayer);
                 if (serverPlayer.hasEffect(ModMobEffectsRM.TRIGGER_WINDOW)) {
@@ -205,63 +234,87 @@ public class TriggerRC extends ReactionCommand {
     }
 
     @Override
-    public void onUse(Player player, LivingEntity livingEntity, LivingEntity lockedOnEntity) {
+    public void onUse(Player player, LivingEntity livingEntity,
+                      LivingEntity lockedOnEntity) {
+
         if (!(player instanceof ServerPlayer serverPlayer)) return;
+
         PlayerData data = PlayerData.get(player);
-        if (data == null || !player.hasEffect(ModMobEffectsRM.TRIGGER_WINDOW)) return;
+
+        if (data == null || isAutoTrigger(player)
+                || !player.hasEffect(ModMobEffectsRM.TRIGGER_WINDOW)) return;
 
         PendingHit hit = HITS.remove(serverPlayer);
+
         player.removeEffect(ModMobEffectsRM.TRIGGER_WINDOW);
         data.removeReactionCommand(getRegistryName());
 
-        // Use the target stored on the server, never the client's lock-on target.
         LivingEntity target = resolveTarget(serverPlayer, hit);
 
         if (target != null) {
-            float bonus = hit.damage() * BONUS_MULTIPLIER;
-
-            // Kingdom Keys skips additive weapon damage for StopDamageSource.
-            // Keep the normal player-attack damage type and attacker attribution.
-            DamageSource source = new StopDamageSource(
-                    player.damageSources().playerAttack(player).typeHolder(), player
-            );
-
-            int oldInvulnerability = target.invulnerableTime;
-            boolean landed;
-            try {
-                TRIGGER_DAMAGE.set(new TriggerDamage(source, target, bonus));
-
-                target.invulnerableTime = 0;
-                landed = target.hurt(source, bonus);
-            } finally {
-                TRIGGER_DAMAGE.remove();
-
-                target.invulnerableTime = Math.max(
-                        oldInvulnerability,
-                        target.invulnerableTime
-                );
-            }
-
-            if (landed) {
-                ServerLevel level = serverPlayer.serverLevel();
-                BuiltInRegistries.SOUND_EVENT.getOptional(HIT_SOUND).ifPresent(sound ->
-                        level.playSound(null, target.blockPosition(), sound,
-                                SoundSource.PLAYERS, 1.0F, 1.0F));
-
-                level.sendParticles(ParticleTypes.CRIT, target.getX(),
-                        target.getY() + target.getBbHeight() * 0.55D, target.getZ(),
-                        16, 0.3D, 0.3D, 0.3D, 0.15D);
-                level.sendParticles(ParticleTypes.FLAME, target.getX(),
-                        target.getY() + target.getBbHeight() * 0.55D, target.getZ(),
-                        16, 0.3D, 0.3D, 0.3D, 0.15D);
-                level.sendParticles(ParticleTypes.SMOKE, target.getX(),
-                        target.getY() + target.getBbHeight() * 0.55D, target.getZ(),
-                        6, 0.18D, 0.18D, 0.18D, 0.04D);
-            }
-            if (DEBUG) KingdomKeysReMind.LOGGER.info("[Trigger] bonus={} landed={}", bonus, landed);
+            executeTrigger(serverPlayer, target, hit.damage());
         }
 
         PacketHandler.sendTo(new SCSyncPlayerData(serverPlayer), serverPlayer);
+    }
+
+    private static void executeTrigger(ServerPlayer player,
+                                       LivingEntity target,
+                                       float damage) {
+
+        if (!target.isAlive()) return;
+
+        float bonus = damage * (isAutoTrigger(player)
+                ? AUTO_TRIGGER_MULTIPLIER
+                : BONUS_MULTIPLIER);
+
+        DamageSource source = new StopDamageSource(
+                player.damageSources().playerAttack(player).typeHolder(),
+                player
+        );
+
+        int oldInvulnerability = target.invulnerableTime;
+        boolean landed;
+
+        try {
+            TRIGGER_DAMAGE.set(new TriggerDamage(source, target, bonus));
+
+            target.invulnerableTime = 0;
+            landed = target.hurt(source, bonus);
+        } finally {
+            TRIGGER_DAMAGE.remove();
+
+            target.invulnerableTime = Math.max(
+                    oldInvulnerability,
+                    target.invulnerableTime
+            );
+        }
+
+        if (landed) {
+            ServerLevel level = player.serverLevel();
+
+            BuiltInRegistries.SOUND_EVENT.getOptional(HIT_SOUND).ifPresent(sound ->
+                    level.playSound(null, target.blockPosition(), sound,
+                            SoundSource.PLAYERS, 1.0F, 1.0F));
+
+            level.sendParticles(ParticleTypes.CRIT, target.getX(),
+                    target.getY() + target.getBbHeight() * 0.55D,
+                    target.getZ(), 16, 0.3D, 0.3D, 0.3D, 0.15D);
+
+            level.sendParticles(ParticleTypes.FLAME, target.getX(),
+                    target.getY() + target.getBbHeight() * 0.55D,
+                    target.getZ(), 16, 0.3D, 0.3D, 0.3D, 0.15D);
+
+            level.sendParticles(ParticleTypes.SMOKE, target.getX(),
+                    target.getY() + target.getBbHeight() * 0.55D,
+                    target.getZ(), 6, 0.18D, 0.18D, 0.18D, 0.04D);
+        }
+
+        if (DEBUG) {
+            KingdomKeysReMind.LOGGER.info(
+                    "[Trigger] bonus={} landed={}", bonus, landed
+            );
+        }
     }
 
     @Override

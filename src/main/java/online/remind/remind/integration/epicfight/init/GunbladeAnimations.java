@@ -11,6 +11,7 @@ import yesman.epicfight.api.animation.types.ComboAttackAnimation;
 import yesman.epicfight.api.animation.types.MovementAnimation;
 import yesman.epicfight.api.animation.types.StaticAnimation;
 import yesman.epicfight.api.collider.MultiOBBCollider;
+import yesman.epicfight.api.utils.TimePairList;
 import yesman.epicfight.api.utils.math.ValueModifier;
 import yesman.epicfight.gameasset.Armatures;
 
@@ -43,6 +44,8 @@ final class GunbladeAnimations {
                             .addProperty(AttackAnimationProperty.ATTACK_SPEED_FACTOR, 0F)
                             .addProperty(AnimationProperty.ActionAnimationProperty.STOP_MOVEMENT, true)
                             .addProperty(AnimationProperty.ActionAnimationProperty.MOVE_VERTICAL, true)
+                            .addProperty(AnimationProperty.ActionAnimationProperty.NO_GRAVITY_TIME,
+                                    TimePairList.create(0F, 140F / 30F))
                             .addProperty(AttackAnimationProperty.FIXED_MOVE_DISTANCE, true));
         });
     }

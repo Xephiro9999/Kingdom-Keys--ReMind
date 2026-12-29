@@ -435,6 +435,7 @@
   "form.form_dark_impulse.name": "Dark Impulse",
   "form.form_bloodlust.name": "Bloodlust",
   "form.form_ex_soldier.name": "Ex-SOLDIER",
+  "form.form_gunbreaker.name": "Gunbreaker",
 
 
   "item.kkremind.xephiro_keyblade": "Sanguine Gaze",
@@ -650,6 +651,7 @@
   "reactioncommand.kkremind.rc_dark_impulse.name": "Dark Impulse",
   "reactioncommand.kkremind.rc_bloodlust.name": "Bloodlust",
   "reactioncommand.kkremind.rc_ex_soldier.name": "EX-Soldier",
+  "reactioncommand.kkremind.rc_gunbreaker.name": "Gunbreaker",
 
   "reactioncommand.kkremind.rc_trigger.name": "Trigger!",
 
