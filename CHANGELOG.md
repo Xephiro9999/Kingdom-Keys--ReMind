@@ -39,7 +39,7 @@
 - **[*EFM* - ADDED]** Rage Form moveset, including Riskcharge and Finish RC.
 - **[EFM - ADDED/ADJUST]** Rage Form's combo now gets stronger the more you've riskcharged just like in KH3.
 - **[REWORK]** Rage Form's Finish RC has been revamped! No longer just a bubble.
-- **[EFM - ADDED]** Movesets for Critical Impact, Fever Pitch, Spellweaver, Firestorm, Diamond Dust, and Thunder Bolt.
+- **[EFM - ADDED]** Movesets for Critical Impact, Dark Impulse, Fever Pitch, Spellweaver, Firestorm, Diamond Dust, and Thunder Bolt.
 
 ---
 
