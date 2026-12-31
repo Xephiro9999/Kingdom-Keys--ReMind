@@ -29,16 +29,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-@EventBusSubscriber(modid = KingdomKeysReMind.MODID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = KingdomKeysReMind.MODID)
 public final class VentusFinishSequenceHandler {
     private VentusFinishSequenceHandler() {}
 
     private static final int LOCK_AMPLIFIER = 2;
     private static final int LOCK_TICKS = 60;
-    private static final int[] ANIMATION_TICKS = {1, 9, 17, 25};
-    private static final int[] HIT_TICKS = {5, 13, 21, 29};
-    private static final float[] HIT_DAMAGE = {0.38F, 0.38F, 0.38F, 0.75F};
-    private static final int END_TICK = 47;
+    private static final int[] CONTACTS = {8, 19, 24, 33, 38};
+    private static final float[] HIT_DAMAGE = {.285F, .285F, .285F, .285F, .75F};
+    private static final int END_TICK = BbsFinishCues.end(56);
     private static final long EFM_RECOVERY_TICKS = 14L;
     private static final boolean DEBUG = false; // change to false if not testing/debugging
 
@@ -101,12 +100,12 @@ public final class VentusFinishSequenceHandler {
         }
 
         int t = ++state.tick;
-        for (int i = 0; i < 4; i++) {
-            if (t == ANIMATION_TICKS[i]) {
-                player.swing(InteractionHand.MAIN_HAND, true);
-                if (state.efm) VentusFinishEfmBridge.playHit(player, i);
-            }
-            if (t == HIT_TICKS[i]) {
+        if (t == 1 && state.efm) VentusFinishEfmBridge.playHit(player, 0);
+        BbsFinishCues.trail(player, FinishCombat.horizontal(player.getLookAngle()),
+                BbsFinishCues.VENTUS, CONTACTS, t);
+        for (int i = 0; i < CONTACTS.length; i++) {
+            if (t == BbsFinishCues.tick(CONTACTS[i])) {
+                if (!state.efm) player.swing(InteractionHand.MAIN_HAND, true);
                 doHit(player, state, i);
             }
         }
@@ -119,14 +118,14 @@ public final class VentusFinishSequenceHandler {
         for (UUID uuid : state.targets) {
             var entity = player.serverLevel().getEntity(uuid);
             if (!(entity instanceof LivingEntity target) || !FinishCombat.canHit(player, target, 8.0D)) continue;
-            // Vanilla's hurt cooldown must not collapse our four hits into one.
+            // Vanilla's hurt cooldown must not collapse our five hits into one.
             target.invulnerableTime = 0;
             float amount = state.baseDamage * HIT_DAMAGE[index];
             boolean hit = ScriptedAttackDamageHandler.hurt(() ->
                     target.hurt(player.damageSources().playerAttack(player), amount));
             if (!hit) continue;
             connected++;
-            if (index == 3) {
+            if (index == CONTACTS.length - 1) {
                 Vec3 away = FinishCombat.horizontal(target.position().subtract(player.position()));
                 if (away.lengthSqr() < 0.01D) away = FinishCombat.horizontal(player.getLookAngle());
                 target.push(away.x * 0.65D, 0.24D, away.z * 0.65D);
@@ -134,18 +133,13 @@ public final class VentusFinishSequenceHandler {
             }
         }
 
-        Vec3 forward = FinishCombat.horizontal(player.getLookAngle());
-        Vec3 right = new Vec3(-forward.z, 0.0D, forward.x);
-        Vec3 center = player.position().add(forward.scale(1.45D))
-                .add(right.scale(index % 2 == 0 ? -0.45D : 0.45D));
-        player.serverLevel().sendParticles(ParticleTypes.SWEEP_ATTACK,
-                center.x, center.y + 1.0D, center.z,
-                2, 0.27D, 0.20D, 0.27D, 0.0D);
+        Vec3 center = BbsFinishCues.tip(player, FinishCombat.horizontal(player.getLookAngle()),
+                BbsFinishCues.VENTUS, CONTACTS[index]);
         player.serverLevel().sendParticles(ParticleTypes.CRIT,
-                center.x, center.y + 1.0D, center.z,
-                index == 3 ? 28 : 12, 0.55D, 0.36D, 0.55D, 0.055D);
+                center.x, center.y, center.z,
+                index == CONTACTS.length - 1 ? 28 : 12, 0.55D, 0.36D, 0.55D, 0.055D);
         player.serverLevel().playSound(null, player.blockPosition(),
-                index == 3 ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_SWEEP,
+                index == CONTACTS.length - 1 ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_SWEEP,
                 SoundSource.PLAYERS, 1.0F, 1.1F + index * 0.07F);
         if (DEBUG) player.sendSystemMessage(Component.literal(
                 "[Ventus Finish] Hit " + (index + 1) + ": " + connected

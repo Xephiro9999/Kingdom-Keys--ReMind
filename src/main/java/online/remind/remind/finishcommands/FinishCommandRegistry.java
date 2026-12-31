@@ -34,7 +34,7 @@ public final class FinishCommandRegistry {
 
     static {
         // LEVEL 1: shared starting command
-        register("finish", "Finish", "Perform a basic Finish Command, effects change based on your starting Path.",
+        register("finish", "Finish", "Choose a style below Finish. Heat Slash 1 and Gold Rush share it.",
                 1, .50f, null, 0, NONE);
 
         // LEVEL 2: all five branches originate from Finish

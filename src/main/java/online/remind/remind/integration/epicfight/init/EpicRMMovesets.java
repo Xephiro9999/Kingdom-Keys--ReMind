@@ -40,7 +40,7 @@ public class EpicRMMovesets {
 
 
     public static final DeferredMoveset TWILIGHT_FORM_MOVESET = MOVESETS.registerMoveset("twilight_form", () -> Moveset.builder()
-            .addComboAttacks(KKAnimations.DAYS_ROXAS_DUAL_AUTO1, KKAnimations.DAYS_ROXAS_DUAL_AUTO2, KKAnimations.DAYS_ROXAS_DUAL_AUTO3,
+            .addComboAttacks(twilightAttack(1), twilightAttack(2), twilightAttack(3),
                     Animations.SWORD_DUAL_DASH, Animations.SWORD_DUAL_AIR_SLASH)
             .addLivingMotionModifier(LivingMotions.BLOCK, Animations.SWORD_DUAL_GUARD)
             .addLivingMotionModifier(LivingMotions.IDLE, KKAnimations.KH2_ROXAS_DUAL_IDLE)
@@ -97,4 +97,150 @@ public class EpicRMMovesets {
             .addGuardAnimations(GuardSkill.BlockType.GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.ADVANCED_GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.GUARD_BREAK, Animations.BIPED_COMMON_NEUTRALIZED));
 
 
+    public static final DeferredMoveset FEVER_PITCH_MOVESET = MOVESETS.registerMoveset("bbs_fever_pitch", () -> Moveset.builder()
+            .addComboAttacks(CommandStyleAnimations.FEVER_PITCH_1, CommandStyleAnimations.FEVER_PITCH_2, CommandStyleAnimations.FEVER_PITCH_3, CommandStyleAnimations.FEVER_PITCH_4, CommandStyleAnimations.FEVER_PITCH_5,
+                    Animations.SWORD_DUAL_DASH, Animations.SWORD_DUAL_AIR_SLASH)
+            .addLivingMotionModifier(LivingMotions.BLOCK, Animations.SWORD_DUAL_GUARD)
+            .addLivingMotionModifier(LivingMotions.RUN, CommandStyleAnimations.VENTUS_RUN)
+            .addLivingMotionModifier(LivingMotions.WALK, CommandStyleAnimations.VENTUS_WALK)
+            .addLivingMotionModifier(LivingMotions.IDLE, CommandStyleAnimations.VENTUS_IDLE)
+            .addMountAttacks(Animations.SWORD_MOUNT_ATTACK)
+            .setPassiveSkill(KKSkills.comboExtender)
+            .addGuardAnimations(GuardSkill.BlockType.GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.ADVANCED_GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.GUARD_BREAK, Animations.BIPED_COMMON_NEUTRALIZED));
+    public static final DeferredMoveset DARK_IMPULSE_MOVESET = MOVESETS.registerMoveset("bbs_dark_impulse", () -> Moveset.builder()
+            .addComboAttacks(CommandStyleAnimations.DARK_IMPULSE_1, CommandStyleAnimations.DARK_IMPULSE_2, CommandStyleAnimations.DARK_IMPULSE_3, CommandStyleAnimations.DARK_IMPULSE_4, CommandStyleAnimations.DARK_IMPULSE_5,
+                    Animations.SWORD_DUAL_DASH, Animations.SWORD_DUAL_AIR_SLASH)
+            .addLivingMotionModifier(LivingMotions.BLOCK, Animations.SWORD_DUAL_GUARD)
+            .addLivingMotionModifier(LivingMotions.RUN, CommandStyleAnimations.TERRA_RUN)
+            .addLivingMotionModifier(LivingMotions.WALK, CommandStyleAnimations.TERRA_WALK)
+            .addLivingMotionModifier(LivingMotions.IDLE, CommandStyleAnimations.TERRA_IDLE)
+            .addMountAttacks(Animations.SWORD_MOUNT_ATTACK)
+            .setPassiveSkill(KKSkills.comboExtender)
+            .addGuardAnimations(GuardSkill.BlockType.GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.ADVANCED_GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.GUARD_BREAK, Animations.BIPED_COMMON_NEUTRALIZED));
+    public static final DeferredMoveset CRITICAL_IMPACT_MOVESET = MOVESETS.registerMoveset("bbs_critical_impact", () -> Moveset.builder()
+            .addComboAttacks(CommandStyleAnimations.CRITICAL_IMPACT_1, CommandStyleAnimations.CRITICAL_IMPACT_2, CommandStyleAnimations.CRITICAL_IMPACT_3, CommandStyleAnimations.CRITICAL_IMPACT_4,
+                    Animations.SWORD_DUAL_DASH, Animations.SWORD_DUAL_AIR_SLASH)
+            .addLivingMotionModifier(LivingMotions.BLOCK, Animations.SWORD_DUAL_GUARD)
+            .addLivingMotionModifier(LivingMotions.RUN, CommandStyleAnimations.TERRA_RUN)
+            .addLivingMotionModifier(LivingMotions.WALK, CommandStyleAnimations.TERRA_WALK)
+            .addLivingMotionModifier(LivingMotions.IDLE, CommandStyleAnimations.TERRA_IDLE)
+            .addMountAttacks(Animations.SWORD_MOUNT_ATTACK)
+            .setPassiveSkill(KKSkills.comboExtender)
+            .addGuardAnimations(GuardSkill.BlockType.GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.ADVANCED_GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.GUARD_BREAK, Animations.BIPED_COMMON_NEUTRALIZED));
+    public static final DeferredMoveset SPELLWEAVER_MOVESET = MOVESETS.registerMoveset("bbs_spellweaver", () -> Moveset.builder()
+            .addComboAttacks(CommandStyleAnimations.SPELLWEAVER_1, CommandStyleAnimations.SPELLWEAVER_2, CommandStyleAnimations.SPELLWEAVER_3, CommandStyleAnimations.SPELLWEAVER_4,
+                    Animations.SWORD_DUAL_DASH, Animations.SWORD_DUAL_AIR_SLASH)
+            .addLivingMotionModifier(LivingMotions.BLOCK, Animations.SWORD_DUAL_GUARD)
+            .addLivingMotionModifier(LivingMotions.RUN, CommandStyleAnimations.AQUA_RUN)
+            .addLivingMotionModifier(LivingMotions.WALK, CommandStyleAnimations.AQUA_WALK)
+            .addLivingMotionModifier(LivingMotions.IDLE, CommandStyleAnimations.AQUA_IDLE)
+            .addMountAttacks(Animations.SWORD_MOUNT_ATTACK)
+            .setPassiveSkill(KKSkills.comboExtender)
+            .addGuardAnimations(GuardSkill.BlockType.GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.ADVANCED_GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.GUARD_BREAK, Animations.BIPED_COMMON_NEUTRALIZED));
+    public static final DeferredMoveset DIAMOND_DUST_MOVESET = MOVESETS.registerMoveset("bbs_diamond_dust", () -> Moveset.builder()
+            .addComboAttacks(CommandStyleAnimations.DIAMOND_DUST_1, CommandStyleAnimations.DIAMOND_DUST_2, CommandStyleAnimations.DIAMOND_DUST_3, CommandStyleAnimations.DIAMOND_DUST_4,
+                    Animations.SWORD_DUAL_DASH, Animations.SWORD_DUAL_AIR_SLASH)
+            .addLivingMotionModifier(LivingMotions.BLOCK, Animations.SWORD_DUAL_GUARD)
+            .addLivingMotionModifier(LivingMotions.RUN, CommandStyleAnimations.AQUA_RUN)
+            .addLivingMotionModifier(LivingMotions.WALK, CommandStyleAnimations.AQUA_WALK)
+            .addLivingMotionModifier(LivingMotions.IDLE, CommandStyleAnimations.AQUA_IDLE)
+            .addMountAttacks(Animations.SWORD_MOUNT_ATTACK)
+            .setPassiveSkill(KKSkills.comboExtender)
+            .addGuardAnimations(GuardSkill.BlockType.GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.ADVANCED_GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.GUARD_BREAK, Animations.BIPED_COMMON_NEUTRALIZED));
+    public static final DeferredMoveset THUNDER_BOLT_MOVESET = MOVESETS.registerMoveset("bbs_thunder_bolt", () -> Moveset.builder()
+            .addComboAttacks(CommandStyleAnimations.THUNDER_BOLT_1, CommandStyleAnimations.THUNDER_BOLT_2, CommandStyleAnimations.THUNDER_BOLT_3, CommandStyleAnimations.THUNDER_BOLT_4,
+                    Animations.SWORD_DUAL_DASH, Animations.SWORD_DUAL_AIR_SLASH)
+            .addLivingMotionModifier(LivingMotions.BLOCK, Animations.SWORD_DUAL_GUARD)
+            .addLivingMotionModifier(LivingMotions.RUN, CommandStyleAnimations.VENTUS_RUN)
+            .addLivingMotionModifier(LivingMotions.WALK, CommandStyleAnimations.VENTUS_WALK)
+            .addLivingMotionModifier(LivingMotions.IDLE, CommandStyleAnimations.VENTUS_IDLE)
+            .addMountAttacks(Animations.SWORD_MOUNT_ATTACK)
+            .setPassiveSkill(KKSkills.comboExtender)
+            .addGuardAnimations(GuardSkill.BlockType.GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.ADVANCED_GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.GUARD_BREAK, Animations.BIPED_COMMON_NEUTRALIZED));
+    public static final DeferredMoveset FIRESTORM_MOVESET = MOVESETS.registerMoveset("bbs_firestorm", () -> Moveset.builder()
+            .addComboAttacks(CommandStyleAnimations.FIRESTORM_1, CommandStyleAnimations.FIRESTORM_2, CommandStyleAnimations.FIRESTORM_3, CommandStyleAnimations.FIRESTORM_4,
+                    Animations.SWORD_DUAL_DASH, Animations.SWORD_DUAL_AIR_SLASH)
+            .addLivingMotionModifier(LivingMotions.BLOCK, Animations.SWORD_DUAL_GUARD)
+            .addLivingMotionModifier(LivingMotions.RUN, CommandStyleAnimations.TERRA_RUN)
+            .addLivingMotionModifier(LivingMotions.WALK, CommandStyleAnimations.TERRA_WALK)
+            .addLivingMotionModifier(LivingMotions.IDLE, CommandStyleAnimations.TERRA_IDLE)
+            .addMountAttacks(Animations.SWORD_MOUNT_ATTACK)
+            .setPassiveSkill(KKSkills.comboExtender)
+            .addGuardAnimations(GuardSkill.BlockType.GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.ADVANCED_GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.GUARD_BREAK, Animations.BIPED_COMMON_NEUTRALIZED));
+    public static final DeferredMoveset FIRESTORM_VENTUS_MOVESET = MOVESETS.registerMoveset("bbs_firestorm_ventus", () -> Moveset.builder()
+            .addComboAttacks(CommandStyleAnimations.FIRESTORM_VENTUS_1, CommandStyleAnimations.FIRESTORM_VENTUS_2, CommandStyleAnimations.FIRESTORM_VENTUS_3, CommandStyleAnimations.FIRESTORM_VENTUS_4,
+                    Animations.SWORD_DUAL_DASH, Animations.SWORD_DUAL_AIR_SLASH)
+            .addLivingMotionModifier(LivingMotions.BLOCK, Animations.SWORD_DUAL_GUARD)
+            .addLivingMotionModifier(LivingMotions.RUN, CommandStyleAnimations.VENTUS_RUN)
+            .addLivingMotionModifier(LivingMotions.WALK, CommandStyleAnimations.VENTUS_WALK)
+            .addLivingMotionModifier(LivingMotions.IDLE, CommandStyleAnimations.VENTUS_IDLE)
+            .addMountAttacks(Animations.SWORD_MOUNT_ATTACK)
+            .setPassiveSkill(KKSkills.comboExtender)
+            .addGuardAnimations(GuardSkill.BlockType.GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.ADVANCED_GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.GUARD_BREAK, Animations.BIPED_COMMON_NEUTRALIZED));
+    public static final DeferredMoveset FIRESTORM_AQUA_MOVESET = MOVESETS.registerMoveset("bbs_firestorm_aqua", () -> Moveset.builder()
+            .addComboAttacks(CommandStyleAnimations.FIRESTORM_AQUA_1, CommandStyleAnimations.FIRESTORM_AQUA_2, CommandStyleAnimations.FIRESTORM_AQUA_3, CommandStyleAnimations.FIRESTORM_AQUA_4,
+                    Animations.SWORD_DUAL_DASH, Animations.SWORD_DUAL_AIR_SLASH)
+            .addLivingMotionModifier(LivingMotions.BLOCK, Animations.SWORD_DUAL_GUARD)
+            .addLivingMotionModifier(LivingMotions.RUN, CommandStyleAnimations.AQUA_RUN)
+            .addLivingMotionModifier(LivingMotions.WALK, CommandStyleAnimations.AQUA_WALK)
+            .addLivingMotionModifier(LivingMotions.IDLE, CommandStyleAnimations.AQUA_IDLE)
+            .addMountAttacks(Animations.SWORD_MOUNT_ATTACK)
+            .setPassiveSkill(KKSkills.comboExtender)
+            .addGuardAnimations(GuardSkill.BlockType.GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.ADVANCED_GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.GUARD_BREAK, Animations.BIPED_COMMON_NEUTRALIZED));
+    public static final DeferredMoveset DIAMOND_DUST_TERRA_MOVESET = MOVESETS.registerMoveset("bbs_diamond_dust_terra", () -> Moveset.builder()
+            .addComboAttacks(CommandStyleAnimations.DIAMOND_DUST_TERRA_1, CommandStyleAnimations.DIAMOND_DUST_TERRA_2, CommandStyleAnimations.DIAMOND_DUST_TERRA_3, CommandStyleAnimations.DIAMOND_DUST_TERRA_4,
+                    Animations.SWORD_DUAL_DASH, Animations.SWORD_DUAL_AIR_SLASH)
+            .addLivingMotionModifier(LivingMotions.BLOCK, Animations.SWORD_DUAL_GUARD)
+            .addLivingMotionModifier(LivingMotions.RUN, CommandStyleAnimations.TERRA_RUN)
+            .addLivingMotionModifier(LivingMotions.WALK, CommandStyleAnimations.TERRA_WALK)
+            .addLivingMotionModifier(LivingMotions.IDLE, CommandStyleAnimations.TERRA_IDLE)
+            .addMountAttacks(Animations.SWORD_MOUNT_ATTACK)
+            .setPassiveSkill(KKSkills.comboExtender)
+            .addGuardAnimations(GuardSkill.BlockType.GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.ADVANCED_GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.GUARD_BREAK, Animations.BIPED_COMMON_NEUTRALIZED));
+    public static final DeferredMoveset DIAMOND_DUST_VENTUS_MOVESET = MOVESETS.registerMoveset("bbs_diamond_dust_ventus", () -> Moveset.builder()
+            .addComboAttacks(CommandStyleAnimations.DIAMOND_DUST_VENTUS_1, CommandStyleAnimations.DIAMOND_DUST_VENTUS_2, CommandStyleAnimations.DIAMOND_DUST_VENTUS_3, CommandStyleAnimations.DIAMOND_DUST_VENTUS_4,
+                    Animations.SWORD_DUAL_DASH, Animations.SWORD_DUAL_AIR_SLASH)
+            .addLivingMotionModifier(LivingMotions.BLOCK, Animations.SWORD_DUAL_GUARD)
+            .addLivingMotionModifier(LivingMotions.RUN, CommandStyleAnimations.VENTUS_RUN)
+            .addLivingMotionModifier(LivingMotions.WALK, CommandStyleAnimations.VENTUS_WALK)
+            .addLivingMotionModifier(LivingMotions.IDLE, CommandStyleAnimations.VENTUS_IDLE)
+            .addMountAttacks(Animations.SWORD_MOUNT_ATTACK)
+            .setPassiveSkill(KKSkills.comboExtender)
+            .addGuardAnimations(GuardSkill.BlockType.GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.ADVANCED_GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.GUARD_BREAK, Animations.BIPED_COMMON_NEUTRALIZED));
+    public static final DeferredMoveset THUNDER_BOLT_TERRA_MOVESET = MOVESETS.registerMoveset("bbs_thunder_bolt_terra", () -> Moveset.builder()
+            .addComboAttacks(CommandStyleAnimations.THUNDER_BOLT_TERRA_1, CommandStyleAnimations.THUNDER_BOLT_TERRA_2, CommandStyleAnimations.THUNDER_BOLT_TERRA_3, CommandStyleAnimations.THUNDER_BOLT_TERRA_4,
+                    Animations.SWORD_DUAL_DASH, Animations.SWORD_DUAL_AIR_SLASH)
+            .addLivingMotionModifier(LivingMotions.BLOCK, Animations.SWORD_DUAL_GUARD)
+            .addLivingMotionModifier(LivingMotions.RUN, CommandStyleAnimations.TERRA_RUN)
+            .addLivingMotionModifier(LivingMotions.WALK, CommandStyleAnimations.TERRA_WALK)
+            .addLivingMotionModifier(LivingMotions.IDLE, CommandStyleAnimations.TERRA_IDLE)
+            .addMountAttacks(Animations.SWORD_MOUNT_ATTACK)
+            .setPassiveSkill(KKSkills.comboExtender)
+            .addGuardAnimations(GuardSkill.BlockType.GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.ADVANCED_GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.GUARD_BREAK, Animations.BIPED_COMMON_NEUTRALIZED));
+    public static final DeferredMoveset THUNDER_BOLT_AQUA_MOVESET = MOVESETS.registerMoveset("bbs_thunder_bolt_aqua", () -> Moveset.builder()
+            .addComboAttacks(CommandStyleAnimations.THUNDER_BOLT_AQUA_1, CommandStyleAnimations.THUNDER_BOLT_AQUA_2, CommandStyleAnimations.THUNDER_BOLT_AQUA_3, CommandStyleAnimations.THUNDER_BOLT_AQUA_4,
+                    Animations.SWORD_DUAL_DASH, Animations.SWORD_DUAL_AIR_SLASH)
+            .addLivingMotionModifier(LivingMotions.BLOCK, Animations.SWORD_DUAL_GUARD)
+            .addLivingMotionModifier(LivingMotions.RUN, CommandStyleAnimations.AQUA_RUN)
+            .addLivingMotionModifier(LivingMotions.WALK, CommandStyleAnimations.AQUA_WALK)
+            .addLivingMotionModifier(LivingMotions.IDLE, CommandStyleAnimations.AQUA_IDLE)
+            .addMountAttacks(Animations.SWORD_MOUNT_ATTACK)
+            .setPassiveSkill(KKSkills.comboExtender)
+            .addGuardAnimations(GuardSkill.BlockType.GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.ADVANCED_GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.GUARD_BREAK, Animations.BIPED_COMMON_NEUTRALIZED));
+
+    // Kingdom Keys 2.9.4a predates the Days-specific fields.
+    @SuppressWarnings("unchecked")
+    private static yesman.epicfight.api.animation.AnimationManager.AnimationAccessor<yesman.epicfight.api.animation.types.ComboAttackAnimation> twilightAttack(int step) {
+        for (String prefix : new String[]{"DAYS_ROXAS_DUAL_AUTO", "DUAL_ROXAS_AUTO"}) {
+            try {
+                Object value = KKAnimations.class.getField(prefix + step).get(null);
+                if (value != null) return (yesman.epicfight.api.animation.AnimationManager.AnimationAccessor<yesman.epicfight.api.animation.types.ComboAttackAnimation>) value;
+            } catch (NoSuchFieldException ignored) {
+                // Try the other supported naming scheme.
+            } catch (IllegalAccessException ex) {
+                throw new IllegalStateException(ex);
+            }
+        }
+        throw new IllegalStateException("Missing dual Roxas attack " + step);
+    }
 }

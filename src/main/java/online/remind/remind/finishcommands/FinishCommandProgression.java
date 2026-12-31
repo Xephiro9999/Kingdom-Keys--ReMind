@@ -126,7 +126,7 @@ public final class FinishCommandProgression {
         PacketHandlerRM.sendTo(new SCFinishCommandDataPacket(
                 data.getEquippedFinishCommand(),
                 data.getUnlockedFinishCommands(),
-                data.getFinishCommandProgressMap()), player);
+                data.getFinishCommandProgressMap(), data.getFinishStyle()), player);
         DIRTY.remove(player.getUUID());
     }
 

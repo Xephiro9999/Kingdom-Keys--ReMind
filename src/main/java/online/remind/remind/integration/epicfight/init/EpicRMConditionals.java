@@ -98,31 +98,17 @@ public class EpicRMConditionals {
     public static final DeferredConditional XEPHIRO_STYLE = CONDITIONALS.registerConditional("xephiro_style", () ->
             ProviderConditional.createCustom(RMStyle.XEPHIRO_SINGLE, livingEntityPatch -> styleActive(livingEntityPatch, ModFightingStylesRM.XEPHIRO), true)
     );
-    public static final DeferredConditional FIRESTORM_STYLE = CONDITIONALS.registerConditional("firestorm_style", () ->
-            ProviderConditional.createCustom(KKStyles.LIMIT_FORM, livingEntityPatch -> inForm(livingEntityPatch, ModDriveFormsRM.FIRESTORM), true));
 
-    public static final DeferredConditional DIAMOND_DUST_STYLE = CONDITIONALS.registerConditional("diamond_dust_style", () ->
-            ProviderConditional.createCustom(KKStyles.LIMIT_FORM, livingEntityPatch -> inForm(livingEntityPatch, ModDriveFormsRM.DIAMOND_DUST), true));
 
-    public static final DeferredConditional THUNDER_BOLT_STYLE =
-            CONDITIONALS.registerConditional(
-                    "thunder_bolt_style",
-                    () -> ProviderConditional.createCustom(
-                            KKStyles.LIMIT_FORM,
-                            livingEntityPatch ->
-                                    inForm(
-                                            livingEntityPatch,
-                                            ModDriveFormsRM.THUNDER_BOLT
-                                    ),
-                            true
-                    )
-            );
+
+
+
 
     public static final DeferredConditional FEVER_PITCH_STYLE =
             CONDITIONALS.registerConditional(
                     "fever_pitch_style",
                     () -> ProviderConditional.createCustom(
-                            KKStyles.LIMIT_FORM,
+                            RMStyle.FEVER_PITCH,
                             livingEntityPatch ->
                                     inForm(
                                             livingEntityPatch,
@@ -136,7 +122,7 @@ public class EpicRMConditionals {
             CONDITIONALS.registerConditional(
                     "critical_impact_style",
                     () -> ProviderConditional.createCustom(
-                            KKStyles.LIMIT_FORM,
+                            RMStyle.CRITICAL_IMPACT,
                             livingEntityPatch ->
                                     inForm(
                                             livingEntityPatch,
@@ -150,7 +136,7 @@ public class EpicRMConditionals {
             CONDITIONALS.registerConditional(
                     "spellweaver_style",
                     () -> ProviderConditional.createCustom(
-                            KKStyles.LIMIT_FORM,
+                            RMStyle.SPELLWEAVER,
                             livingEntityPatch ->
                                     inForm(
                                             livingEntityPatch,
@@ -189,4 +175,43 @@ public class EpicRMConditionals {
                     )
             );
 
+
+    public static final DeferredConditional DIAMOND_DUST_STYLE = CONDITIONALS.registerConditional("diamond_dust_style", () ->
+            ProviderConditional.createCustom(RMStyle.DIAMOND_DUST, patch -> inForm(patch, ModDriveFormsRM.DIAMOND_DUST)
+                    && online.remind.remind.finishcommands.CommandStyleFinish.variant(playerOf(patch), "diamond_dust").equals("diamond_dust"), true));
+
+    public static final DeferredConditional THUNDER_BOLT_STYLE = CONDITIONALS.registerConditional("thunder_bolt_style", () ->
+            ProviderConditional.createCustom(RMStyle.THUNDER_BOLT, patch -> inForm(patch, ModDriveFormsRM.THUNDER_BOLT)
+                    && online.remind.remind.finishcommands.CommandStyleFinish.variant(playerOf(patch), "thunder_bolt").equals("thunder_bolt"), true));
+
+    public static final DeferredConditional FIRESTORM_STYLE = CONDITIONALS.registerConditional("firestorm_style", () ->
+            ProviderConditional.createCustom(RMStyle.FIRESTORM, patch -> inForm(patch, ModDriveFormsRM.FIRESTORM)
+                    && online.remind.remind.finishcommands.CommandStyleFinish.variant(playerOf(patch), "firestorm").equals("firestorm"), true));
+
+    public static final DeferredConditional FIRESTORM_VENTUS_STYLE = CONDITIONALS.registerConditional("firestorm_ventus_style", () ->
+            ProviderConditional.createCustom(RMStyle.FIRESTORM_VENTUS, patch -> inForm(patch, ModDriveFormsRM.FIRESTORM)
+                    && online.remind.remind.finishcommands.CommandStyleFinish.variant(playerOf(patch), "firestorm").equals("firestorm_ventus"), true));
+
+    public static final DeferredConditional FIRESTORM_AQUA_STYLE = CONDITIONALS.registerConditional("firestorm_aqua_style", () ->
+            ProviderConditional.createCustom(RMStyle.FIRESTORM_AQUA, patch -> inForm(patch, ModDriveFormsRM.FIRESTORM)
+                    && online.remind.remind.finishcommands.CommandStyleFinish.variant(playerOf(patch), "firestorm").equals("firestorm_aqua"), true));
+
+    public static final DeferredConditional DIAMOND_DUST_TERRA_STYLE = CONDITIONALS.registerConditional("diamond_dust_terra_style", () ->
+            ProviderConditional.createCustom(RMStyle.DIAMOND_DUST_TERRA, patch -> inForm(patch, ModDriveFormsRM.DIAMOND_DUST)
+                    && online.remind.remind.finishcommands.CommandStyleFinish.variant(playerOf(patch), "diamond_dust").equals("diamond_dust_terra"), true));
+
+    public static final DeferredConditional DIAMOND_DUST_VENTUS_STYLE = CONDITIONALS.registerConditional("diamond_dust_ventus_style", () ->
+            ProviderConditional.createCustom(RMStyle.DIAMOND_DUST_VENTUS, patch -> inForm(patch, ModDriveFormsRM.DIAMOND_DUST)
+                    && online.remind.remind.finishcommands.CommandStyleFinish.variant(playerOf(patch), "diamond_dust").equals("diamond_dust_ventus"), true));
+
+    public static final DeferredConditional THUNDER_BOLT_TERRA_STYLE = CONDITIONALS.registerConditional("thunder_bolt_terra_style", () ->
+            ProviderConditional.createCustom(RMStyle.THUNDER_BOLT_TERRA, patch -> inForm(patch, ModDriveFormsRM.THUNDER_BOLT)
+                    && online.remind.remind.finishcommands.CommandStyleFinish.variant(playerOf(patch), "thunder_bolt").equals("thunder_bolt_terra"), true));
+
+    public static final DeferredConditional THUNDER_BOLT_AQUA_STYLE = CONDITIONALS.registerConditional("thunder_bolt_aqua_style", () ->
+            ProviderConditional.createCustom(RMStyle.THUNDER_BOLT_AQUA, patch -> inForm(patch, ModDriveFormsRM.THUNDER_BOLT)
+                    && online.remind.remind.finishcommands.CommandStyleFinish.variant(playerOf(patch), "thunder_bolt").equals("thunder_bolt_aqua"), true));
+
+    public static final DeferredConditional DARK_IMPULSE_STYLE = CONDITIONALS.registerConditional("dark_impulse_style", () ->
+            ProviderConditional.createCustom(RMStyle.DARK_IMPULSE, patch -> inForm(patch, ModDriveFormsRM.DARK_IMPULSE), true));
 }

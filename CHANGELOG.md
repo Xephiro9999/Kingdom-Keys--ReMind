@@ -36,7 +36,10 @@
 - **[ADJUST]** Chirithy now learns Auto-Life at level 50.
 - **[ADDED]** Tonberry Spawn Egg
 - **[ADDED]** Cactuar Spawn Egg
-- **[*EFM* - ADDED]** Rage Form moveset.
+- **[*EFM* - ADDED]** Rage Form moveset, including Riskcharge and Finish RC.
+- **[EFM - ADDED/ADJUST]** Rage Form's combo now gets stronger the more you've riskcharged just like in KH3.
+- **[REWORK]** Rage Form's Finish RC has been revamped! No longer just a bubble.
+- **[EFM - ADDED]** Movesets for Critical Impact, Fever Pitch, Spellweaver, Firestorm, Diamond Dust, and Thunder Bolt.
 
 ---
 
@@ -383,7 +386,7 @@ This new menu/system is accessible by going to **[Items]** -> **[Finish Commands
 
 The progression is basically the same as BBS. And so far only the Level 1 and 2 Finish Commands are functional. Experiment and see what fits you!
 
-Finish RC when using normal Finish has been reworked depending on your SoA Choice.
+Finish RC when using normal Finish has been reworked depending on your SoA Choice, but changeable later for further playstyle customization.
 
 __*Examples*__
 
@@ -398,11 +401,10 @@ __*Examples*__
 
 ---
 - Lv.1
-  - Finish (Terra), default and usable only by Guardian only.
-  - Finish (Aqua), default and usable only by Mystic only.
-  - Finish (Ventus), default and usable only by Warrior only.
-  
-  **NOTE:** *If player feedback is large enough, I will make them selectable no matter what path you pick.*
+  - Finish (Terra), Guardian Default
+  - Finish (Aqua), Mystic Default
+  - Finish (Ventus), Warrior Default
+
 ---
 - Lv.2 - All Equipable regardless of Starting Choice.
   - Rising Rock 1 
@@ -411,6 +413,8 @@ __*Examples*__
   - Gold Rush
   - Heat Slash 1
 ---
+
+***Note:*** *Others are in data but not completed, yet.*
 - Lv. 3
   - [WIP]
 

@@ -1,5 +1,6 @@
 package online.remind.remind.capabilities;
 
+import online.remind.remind.finishcommands.FinishStyle;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -361,6 +362,7 @@ public class GlobalDataRM implements INBTSerializable<CompoundTag> {
         finishCommandProgress.forEach(progressTag::putInt);
 
         storage.put("FinishCommandProgress", progressTag);
+        storage.putString("FinishStyle", finishStyle.name());
         storage.putString(
                 "EquippedFinishCommand",
                 equippedFinishCommand
@@ -585,6 +587,7 @@ public class GlobalDataRM implements INBTSerializable<CompoundTag> {
             }
         }
 
+        finishStyle = FinishStyle.read(nbt.getString("FinishStyle"));
         String savedEquipped =
                 nbt.getString("EquippedFinishCommand");
 
@@ -1450,6 +1453,15 @@ public class GlobalDataRM implements INBTSerializable<CompoundTag> {
             new java.util.HashMap<>();
 
     private String equippedFinishCommand = "finish";
+    private FinishStyle finishStyle = FinishStyle.PATH;
+
+    public FinishStyle getFinishStyle() {
+        return finishStyle;
+    }
+
+    public void setFinishStyle(FinishStyle style) {
+        finishStyle = java.util.Objects.requireNonNull(style);
+    }
 
     public boolean hasFinishCommand(String id) {
         return "finish".equals(id)

@@ -30,7 +30,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-@EventBusSubscriber(modid = KingdomKeysReMind.MODID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = KingdomKeysReMind.MODID)
 public final class AquaFinishSequenceHandler {
     private AquaFinishSequenceHandler() {}
 
@@ -38,10 +38,10 @@ public final class AquaFinishSequenceHandler {
     private static final int LOCK_AMPLIFIER = 3;
     private static final int LOCK_TICKS = 56;
     private static final int CAST_TICK = 1;
-    private static final int RELEASE_ANIMATION_TICK = 14;
-    private static final int IMPACT_TICK = 18;
-    private static final int LAST_ORB_TICK = 28;
-    private static final int END_TICK = 36;
+    private static final int RELEASE_ANIMATION_TICK = BbsFinishCues.tick(21);
+    private static final int IMPACT_TICK = BbsFinishCues.tick(27);
+    private static final int LAST_ORB_TICK = BbsFinishCues.tick(41);
+    private static final int END_TICK = BbsFinishCues.end(51);
     private static final long EFM_RECOVERY_TICKS = 12L;
     private static final int ORB_COUNT = 6;
     private static final double RADIUS = 4.5D;
@@ -113,7 +113,7 @@ public final class AquaFinishSequenceHandler {
 
         int t = ++state.tick;
         if (t == CAST_TICK) {
-            player.swing(InteractionHand.MAIN_HAND, true);
+            if (!state.efm) player.swing(InteractionHand.MAIN_HAND, true);
             if (state.efm) AquaFinishEfmBridge.playCast(player, 0);
             player.serverLevel().playSound(null, player.blockPosition(),
                     SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.75F, 1.55F);
@@ -125,11 +125,21 @@ public final class AquaFinishSequenceHandler {
         if (t >= CAST_TICK && t <= LAST_ORB_TICK) drawOrbs(player, t);
 
         if (t == RELEASE_ANIMATION_TICK) {
-            player.swing(InteractionHand.MAIN_HAND, true);
-            if (state.efm) AquaFinishEfmBridge.playCast(player, 1);
+            if (!state.efm) player.swing(InteractionHand.MAIN_HAND, true);
+            player.serverLevel().playSound(null, player.blockPosition(),
+                    SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, .55F, 1.55F);
         }
 
         if (t == IMPACT_TICK) impact(player, state);
+        if (t >= IMPACT_TICK && t <= BbsFinishCues.tick(35)) {
+            double radius = .5 + .63 * (t - IMPACT_TICK);
+            for (int i = 0; i < 36; i++) {
+                double angle = Math.PI * 2 * i / 36;
+                player.serverLevel().sendParticles(BLUE, player.getX() + Math.cos(angle) * radius,
+                        player.getY() + .35, player.getZ() + Math.sin(angle) * radius,
+                        2, .08, .08, .08, 0);
+            }
+        }
 
         if (t >= END_TICK) finish(player);
     }
@@ -137,16 +147,13 @@ public final class AquaFinishSequenceHandler {
     /** Six independent, visibly glowing particle clusters orbit and ascend. */
     private static void drawOrbs(ServerPlayer player, int tick) {
         ServerLevel level = player.serverLevel();
-        double progress = Math.min(tick, IMPACT_TICK) / (double) IMPACT_TICK;
-        double radius = 1.20D + progress * 0.55D
-                + Math.max(0, tick - IMPACT_TICK) * 0.07D;
-        double height = 0.52D + progress * 2.25D
-                + Math.max(0, tick - IMPACT_TICK) * 0.055D;
-
+        double frame = (tick - CAST_TICK) * 1.5;
+        double radius = .72 + .035 * Math.max(0,20-frame) + .19 * Math.max(0,frame-23);
+        double height = .64 + Math.clamp((frame-21)/9,0.0,1.0) * 1.85;
         for (int orb = 0; orb < ORB_COUNT; orb++) {
-            double angle = orb * (Math.PI * 2.0D / ORB_COUNT) + tick * 0.075D;
+            double angle = orb * (Math.PI * 2.0D / ORB_COUNT) + frame * .13;
             double x = player.getX() + Math.cos(angle) * radius;
-            double y = player.getY() + height + Math.sin(tick * 0.16D + orb) * 0.08D;
+            double y = player.getY() + height + Math.sin(angle * 2) * .12;
             double z = player.getZ() + Math.sin(angle) * radius;
 
             level.sendParticles(orb % 2 == 0 ? BLUE : PALE, x, y, z,
@@ -182,13 +189,6 @@ public final class AquaFinishSequenceHandler {
         level.sendParticles(ParticleTypes.END_ROD,
                 player.getX(), player.getY() + 1.4D, player.getZ(),
                 34, 1.45D, 0.75D, 1.45D, 0.06D);
-        for (int i = 0; i < 36; i++) {
-            double angle = Math.PI * 2.0D * i / 36.0D;
-            double x = player.getX() + Math.cos(angle) * 3.8D;
-            double z = player.getZ() + Math.sin(angle) * 3.8D;
-            level.sendParticles(BLUE, x, player.getY() + 0.35D, z,
-                    2, 0.15D, 0.16D, 0.15D, 0.0D);
-        }
         level.playSound(null, player.blockPosition(),
                 SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.3F, 0.82F);
         if (DEBUG) player.sendSystemMessage(Component.literal(

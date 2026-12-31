@@ -20,7 +20,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import online.kingdomkeys.kingdomkeys.damagesource.KKDamageTypes;
 import online.kingdomkeys.kingdomkeys.data.PlayerData;
 import online.kingdomkeys.kingdomkeys.entity.drops.MunnyEntity;
-import online.kingdomkeys.kingdomkeys.lib.SoAState;
+import online.remind.remind.capabilities.ModDataRM;
 import online.remind.remind.KingdomKeysReMind;
 import online.remind.remind.effect.ModMobEffectsRM;
 import online.remind.remind.handler.ScriptedAttackDamageHandler;
@@ -40,7 +40,7 @@ import java.util.UUID;
  * Epic Fight clips are purely visual.
  * Dedicated RM_ANIMATION_LOCK amplifiers: Heat Slash=7, Gold Rush=8.
  */
-@EventBusSubscriber(modid = KingdomKeysReMind.MODID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = KingdomKeysReMind.MODID)
 public final class HeatGoldFinishSequenceHandler {
     private HeatGoldFinishSequenceHandler() {}
 
@@ -51,12 +51,12 @@ public final class HeatGoldFinishSequenceHandler {
     private static final String VERSION = "V3";
     private static final long EFM_TAIL_TICKS = 14L;
     private enum Kind {
-        HEAT_SLASH(7, 50, 35), GOLD_RUSH(8, 60, 37);
-        final int amplifier, lockTicks, endTick;
-        Kind(int amplifier, int lockTicks, int endTick) {
+        HEAT_SLASH(7, 50), GOLD_RUSH(8, 60);
+        final int amplifier, lockTicks;
+        Kind(int amplifier, int lockTicks) {
             this.amplifier = amplifier;
             this.lockTicks = lockTicks;
-            this.endTick = endTick;
+
         }
     }
 
@@ -65,17 +65,17 @@ public final class HeatGoldFinishSequenceHandler {
         final ResourceKey<Level> dimension;
         final float damage;
         final boolean efm;
-        final boolean ventus;
+        final int style;
         final List<UUID> targets;
         final Vec3 startingDirection;
         int tick;
 
-        State(ServerPlayer player, LivingEntity selected, float damage, Kind kind, boolean ventus) {
+        State(ServerPlayer player, LivingEntity selected, float damage, Kind kind, int style) {
             this.kind = kind;
             this.dimension = player.level().dimension();
             this.damage = Math.max(1.0F, damage);
             this.efm = HeatGoldFinishEfmBridge.isEpicFightCombatMode(player);
-            this.ventus = ventus;
+            this.style = style;
             this.targets = findInitialTargets(player, selected, kind);
             this.startingDirection = FinishCombat.horizontal(player.getLookAngle());
         }
@@ -103,18 +103,24 @@ public final class HeatGoldFinishSequenceHandler {
     private static final Map<UUID, State> ACTIVE = new HashMap<>();
     private static final Map<UUID, Tail> TAILS = new HashMap<>();
 
+    // Resolve once on the server so a mid-command change only affects the next cast.
+    private static int style(ServerPlayer player, PlayerData data) {
+        return ModDataRM.getGlobal(player).getFinishStyle()
+                .resolve(data == null ? null : data.getChosen()).track;
+    }
+
     public static boolean startHeatSlash(ServerPlayer player, PlayerData kk,
                                          LivingEntity target, float damage) {
         return start(player, target, damage, Kind.HEAT_SLASH,
-                kk != null && kk.getChosen() == SoAState.WARRIOR);
+                style(player, kk));
     }
 
     public static boolean startGoldRush(ServerPlayer player, LivingEntity target, float damage) {
-        return start(player, target, damage, Kind.GOLD_RUSH, false);
+        return start(player, target, damage, Kind.GOLD_RUSH, style(player, PlayerData.get(player)));
     }
 
     private static boolean start(ServerPlayer player, LivingEntity selected, float damage,
-                                 Kind kind, boolean ventus) {
+                                 Kind kind, int style) {
         if (player == null || player.getServer() == null || !player.isAlive()
                 || player.isRemoved() || player.isSpectator()
                 || ACTIVE.containsKey(player.getUUID())
@@ -124,7 +130,7 @@ public final class HeatGoldFinishSequenceHandler {
             return false;
         }
 
-        State state = new State(player, selected, damage, kind, ventus);
+        State state = new State(player, selected, damage, kind, style);
         ACTIVE.put(player.getUUID(), state);
         TAILS.remove(player.getUUID());
         player.addEffect(new MobEffectInstance(ModMobEffectsRM.RM_ANIMATION_LOCK,
@@ -156,39 +162,28 @@ public final class HeatGoldFinishSequenceHandler {
         int t = ++state.tick;
         if (state.kind == Kind.HEAT_SLASH) tickHeat(player, state, t);
         else tickGold(player, state, t);
-        if (t >= state.kind.endTick) finish(player);
+        int last = (state.kind == Kind.HEAT_SLASH ? LevelTwoTracks.HEAT_LAST : LevelTwoTracks.GOLD_LAST)[state.style];
+        if (t >= BbsFinishCues.end(last)) finish(player);
     }
 
     private static void tickHeat(ServerPlayer player, State state, int t) {
-        // Two separate flame-sweep motions. Only Ventus hits during the first.
-        if (t == 1 || t == 14) {
-            player.swing(InteractionHand.MAIN_HAND, true);
-            if (state.efm) HeatGoldFinishEfmBridge.playHeatSlash(player, t == 1 ? 0 : 1);
-            else if (DEBUG) debug(player, "HEAT phase " + (t == 1 ? 1 : 2)
-                    + ": EFM=false (vanilla combat mode or EFM not detected)");
-            player.serverLevel().playSound(null, player.blockPosition(),
-                    SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 0.85F, t == 1 ? 1.18F : 0.94F);
-        }
-
-        if (t <= 26) {
-            double sweep = t * 0.44D;
-            for (int i = 0; i < 16; i++) {
-                double angle = sweep + i * (2 * Math.PI / 16);
-                double radius = 1.45D + ((t >= 14) ? 0.28D : 0.0D);
-                double x = player.getX() + Math.cos(angle) * radius;
-                double z = player.getZ() + Math.sin(angle) * radius;
-                double y = player.getY() + 0.65D + (i % 3) * 0.22D;
-                player.serverLevel().sendParticles(ParticleTypes.FLAME,
-                        x, y, z, 1, 0.03D, 0.07D, 0.03D, 0.004D);
+        int[] frames = LevelTwoTracks.HEAT_HITS[state.style];
+        if (t == 1 && state.efm) HeatGoldFinishEfmBridge.playHeatSlash(player, state.style);
+        LevelTwoTracks.flames(player, state.startingDirection, state.style, t);
+        for (int i = 0; i < frames.length; i++) {
+            if (t == BbsFinishCues.tick(frames[i]-3)) {
+                if (!state.efm) player.swing(InteractionHand.MAIN_HAND,true);
+                player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.BLAZE_SHOOT,
+                        SoundSource.PLAYERS, .85F, i==0 ? 1.18F : .94F);
             }
+            if (t == BbsFinishCues.tick(frames[i]) && (i == 1 || state.style == 1))
+                heatHit(player, state, i);
         }
-        if (t == 7 && state.ventus) heatHit(player, state, 0);
-        if (t == 21) heatHit(player, state, 1);
     }
 
     private static void heatHit(ServerPlayer player, State state, int phase) {
         // The original design makes the opening sweep visual-only for Terra/Aqua.
-        float amount = state.damage * (state.ventus ? 0.85F : 1.60F);
+        float amount = state.damage * (state.style == 1 ? 0.85F : 1.60F);
         int hits = 0;
         for (LivingEntity target : lookupTargets(player, state.targets, 6.5D)) {
             target.invulnerableTime = 0;
@@ -210,22 +205,21 @@ public final class HeatGoldFinishSequenceHandler {
     }
 
     private static void tickGold(ServerPlayer player, State state, int t) {
-        if (t == 1) {
+        int[] frames = LevelTwoTracks.GOLD_HITS[state.style];
+        if (t == 1 && state.efm) HeatGoldFinishEfmBridge.playGoldRush(player, state.style);
+        if (t == BbsFinishCues.tick(5)) {
             Vec3 direction = state.startingDirection;
-            player.setDeltaMovement(direction.x * 0.23D, 0.51D, direction.z * 0.23D);
+            player.setDeltaMovement(direction.x*.23, .36, direction.z*.23);
             player.hurtMarked = true;
-            player.resetFallDistance();
-            player.serverLevel().playSound(null, player.blockPosition(),
-                    SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.0F, 1.20F);
+            player.serverLevel().playSound(null,player.blockPosition(),SoundEvents.PLAYER_ATTACK_SWEEP,
+                    SoundSource.PLAYERS,1F,1.2F);
         }
-        if (t == 4) {
-            player.swing(InteractionHand.MAIN_HAND, true);
-            if (state.efm) HeatGoldFinishEfmBridge.playGoldRush(player);
-            else if (DEBUG) debug(player,
-                    "GOLD: EFM=false (vanilla combat mode or EFM not detected)");
+        BbsFinishCues.trail(player,state.startingDirection,LevelTwoTracks.GOLD[state.style],frames,t);
+        if (t == BbsFinishCues.tick(frames[0])) {
+            if (!state.efm) player.swing(InteractionHand.MAIN_HAND,true);
+            goldHit(player,state);
         }
-        if (t == 13) goldHit(player, state);
-        if (t < state.kind.endTick && !player.onGround()) player.resetFallDistance();
+        if (t <= BbsFinishCues.tick(frames[0]) && !player.onGround()) player.resetFallDistance();
     }
 
     private static void goldHit(ServerPlayer player, State state) {
@@ -269,9 +263,10 @@ public final class HeatGoldFinishSequenceHandler {
                         12, 0.4D, 0.5D, 0.4D, 0.05D);
             }
         }
-        Vec3 center = player.position().add(state.startingDirection.scale(1.15D));
+        Vec3 center = BbsFinishCues.tip(player, state.startingDirection, LevelTwoTracks.GOLD[state.style],
+                LevelTwoTracks.GOLD_HITS[state.style][0]);
         player.serverLevel().sendParticles(ParticleTypes.CRIT,
-                center.x, center.y + 1.0D, center.z,
+                center.x, center.y, center.z,
                 35, 0.85D, 0.5D, 0.85D, 0.09D);
         player.serverLevel().playSound(null, player.blockPosition(),
                 SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.0F, 0.9F);

@@ -15,6 +15,7 @@ import online.remind.remind.handler.InputHandlerRM;
 import online.remind.remind.network.cts.*;
 import online.remind.remind.network.stc.SCComboCommands;
 import online.remind.remind.network.stc.SCFinishCommandDataPacket;
+import online.remind.remind.network.stc.SCDarkDive;
 import online.remind.remind.network.stc.SCOrganizationPanelSyncPacket;
 import online.remind.remind.network.stc.SCSyncGlobalCapabilityToAllPacketRM;
 
@@ -54,12 +55,15 @@ public class PacketHandlerRM {
                 ClientAttackNameHandler::handle
         );
 
+        registrar.playToClient(SCDarkDive.TYPE,SCDarkDive.CODEC,SCDarkDive::handle);
         registrar.playToClient(
                 SCFinishCommandDataPacket.TYPE,
                 SCFinishCommandDataPacket.STREAM_CODEC,
                 SCFinishCommandDataPacket::handle
         );
 
+        registrar.playToServer(CSFinishStylePacket.TYPE, CSFinishStylePacket.STREAM_CODEC,
+                CSFinishStylePacket::handle);
         registrar.playToServer(
                 CSFinishCommandEquipPacket.TYPE,
                 CSFinishCommandEquipPacket.STREAM_CODEC,

@@ -16,7 +16,13 @@ public enum RMStyle implements Style {
     CRITICAL_IMPACT(false),
     SPELLWEAVER(false),
     BLOODLUST(false),
-    EX_SOLDIER(false);
+    EX_SOLDIER(false),
+    FIRESTORM_VENTUS(false),
+    FIRESTORM_AQUA(false),
+    DIAMOND_DUST_TERRA(false),
+    DIAMOND_DUST_VENTUS(false),
+    THUNDER_BOLT_TERRA(false),
+    THUNDER_BOLT_AQUA(false), DARK_IMPULSE(false);
 
     private final boolean canUseOffhand;
     private final int id;

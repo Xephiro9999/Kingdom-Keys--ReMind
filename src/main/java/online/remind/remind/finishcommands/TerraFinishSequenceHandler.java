@@ -33,32 +33,24 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-@EventBusSubscriber(modid = KingdomKeysReMind.MODID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = KingdomKeysReMind.MODID)
 public final class TerraFinishSequenceHandler {
     private TerraFinishSequenceHandler() {}
 
     // Keep these aligned with TerraFinishVanillaRender.java.
     public static final int VISUAL_LOCK_TICKS = 80;
-    public static final int FIRST_SPIN_BEGIN = 5;
-    public static final int FIRST_SPIN_END = 13;
-    public static final int SECOND_SPIN_BEGIN = 15;
-    public static final int SECOND_SPIN_END = 23;
-
-    private static final int FIRST_HIT_TICK = 9;
-    private static final int SECOND_HIT_TICK = 19;
-    private static final int JUMP_TICK = 27;
-    private static final int THIRD_HIT_TICK = 33;
-    private static final int DIVE_TICK = 37;
-    private static final int LANDING_EARLIEST = 39;
-    private static final int FALLBACK_FINISH_TICK = 56;
-    private static final int HARD_TIMEOUT_TICK = 68;
-    private static final int RECOVERY_TICKS = 7;
-
-    // Starting balance values, in order: spin, spin, aerial, overhead.
-    private static final float[] DAMAGE_MULTIPLIERS = {0.35F, 0.35F, 0.45F, 1.00F};
+    public static final int FIRST_SPIN_BEGIN = BbsFinishCues.tick(11);
+    public static final int FIRST_SPIN_END = BbsFinishCues.tick(19);
+    public static final int SECOND_SPIN_BEGIN = BbsFinishCues.tick(20);
+    public static final int SECOND_SPIN_END = BbsFinishCues.tick(28);
+    private static final int[] CONTACTS = {15, 24, 35};
+    private static final int[] AIR_CONTACTS = {15, 24};
+    private static final int[] SLAM_CONTACT = {35};
+    private static final int TAKEOFF = BbsFinishCues.tick(14);
+    private static final int DIVE = BbsFinishCues.tick(32);
+    private static final float[] DAMAGE_MULTIPLIERS = {.70F, .45F, 1.00F};
 
     // Toggle for tests: prints successful hits to the caster's chat.
-    // Turn off once the dummy consistently reports 4/4.
     private static final boolean DEBUG_HITS = false;
     // Enable temporarily if EFM is still applying extra hits after this fix.
     private static final boolean DEBUG_EFM_BLOCKS = false;
@@ -81,7 +73,7 @@ public final class TerraFinishSequenceHandler {
         }
     }
 
-    private enum Phase { GROUND, JUMP, DIVE, RECOVERY }
+
 
     private static final class State {
         final ResourceKey<Level> dimension;
@@ -89,10 +81,11 @@ public final class TerraFinishSequenceHandler {
         final Vec3 forward;
         final float damage;
         final boolean efmCombatMode;
-        Phase phase = Phase.GROUND;
+
         int tick;
-        int recoveryEnds;
-        boolean wasAirborne;
+        final TerraLanding landing = new TerraLanding();
+
+
 
         State(ServerPlayer player, LivingEntity target, float damage) {
             this.dimension = player.level().dimension();
@@ -202,88 +195,41 @@ public final class TerraFinishSequenceHandler {
 
         int t = ++state.tick;
 
-        if (t == 1) {
-            player.swing(InteractionHand.MAIN_HAND, true);
-            play(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.75F);
-        }
-
-        // Draw a single sweep following each spin's arc PER TICK. Don't spawn
-        // twelve SWEEP_ATTACK particles all at once (the old white blob).
-        // Use Epic Fight's stock motions. Damage remains scripted below.
-        if (t == FIRST_SPIN_BEGIN) TerraFinishEfmBridge.playSpinOne(player);
-        if (t == SECOND_SPIN_BEGIN) TerraFinishEfmBridge.playSpinTwo(player);
-
-        if (between(t, FIRST_SPIN_BEGIN, FIRST_SPIN_END)) {
-            drawSpinTrail(player, state, t, FIRST_SPIN_BEGIN, FIRST_SPIN_END);
-        } else if (between(t, SECOND_SPIN_BEGIN, SECOND_SPIN_END)) {
-            drawSpinTrail(player, state, t, SECOND_SPIN_BEGIN, SECOND_SPIN_END);
-        }
-
-        if (t == FIRST_HIT_TICK) hit(player, state, 0, 4.0D);
-        if (t == SECOND_HIT_TICK) hit(player, state, 1, 4.0D);
-
-        if (t == JUMP_TICK) {
-            TerraFinishEfmBridge.playRise(player);
-            state.phase = Phase.JUMP;
+        if (t == 1 && state.efmCombatMode) TerraFinishEfmBridge.playSpinOne(player);
+        if (t == TAKEOFF) {
             Vec3 dir = towardTarget(player, state);
-            setVelocity(player, dir.x * 0.12D, 0.68D, dir.z * 0.12D);
-            play(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.92F);
+            // Centre normal ground contact around the original frame 35.
+            setVelocity(player, dir.x * .12, .53, dir.z * .12);
         }
-
-        if (state.phase == Phase.JUMP || state.phase == Phase.DIVE) {
-            if (!player.onGround()) state.wasAirborne = true;
-            player.resetFallDistance();
-        }
-
-        if (t == THIRD_HIT_TICK && state.phase == Phase.JUMP) {
-            hit(player, state, 2, 5.0D);
-        }
-
-        if (t == DIVE_TICK && state.phase == Phase.JUMP) {
-            TerraFinishEfmBridge.playFall(player);
-            state.phase = Phase.DIVE;
+        if (t == DIVE && !player.onGround() && !state.landing.impacted()) {
             Vec3 dir = towardTarget(player, state);
-            setVelocity(player, dir.x * 0.16D, -0.70D, dir.z * 0.16D);
+            setVelocity(player, dir.x * .16, Math.min(-.72, player.getDeltaMovement().y), dir.z * .16);
         }
-
-        if (state.phase == Phase.DIVE) {
-            // Keep the dive moving down. Server-side player motion can otherwise
-            // be quickly overwritten by normal input/physics.
-            if (!player.onGround() && t < FALLBACK_FINISH_TICK) {
-                Vec3 dir = towardTarget(player, state);
-                setVelocity(player, dir.x * 0.12D,
-                        Math.min(-0.45D, player.getDeltaMovement().y),
-                        dir.z * 0.12D);
-            }
-
-            // Only ONE fourth hit. Prefer the landing moment; never allow
-            // a failed onGround check to silently omit the finishing hit.
-            if (t >= LANDING_EARLIEST &&
-                    ((state.wasAirborne && player.onGround())
-                            || t >= FALLBACK_FINISH_TICK)) {
-                hit(player, state, 3, 5.0D);
-                state.phase = Phase.RECOVERY;
-                state.recoveryEnds = t + RECOVERY_TICKS;
+        if (!state.landing.impacted() && t <= BbsFinishCues.tick(35)) player.resetFallDistance();
+        if (t <= BbsFinishCues.tick(27)) {
+            BbsFinishCues.trail(player, state.forward, BbsFinishCues.TERRA, AIR_CONTACTS, t);
+            for (int i = 0; i < AIR_CONTACTS.length; i++) {
+                if (t == BbsFinishCues.tick(AIR_CONTACTS[i])) hit(player, state, i, i == 0 ? 4 : 5);
             }
         }
-
-        if (state.phase == Phase.RECOVERY && t >= state.recoveryEnds) {
-            finish(player);
-        } else if (t >= HARD_TIMEOUT_TICK) {
-            cancel(player);
+        if (t <= TAKEOFF) return;
+        switch (state.landing.update(t, player.onGround())) {
+            case IMPACT -> {
+                if (state.efmCombatMode) TerraFinishEfmBridge.playImpact(player);
+                BbsFinishCues.trail(player, state.forward, BbsFinishCues.TERRA, SLAM_CONTACT, BbsFinishCues.tick(35));
+                hit(player, state, 2, 5.0D);
+            }
+            case WAIT -> {
+                if (t >= DIVE && t < BbsFinishCues.tick(35))
+                    BbsFinishCues.trail(player, state.forward, BbsFinishCues.TERRA, SLAM_CONTACT, t);
+            }
+            case FINISH -> finish(player);
+            case CANCEL -> cancel(player);
         }
-    }
-
-    private static boolean between(int t, int start, int end) {
-        return t >= start && t <= end;
     }
 
     private static void hit(ServerPlayer player, State state, int hitIndex, double radius) {
-        if (hitIndex == 3) TerraFinishEfmBridge.playImpact(player);
-        player.swing(InteractionHand.MAIN_HAND, true);
-
-        // The SAME original target remains eligible for all four hit windows,
-        // even if the player jumps or the target moves slightly during the combo.
+        if (!state.efmCombatMode) player.swing(InteractionHand.MAIN_HAND, true);
         List<LivingEntity> targets = new ArrayList<>();
         LivingEntity lockedTarget = locked(player, state);
         if (FinishCombat.canHit(player, lockedTarget, 10.0D)) targets.add(lockedTarget);
@@ -305,50 +251,27 @@ public final class TerraFinishSequenceHandler {
             successful++;
 
             // Don't fling a target out of the follow-up strikes.
-            if (hitIndex == 3) {
+            if (hitIndex == 2) {
                 Vec3 away = FinishCombat.horizontal(target.position().subtract(player.position()), state.forward);
                 target.push(away.x * 0.60D, 0.32D, away.z * 0.60D);
                 target.hurtMarked = true;
             }
         }
 
-        if (hitIndex < 2) {
-            play(player, SoundEvents.PLAYER_ATTACK_SWEEP, hitIndex == 0 ? 0.94F : 1.12F);
-        } else {
-            drawOverhead(player, state, hitIndex == 3);
-            play(player, hitIndex == 3 ? SoundEvents.PLAYER_ATTACK_STRONG
-                    : SoundEvents.PLAYER_ATTACK_CRIT, hitIndex == 3 ? 0.72F : 1.02F);
-        }
+        Vec3 tip = BbsFinishCues.tip(player, state.forward, BbsFinishCues.TERRA, CONTACTS[hitIndex]);
+        boolean slam = hitIndex == 2;
+        player.serverLevel().sendParticles(ParticleTypes.CRIT, tip.x, tip.y, tip.z,
+                slam ? 20 : 8, .23, .18, .23, .05);
+        if (slam) player.serverLevel().sendParticles(ParticleTypes.POOF, tip.x, tip.y, tip.z,
+                12, .5, .1, .5, .025);
+        play(player, slam ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_SWEEP,
+                slam ? .72F : .94F + .18F * hitIndex);
 
         if (DEBUG_HITS) {
             player.sendSystemMessage(Component.literal(
                     "[Terra Finish] Hit " + (hitIndex + 1) + ": "
                             + successful + " connected / " + targets.size() + " targets"));
         }
-    }
-
-    private static void drawSpinTrail(ServerPlayer player, State state,
-                                      int tick, int begin, int end) {
-        double progress = (double)(tick - begin) / Math.max(1, end - begin);
-        double angle = progress * Math.PI * 2.0D;
-        Vec3 right = new Vec3(-state.forward.z, 0.0D, state.forward.x);
-        Vec3 offset = state.forward.scale(Math.cos(angle) * 1.45D)
-                .add(right.scale(Math.sin(angle) * 1.45D));
-        Vec3 p = player.position().add(offset).add(0, 1.12D, 0);
-        player.serverLevel().sendParticles(ParticleTypes.SWEEP_ATTACK,
-                p.x, p.y, p.z, 1, 0.02D, 0.02D, 0.02D, 0.0D);
-    }
-
-    private static void drawOverhead(ServerPlayer player, State state, boolean finishing) {
-        Vec3 p = player.position().add(towardTarget(player, state).scale(1.45D))
-                .add(0, finishing ? 0.9D : 1.5D, 0);
-        player.serverLevel().sendParticles(ParticleTypes.SWEEP_ATTACK,
-                p.x, p.y, p.z, 1, 0.05D, 0.08D, 0.05D, 0);
-        player.serverLevel().sendParticles(ParticleTypes.CRIT,
-                p.x, p.y, p.z, finishing ? 12 : 5, 0.35D, 0.35D, 0.35D, 0.03D);
-        if (finishing) player.serverLevel().sendParticles(ParticleTypes.POOF,
-                p.x, player.getY() + 0.10D, p.z,
-                8, 0.45D, 0.1D, 0.45D, 0.025D);
     }
 
     private static LivingEntity locked(ServerPlayer player, State state) {

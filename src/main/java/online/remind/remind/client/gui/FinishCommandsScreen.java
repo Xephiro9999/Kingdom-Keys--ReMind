@@ -1,5 +1,6 @@
 package online.remind.remind.client.gui;
 
+import online.remind.remind.finishcommands.FinishStyle;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -15,6 +16,8 @@ import online.remind.remind.capabilities.GlobalDataRM;
 import online.remind.remind.capabilities.ModDataRM;
 import online.remind.remind.network.PacketHandlerRM;
 import online.remind.remind.network.cts.CSFinishCommandEquipPacket;
+import online.remind.remind.network.cts.CSFinishStylePacket;
+import online.kingdomkeys.kingdomkeys.data.PlayerData;
 
 import java.awt.Color;
 import java.util.ArrayList;
@@ -125,7 +128,8 @@ public class FinishCommandsScreen extends MenuBackground {
         int usableHeight = Math.max(20,
                 viewBottom - top - NODE_HEIGHT - 10);
 
-        return top + (int) (entry.rowPosition() * usableHeight);
+        int y = top + (int) (entry.rowPosition() * usableHeight);
+        return "finish".equals(entry.id()) ? Math.min(y, viewBottom - NODE_HEIGHT - 43) : y;
     }
 
     private void setScroll(int amount) {
@@ -179,6 +183,7 @@ public class FinishCommandsScreen extends MenuBackground {
         renderColumns(gui);
         renderConnections(gui);
         renderNodes(gui, mouseX, mouseY);
+        renderStyles(gui, mouseX, mouseY);
 
         gui.disableScissor();
 
@@ -315,7 +320,8 @@ public class FinishCommandsScreen extends MenuBackground {
 
             gui.drawString(
                     font,
-                    unlocked ? entry.name() : "???",
+                    "finish".equals(entry.id()) ? "Finish - " + activeStyle(data).label
+                            : unlocked ? entry.name() : "???",
                     x + 8, y + 7,
                     0xFFFFFFFF,
                     false
@@ -426,7 +432,12 @@ public class FinishCommandsScreen extends MenuBackground {
 
         gui.drawWordWrap(
                 font,
-                Component.literal(selected.description()),
+                Component.literal(switch (selected.id()) {
+                    case "finish" -> "Path uses your start. 1-3 change style.";
+                    case "heat_slash_1", "gold_rush" -> width < 420 ? "Style - " + activeStyle(data).label + ". Change under Finish."
+                            : "Style - " + activeStyle(data).label + ". " + selected.description();
+                    default -> selected.description();
+                }),
                 left + 8,
                 top + 20,
                 right - left - 16,
@@ -449,6 +460,54 @@ public class FinishCommandsScreen extends MenuBackground {
         );
     }
 
+    private static final FinishStyle[] STYLES = {
+            FinishStyle.PATH, FinishStyle.TERRA, FinishStyle.VENTUS, FinishStyle.AQUA
+    };
+
+    private FinishStyle activeStyle(GlobalDataRM data) {
+        var player = Minecraft.getInstance().player;
+        var kk = player == null ? null : PlayerData.get(player);
+        return data.getFinishStyle().resolve(kk == null ? null : kk.getChosen());
+    }
+
+    private int styleX(FinishCommandDefinition entry, int index) {
+        return nodeX(entry) + (index % 2) * ((columnWidth + 2) / 2);
+    }
+
+    private int styleY(FinishCommandDefinition entry, int index) {
+        return nodeY(entry) + NODE_HEIGHT + 3 + (index / 2) * 17;
+    }
+
+    private boolean overStyle(FinishCommandDefinition entry, int index, double mx, double my) {
+        int x = styleX(entry, index), y = styleY(entry, index);
+        return mx >= Math.max(viewLeft, x) && mx < Math.min(viewRight, x + (columnWidth - 2) / 2)
+                && my >= Math.max(viewTop, y) && my < Math.min(viewBottom, y + 15);
+    }
+
+    private void renderStyles(GuiGraphics gui, int mx, int my) {
+        var data = getPlayerFinishData();
+        var entry = getEntry("finish");
+        if (entry == null || data == null) return;
+        int w = (columnWidth - 2) / 2;
+        for (int i = 0; i < STYLES.length; i++) {
+            int x = styleX(entry, i), y = styleY(entry, i);
+            boolean chosen = data.getFinishStyle() == STYLES[i];
+            boolean hovered = overStyle(entry, i, mx, my);
+            gui.fill(x, y, x + w, y + 15, chosen ? 0xFF164880 : hovered ? 0xFF24548A : 0xFF14213C);
+            gui.fill(x, y + 13, x + w, y + 15,
+                    chosen ? 0xFFFFFF55 : hovered ? 0xFF64DCFF : 0xFF365681);
+            String text = i + " " + STYLES[i].label;
+            gui.drawString(font, text, x + (w - font.width(text)) / 2, y + 3,
+                    chosen ? 0xFFFFFF55 : 0xFFFFFFFF, false);
+        }
+    }
+
+    private void chooseStyle(int index) {
+        selectedId = "finish";
+        ensureVisible(getEntry(selectedId));
+        PacketHandlerRM.sendToServer(new CSFinishStylePacket(STYLES[index].name()));
+    }
+
     private boolean insideNode(
             FinishCommandDefinition entry, double mouseX, double mouseY
     ) {
@@ -466,6 +525,15 @@ public class FinishCommandsScreen extends MenuBackground {
             double mouseX, double mouseY, int button
     ) {
         if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            var base = getEntry("finish");
+            if (base != null) {
+                for (int i = 0; i < STYLES.length; i++) {
+                    if (overStyle(base, i, mouseX, mouseY)) {
+                        chooseStyle(i);
+                        return true;
+                    }
+                }
+            }
             for (FinishCommandDefinition entry : entries) {
                 if (insideNode(entry, mouseX, mouseY)) {
                     selectedId = entry.id();
@@ -556,6 +624,10 @@ public class FinishCommandsScreen extends MenuBackground {
     public boolean keyPressed(
             int keyCode, int scanCode, int modifiers
     ) {
+        if (keyCode >= GLFW.GLFW_KEY_0 && keyCode <= GLFW.GLFW_KEY_3 && modifiers == 0) {
+            chooseStyle(keyCode - GLFW.GLFW_KEY_0);
+            return true;
+        }
         switch (keyCode) {
             case GLFW.GLFW_KEY_A -> {
                 setScroll(scrollX - 60);

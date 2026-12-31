@@ -21,13 +21,6 @@ public final class LevelTwoFinishEfmBridge {
         }
     }
 
-    /** Called on the physical client and server; safe with optional Epic Fight. */
-    public static void prepareStationaryAirFlair() {
-        if (KingdomKeysReMind.efmLoaded) {
-            LevelTwoFinishEpicFightAnimations.prepareStationaryAirFlair();
-        }
-    }
-
     public static void playAirFlair(ServerPlayer player) {
         if (isEpicFightCombatMode(player)) {
             LevelTwoFinishEpicFightAnimations.playAirFlair(player);

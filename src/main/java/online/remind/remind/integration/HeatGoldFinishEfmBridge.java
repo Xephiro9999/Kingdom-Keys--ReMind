@@ -15,13 +15,13 @@ public final class HeatGoldFinishEfmBridge {
                 && RMEpicFightAnimationHelper.isEpicFightMode(player);
     }
 
-    public static void playHeatSlash(ServerPlayer player, int phase) {
+    public static void playHeatSlash(ServerPlayer player, int style) {
         if (isEpicFightCombatMode(player))
-            HeatGoldFinishEpicFightAnimations.playHeatSlash(player, phase);
+            HeatGoldFinishEpicFightAnimations.playHeatSlash(player, style);
     }
 
-    public static void playGoldRush(ServerPlayer player) {
+    public static void playGoldRush(ServerPlayer player, int style) {
         if (isEpicFightCombatMode(player))
-            HeatGoldFinishEpicFightAnimations.playGoldRush(player);
+            HeatGoldFinishEpicFightAnimations.playGoldRush(player, style);
     }
 }

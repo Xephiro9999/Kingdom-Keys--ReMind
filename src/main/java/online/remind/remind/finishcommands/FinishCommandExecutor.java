@@ -1,31 +1,16 @@
 package online.remind.remind.finishcommands;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 
 import online.kingdomkeys.kingdomkeys.data.PlayerData;
-import online.kingdomkeys.kingdomkeys.data.WorldData;
-import online.kingdomkeys.kingdomkeys.lib.Party;
-import online.kingdomkeys.kingdomkeys.lib.SoAState;
 import online.remind.remind.capabilities.GlobalDataRM;
 import online.remind.remind.capabilities.ModDataRM;
 
-import java.util.List;
 
-/**
- * The shared LV1 "finish" command varies by chosen starting path:
- * WARRIOR -> Ventus: flurry of fast attacks
- * GUARDIAN -> Terra: powerful jumping attack
- * MYSTIC -> Aqua: rising magical orbs and enemy launch
- */
-
+/** Level 1 is one shared command with a per-player style. */
 public final class FinishCommandExecutor {
     private FinishCommandExecutor() {}
 
@@ -72,57 +57,13 @@ public final class FinishCommandExecutor {
     private static boolean executeLevelOneFinish(
             ServerPlayer player, PlayerData kk, LivingEntity selectedTarget, float damage
     ) {
-        var choice = kk.getChosen();
-        if (choice == SoAState.WARRIOR) {
-            return VentusFinishSequenceHandler.start(player, selectedTarget, damage);
-        }
-        if (choice == SoAState.GUARDIAN) {
-            return TerraFinishSequenceHandler.start(player, selectedTarget, damage);
-        }
-        if (choice == SoAState.MYSTIC) {
-            return AquaFinishSequenceHandler.start(player, selectedTarget, damage);
-        }
-
-        radialStrike(player, damage, 3.0, 0.0, ParticleTypes.CRIT, SoundEvents.PLAYER_ATTACK_CRIT);
-        return true;
-    }
-
-    private static void radialStrike(
-            ServerPlayer player, float damage, double radius, double knockUp,
-            ParticleOptions particle, SoundEvent sound) {
-        for (LivingEntity target : validTargets(player, radius)) {
-            if (!target.hurt(target.damageSources().playerAttack(player),
-                    damage)) continue;
-            if (knockUp > 0) {
-                target.push(0, knockUp, 0);
-                target.hurtMarked = true;
-            }
-        }
-
-        player.serverLevel().sendParticles(particle,
-                player.getX(), player.getY() + 1, player.getZ(),
-                55, radius * 0.5, 0.8, radius * 0.5, 0.1);
-        play(player, sound, 1f);
-    }
-
-    private static void play(ServerPlayer player, SoundEvent sound, float pitch) {
-        player.serverLevel().playSound(null, player.blockPosition(),
-                sound, SoundSource.PLAYERS, 1f, pitch);
-    }
-
-    private static List<LivingEntity> validTargets(
-            ServerPlayer player, double radius) {
-        Party party = WorldData.get(player.getServer())
-                .getPartyFromMember(player.getUUID());
-
-        return player.level().getEntitiesOfClass(
-                LivingEntity.class,
-                player.getBoundingBox().inflate(radius),
-                target -> target != player && target.isAlive()
-                        && (party == null
-                        || party.getMember(target.getUUID()) == null
-                        || party.getFriendlyFire())
-        );
+        FinishStyle style = ModDataRM.getGlobal(player).getFinishStyle().resolve(kk.getChosen());
+        return switch (style) {
+            case VENTUS -> VentusFinishSequenceHandler.start(player, selectedTarget, damage);
+            case AQUA -> AquaFinishSequenceHandler.start(player, selectedTarget, damage);
+            case TERRA -> TerraFinishSequenceHandler.start(player, selectedTarget, damage);
+            case PATH -> throw new IllegalStateException("Unresolved finish style");
+        };
     }
 
     public static boolean isImplemented(String id) {
