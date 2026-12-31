@@ -36,6 +36,7 @@
 - **[ADJUST]** Chirithy now learns Auto-Life at level 50.
 - **[ADDED]** Tonberry Spawn Egg
 - **[ADDED]** Cactuar Spawn Egg
+- **[*EFM* - ADDED]** Rage Form moveset.
 
 ---
 

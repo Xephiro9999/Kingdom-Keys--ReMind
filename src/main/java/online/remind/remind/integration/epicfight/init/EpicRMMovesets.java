@@ -40,7 +40,7 @@ public class EpicRMMovesets {
 
 
     public static final DeferredMoveset TWILIGHT_FORM_MOVESET = MOVESETS.registerMoveset("twilight_form", () -> Moveset.builder()
-            .addComboAttacks(KKAnimations.DUAL_ROXAS_AUTO1, KKAnimations.DUAL_ROXAS_AUTO2, KKAnimations.DUAL_ROXAS_AUTO3,
+            .addComboAttacks(KKAnimations.DAYS_ROXAS_DUAL_AUTO1, KKAnimations.DAYS_ROXAS_DUAL_AUTO2, KKAnimations.DAYS_ROXAS_DUAL_AUTO3,
                     Animations.SWORD_DUAL_DASH, Animations.SWORD_DUAL_AIR_SLASH)
             .addLivingMotionModifier(LivingMotions.BLOCK, Animations.SWORD_DUAL_GUARD)
             .addLivingMotionModifier(LivingMotions.IDLE, KKAnimations.KH2_ROXAS_DUAL_IDLE)
