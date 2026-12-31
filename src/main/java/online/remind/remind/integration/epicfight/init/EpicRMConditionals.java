@@ -27,6 +27,13 @@ public class EpicRMConditionals {
         return stack.getItem() instanceof KeybladeItem || stack.getItem() instanceof IOrgWeapon;
     }
 
+    static boolean rageActive(LivingEntityPatch<?> patch) {
+        Player p = playerOf(patch);
+        if (p == null || !(p.getMainHandItem().isEmpty() || p.getMainHandItem().getItem() instanceof KeybladeItem)) return false;
+        PlayerData d = PlayerData.get(p);
+        return d != null && d.isFormActive(ModDriveFormsRM.RAGE);
+    }
+
     private static boolean armed(Player player) {
         return isWeapon(player.getMainHandItem()) || isWeapon(player.getOffhandItem());
     }
@@ -85,7 +92,7 @@ public class EpicRMConditionals {
             ProviderConditional.createCustom(RMStyle.DARK_FORM, livingEntityPatch -> inForm(livingEntityPatch, ModDriveFormsRM.DARK), true)
     );
     public static final DeferredConditional RAGE_FORM_STYLE = CONDITIONALS.registerConditional("rage_form_style", () ->
-            ProviderConditional.createCustom(RMStyle.RAGE_FORM, livingEntityPatch -> inForm(livingEntityPatch, ModDriveFormsRM.RAGE), true)
+            ProviderConditional.createCustom(RMStyle.RAGE_FORM, EpicRMConditionals::rageActive, true)
     );
 
     public static final DeferredConditional XEPHIRO_STYLE = CONDITIONALS.registerConditional("xephiro_style", () ->

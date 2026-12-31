@@ -38,6 +38,7 @@ final class GunbladeAnimations {
 
     static void register(AnimationManager.AnimationRegistryEvent event) {
         event.newBuilder(KingdomKeysReMind.MODID, builder -> {
+            RageAnimations.register(builder);
             RENZOKUKEN = builder.nextAccessor("biped/gunblade/renzokuken", GunbladeAnimations::burst);
             LION_HEART = builder.nextAccessor("biped/gunblade/lion_heart_finish", GunbladeAnimations::burst);
             GunbreakerFinish.motion = new GunbreakerFinish.Motion() {

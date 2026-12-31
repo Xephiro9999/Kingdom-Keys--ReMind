@@ -29,14 +29,14 @@ public class RiskchargeReaction extends ReactionCommand {
 
     @Override
     public void onUse(Player player, LivingEntity livingEntity, LivingEntity livingEntity1) {
-        if(conditionsToAppear(player,player)){
+        if (player instanceof ServerPlayer server && conditionsToAppear(player,player)) {
             PlayerData playerData = PlayerData.get(player);
             GlobalDataRM globalData = ModDataRM.getGlobal(player);
             HeartEntity heart = new HeartEntity(player.level());
 
             player.level().playSound(null, player.position().x(),player.position().y(),player.position().z(), ModSoundsRM.RISKCHARGE.get(), SoundSource.PLAYERS, 1F, 1F);
-            player.level().addFreshEntity(heart);
             heart.setPos(player.getX(),player.getY() + 1,player.getZ());
+            player.level().addFreshEntity(heart);
             player.setHealth(player.getHealth()/2);
             globalData.setRCCooldownTicks(25);
             player.invulnerableTime = 2;
@@ -44,7 +44,10 @@ public class RiskchargeReaction extends ReactionCommand {
             playerData.addFP(50);
             globalData.setRiskchargeCount(globalData.getRiskchargeCount()+1);
             PacketHandlerRM.syncGlobalToAllAround(player, globalData);
-            PacketHandler.sendTo(new SCSyncPlayerData(player), (ServerPlayer) player);
+            PacketHandler.sendTo(new SCSyncPlayerData(player), server);
+            if (net.neoforged.fml.ModList.get().isLoaded("epicfight")) {
+                online.remind.remind.integration.epicfight.init.EpicFightIntegrationRM.playRiskcharge(server);
+            }
         }
     }
 

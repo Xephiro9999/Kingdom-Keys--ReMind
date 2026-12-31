@@ -15,6 +15,18 @@ import yesman.epicfight.world.capabilities.item.CapabilityItem;
 public class EpicRMMovesets {
     public static final MovesetRegister MOVESETS = MovesetRegister.create(KingdomKeysReMind.MODID);
 
+    public static final DeferredMoveset RAGE_FORM_MOVESET = MOVESETS.registerMoveset("rage_form", () -> Moveset.builder()
+            .addComboAttacks(RageAnimations.A1, RageAnimations.A2, RageAnimations.A3, RageAnimations.A4,
+                    RageAnimations.F3, RageAnimations.A1, RageAnimations.AIR1)
+            .addLivingMotionModifier(LivingMotions.IDLE, RageAnimations.IDLE)
+            .addLivingMotionModifier(LivingMotions.WALK, RageAnimations.WALK)
+            .addLivingMotionModifier(LivingMotions.RUN, RageAnimations.RUN)
+            .addLivingMotionModifier(LivingMotions.BLOCK, Animations.SWORD_DUAL_GUARD)
+            .addMountAttacks(Animations.SWORD_MOUNT_ATTACK)
+            .addGuardAnimations(GuardSkill.BlockType.GUARD, Animations.SWORD_DUAL_GUARD_HIT)
+            .addGuardAnimations(GuardSkill.BlockType.ADVANCED_GUARD, Animations.SWORD_DUAL_GUARD_HIT)
+            .addGuardAnimations(GuardSkill.BlockType.GUARD_BREAK, Animations.BIPED_COMMON_NEUTRALIZED));
+
     public static final DeferredMoveset GUNBLADE = MOVESETS.registerMoveset("gunblade", () -> Moveset.builder()
             .addComboAttacks(GunbladeAnimations.AUTO1, GunbladeAnimations.AUTO2, GunbladeAnimations.AUTO3,
                     GunbladeAnimations.FINISHER, Animations.SWORD_DASH, GunbladeAnimations.BEAT_FANG)

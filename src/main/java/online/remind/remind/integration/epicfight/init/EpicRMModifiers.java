@@ -18,12 +18,15 @@ public class EpicRMModifiers {
     public static final DeferredModifier FIST_MODIFIER = WEAPON_MODIFIERS.registerModifier("fist",
             () -> WeaponModifier.builder()
                     .target(EpicFightItemCapabilityPresets.FIST)
-                    .addMovesetModifier(RMStyle.RAGE_FORM, KKMoveSets.ANTI_FORM_MOVESET)
+                    .addMovesetModifier(RMStyle.RAGE_FORM, EpicRMMovesets.RAGE_FORM_MOVESET)
+                    .addConditionalModifier(EpicRMConditionals.RAGE_FORM_STYLE)
                     .addConditionalModifier(KKProviderConditionals.ANTI_FORM_STYLE)
     );
     public static final DeferredModifier KEYBLADE_MODIFIER = WEAPON_MODIFIERS.registerModifier("kk_keyblade",
             () -> WeaponModifier.builder()
                     .target(EpicKKWeapons.KEYBLADE)
+                    .addMovesetModifier(RMStyle.RAGE_FORM, EpicRMMovesets.RAGE_FORM_MOVESET)
+                    .addConditionalModifier(EpicRMConditionals.RAGE_FORM_STYLE)
                     .addMovesetModifier(RMStyle.TWILIGHT_FORM, EpicRMMovesets.TWILIGHT_FORM_MOVESET)
                     .addConditionalModifier(EpicRMConditionals.TWILIGHT_FORM_STYLE)
                     .addMovesetModifier(RMStyle.DARK_FORM, EpicRMMovesets.DARK_FORM_MOVESET)
