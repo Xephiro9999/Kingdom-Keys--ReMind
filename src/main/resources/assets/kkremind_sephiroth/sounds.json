@@ -1,0 +1,108 @@
+{
+  "at00": {
+    "sounds": [
+      "kkremind_sephiroth:at00"
+    ]
+  },
+  "at02": {
+    "sounds": [
+      "kkremind_sephiroth:at02"
+    ]
+  },
+  "at03": {
+    "sounds": [
+      "kkremind_sephiroth:at03"
+    ]
+  },
+  "at04": {
+    "sounds": [
+      "kkremind_sephiroth:at04"
+    ]
+  },
+  "at05": {
+    "sounds": [
+      "kkremind_sephiroth:at05"
+    ]
+  },
+  "at07": {
+    "sounds": [
+      "kkremind_sephiroth:at07"
+    ]
+  },
+  "at10": {
+    "sounds": [
+      "kkremind_sephiroth:at10"
+    ]
+  },
+  "at12": {
+    "sounds": [
+      "kkremind_sephiroth:at12"
+    ]
+  },
+  "at13": {
+    "sounds": [
+      "kkremind_sephiroth:at13"
+    ]
+  },
+  "da00": {
+    "sounds": [
+      "kkremind_sephiroth:da00"
+    ]
+  },
+  "da01": {
+    "sounds": [
+      "kkremind_sephiroth:da01"
+    ]
+  },
+  "da04": {
+    "sounds": [
+      "kkremind_sephiroth:da04"
+    ]
+  },
+  "da05": {
+    "sounds": [
+      "kkremind_sephiroth:da05"
+    ]
+  },
+  "da07": {
+    "sounds": [
+      "kkremind_sephiroth:da07"
+    ]
+  },
+  "ex02": {
+    "sounds": [
+      "kkremind_sephiroth:ex02"
+    ]
+  },
+  "ex05": {
+    "sounds": [
+      "kkremind_sephiroth:ex05"
+    ]
+  },
+  "ex06": {
+    "sounds": [
+      "kkremind_sephiroth:ex06"
+    ]
+  },
+  "ex07": {
+    "sounds": [
+      "kkremind_sephiroth:ex07"
+    ]
+  },
+  "melee": {
+    "sounds": [
+      "kkremind_sephiroth:at00",
+      "kkremind_sephiroth:at02",
+      "kkremind_sephiroth:at03",
+      "kkremind_sephiroth:at04"
+    ]
+  },
+  "hurt": {
+    "sounds": [
+      "kkremind_sephiroth:da00",
+      "kkremind_sephiroth:da01",
+      "kkremind_sephiroth:da04",
+      "kkremind_sephiroth:da05"
+    ]
+  }
+}

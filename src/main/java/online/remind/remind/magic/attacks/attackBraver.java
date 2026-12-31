@@ -28,11 +28,15 @@ public class attackBraver extends Magic {
             return;
         }
 
-        if (!(caster instanceof ServerPlayer serverPlayer)) {
+
+
+        if (!(caster instanceof ServerPlayer serverPlayer)) return;
+        PlayerData playerData = PlayerData.get(serverPlayer);
+        if (!BraverSequenceHandler.canStart(serverPlayer,lockOnEntity,true)) {
+            playerData.addMP(getMagicData().getCost());
+            playerData.setMagicCooldownTicks(0);
             return;
         }
-
-        PlayerData playerData = PlayerData.get((Player) caster);
         if (playerData.getFocus() < 20){
             player.sendSystemMessage(Component.literal("Not enough Focus!"));
             playerData.addMP(getMagicData().getCost());
@@ -54,7 +58,7 @@ public class attackBraver extends Magic {
 
         dmg *= fullMPBlastMult;
 
-        FF7AttackHud.show((ServerPlayer) player, "Braver");
+        FF7AttackHud.show(serverPlayer, "Braver");
         BraverSequenceHandler.start(
                 serverPlayer,
                 lockOnEntity,

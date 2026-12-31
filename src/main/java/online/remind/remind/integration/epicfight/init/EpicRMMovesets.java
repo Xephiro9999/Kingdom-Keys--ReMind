@@ -107,6 +107,19 @@ public class EpicRMMovesets {
             .addMountAttacks(Animations.SWORD_MOUNT_ATTACK)
             .setPassiveSkill(KKSkills.comboExtender)
             .addGuardAnimations(GuardSkill.BlockType.GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.ADVANCED_GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.GUARD_BREAK, Animations.BIPED_COMMON_NEUTRALIZED));
+    public static final DeferredMoveset EX_SOLDIER_MOVESET = MOVESETS.registerMoveset("ex_soldier", () -> Moveset.builder()
+            .addComboAttacks(CommandStyleAnimations.EX_CLEAVE, CommandStyleAnimations.EX_RETURN,
+                    CommandStyleAnimations.EX_CRUSH, CommandStyleAnimations.EX_SPRINT, CommandStyleAnimations.EX_AIR)
+            .addLivingMotionModifier(LivingMotions.BLOCK, Animations.GREATSWORD_GUARD)
+            .addLivingMotionModifier(LivingMotions.RUN, CommandStyleAnimations.EX_RUN)
+            .addLivingMotionModifier(LivingMotions.WALK, CommandStyleAnimations.EX_WALK)
+            .addLivingMotionModifier(LivingMotions.IDLE, CommandStyleAnimations.EX_IDLE)
+            .addMountAttacks(Animations.SWORD_MOUNT_ATTACK)
+            .setPassiveSkill(KKSkills.comboExtender)
+            .addGuardAnimations(GuardSkill.BlockType.GUARD, Animations.GREATSWORD_GUARD_HIT)
+            .addGuardAnimations(GuardSkill.BlockType.ADVANCED_GUARD, Animations.GREATSWORD_GUARD_HIT)
+            .addGuardAnimations(GuardSkill.BlockType.GUARD_BREAK, Animations.GREATSWORD_GUARD_BREAK));
+
     public static final DeferredMoveset DARK_IMPULSE_MOVESET = MOVESETS.registerMoveset("bbs_dark_impulse", () -> Moveset.builder()
             .addComboAttacks(CommandStyleAnimations.DARK_IMPULSE_1, CommandStyleAnimations.DARK_IMPULSE_2, CommandStyleAnimations.DARK_IMPULSE_3, CommandStyleAnimations.DARK_IMPULSE_4, CommandStyleAnimations.DARK_IMPULSE_5,
                     Animations.SWORD_DUAL_DASH, Animations.SWORD_DUAL_AIR_SLASH)

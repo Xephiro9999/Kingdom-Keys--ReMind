@@ -62,7 +62,7 @@ public class EpicRMModifiers {
                     .addConditionalModifier(EpicRMConditionals.DARK_IMPULSE_STYLE)
                     .addMovesetModifier(RMStyle.CRITICAL_IMPACT, EpicRMMovesets.CRITICAL_IMPACT_MOVESET)
                     .addConditionalModifier(EpicRMConditionals.CRITICAL_IMPACT_STYLE)
-                    .addMovesetModifier(RMStyle.EX_SOLDIER, KKMoveSets.SORA_MOVESET)
+                    .addMovesetModifier(RMStyle.EX_SOLDIER, EpicRMMovesets.EX_SOLDIER_MOVESET)
                     .addConditionalModifier(EpicRMConditionals.EX_SOLDIER_STYLE)
                     .addMovesetModifier(RMStyle.XEPHIRO_SINGLE, EpicRMMovesets.XEPHIRO_1HAND_MOVESET)
                     .addConditionalModifier(EpicRMConditionals.XEPHIRO_STYLE)

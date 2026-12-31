@@ -8,7 +8,7 @@
 ### ___General Changes/Fixes___
 - **[QoL]** Silence now has an audio cue when trying to cast Magic to let afflicted players know they are Silenced.
 - **[Form Loadout]** Limit Form now has Strike Raid included.
-- **[FIX]** ??????????? would crash saying it requires EFM.
+- **[FIX]** Omnislash Shotlock would crash saying it requires EFM.
 - **[FIX]** Silence is fixed and works.
 - **[FIX]** Turned off Debug from the Situation Gauge to prevent console spam.
 - **[FIX]** Comet/Meteor no longer damage or affect the caster.
@@ -39,9 +39,9 @@
 - **[ADJUST]** Form Boost now lowers the decay rate of the Styles and the Situation Gauge while in a style, giving you more time before you're kicked out of the Style while the situation gauge is empty.
   - Note: Normal Decay rate is 1/s, each Form Boost reduces it by 0.15 per. Meaning it gets reduced by 0.45 if you have 3 equipped, making it 0.55/s decay rate.
 - **[*EFM* - ADDED]** Rage Form moveset, including Riskcharge and Finish RC.
-- **[EFM - ADDED/ADJUST]** Rage Form's combo now gets stronger the more you've riskcharged just like in KH3.
+- **[*EFM* - ADDED/ADJUST]** Rage Form's combo now gets stronger the more you've riskcharged just like in KH3.
 - **[REWORK]** Rage Form's Finish RC has been revamped! No longer just a bubble.
-- **[EFM - ADDED]** Movesets for Critical Impact, Dark Impulse, Fever Pitch, Spellweaver, Firestorm, Diamond Dust, and Thunder Bolt.
+- **[*EFM* - ADDED]** Movesets for Critical Impact, Dark Impulse, Fever Pitch, Spellweaver, Firestorm, Diamond Dust, Thunder Bolt, Ex-SOLDIER.
 
 ---
 

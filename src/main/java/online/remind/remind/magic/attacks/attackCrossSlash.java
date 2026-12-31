@@ -32,7 +32,13 @@ public class attackCrossSlash extends Magic {
             return;
         }
 
-        PlayerData playerData = PlayerData.get((Player) caster);
+        if (!(caster instanceof ServerPlayer serverPlayer)) return;
+        PlayerData playerData = PlayerData.get(serverPlayer);
+        if (!BraverSequenceHandler.canStart(serverPlayer,lockOnEntity,false)) {
+            playerData.addMP(getMagicData().getCost());
+            playerData.setMagicCooldownTicks(0);
+            return;
+        }
         if (playerData.getFocus() < 30){
             player.sendSystemMessage(Component.literal("Not enough Focus!"));
             playerData.addMP(getMagicData().getCost());
@@ -61,11 +67,9 @@ public class attackCrossSlash extends Magic {
                         + dmg
         );
 
-        if (!(caster instanceof ServerPlayer serverPlayer)) {
-            return;
-        }
 
-        FF7AttackHud.show((ServerPlayer) player, "Cross-Slash");
+
+        FF7AttackHud.show(serverPlayer, "Cross-Slash");
         CrossSlashSequenceHandler.start(
                 serverPlayer,
                 lockOnEntity,

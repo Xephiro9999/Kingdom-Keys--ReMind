@@ -34,6 +34,7 @@ public final class CommandStyleFinish {
     private static final Map<UUID,Cast> ACTIVE = new HashMap<>();
 
     enum Style {
+        EX_SOLDIER(57,12,26,40),
         DARK_IMPULSE(67),
         FEVER_PITCH(94,38,43,48,53,68),
         CRITICAL_IMPACT(81,53),
@@ -104,7 +105,7 @@ public final class CommandStyleFinish {
                 case FIRESTORM -> data.getNumberOfAbilitiesEquipped(ModAbilities.FIRE_BOOST);
                 case DIAMOND_DUST -> data.getNumberOfAbilitiesEquipped(ModAbilities.BLIZZARD_BOOST);
                 case THUNDER_BOLT -> data.getNumberOfAbilitiesEquipped(ModAbilities.THUNDER_BOOST);
-                case CRITICAL_IMPACT -> data.getNumberOfAbilitiesEquipped(ModAbilities.CRITICAL_BOOST);
+                case EX_SOLDIER, CRITICAL_IMPACT -> data.getNumberOfAbilitiesEquipped(ModAbilities.CRITICAL_BOOST);
                 default -> 0;
             };
             power=(data.getMagic(true)+data.getStrength(true))*.5F*(1F+.25F*boost);
@@ -138,7 +139,10 @@ public final class CommandStyleFinish {
         PacketHandlerRM.syncGlobalToAllAround(p,global);
         if (KingdomKeysReMind.efmLoaded)
             online.remind.remind.integration.epicfight.init.CommandStyleAnimations.play(p,cast.clip);
-        p.serverLevel().playSound(null,p.blockPosition(),SoundEvents.BEACON_POWER_SELECT,SoundSource.PLAYERS,.55F,1.15F);
+        if (s==Style.EX_SOLDIER) {
+            online.remind.remind.client.gui.FF7AttackHud.show(p,"Cherry Blossom");
+            p.serverLevel().playSound(null,p.blockPosition(),online.remind.remind.client.sound.ModSoundsRM.LIMIT_BREAK.get(),SoundSource.PLAYERS,1F,1F);
+        } else p.serverLevel().playSound(null,p.blockPosition(),SoundEvents.BEACON_POWER_SELECT,SoundSource.PLAYERS,.55F,1.15F);
     }
 
     @SubscribeEvent
@@ -195,6 +199,7 @@ public final class CommandStyleFinish {
     private static void strike(Cast c,int index) {
         var p=c.player;
         var type=switch(c.style) {
+            case EX_SOLDIER -> index==0 ? KKDamageTypes.LIGHTNING : index==1 ? KKDamageTypes.ICE : KKDamageTypes.FIRE;
             case FIRESTORM -> KKDamageTypes.FIRE;
             case DIAMOND_DUST -> KKDamageTypes.ICE;
             case THUNDER_BOLT -> KKDamageTypes.LIGHTNING;
@@ -239,6 +244,7 @@ public final class CommandStyleFinish {
 
     private static void charge(Cast c) {
         var fx=switch(c.style) {
+            case EX_SOLDIER -> ParticleTypes.CHERRY_LEAVES;
             case FIRESTORM -> ParticleTypes.FLAME;
             case DIAMOND_DUST -> ParticleTypes.SNOWFLAKE;
             case THUNDER_BOLT -> ParticleTypes.ELECTRIC_SPARK;
@@ -259,6 +265,7 @@ public final class CommandStyleFinish {
         var w=c.world;
         Vec3 v=p.position(), right=new Vec3(-c.forward.z,0,c.forward.x);
         var sound=switch(c.style) {
+            case EX_SOLDIER -> index==0 ? SoundEvents.LIGHTNING_BOLT_IMPACT : index==1 ? SoundEvents.GLASS_BREAK : SoundEvents.GENERIC_EXPLODE.value();
             case FIRESTORM -> SoundEvents.BLAZE_SHOOT;
             case THUNDER_BOLT -> SoundEvents.LIGHTNING_BOLT_IMPACT;
             case DIAMOND_DUST -> SoundEvents.GLASS_BREAK;
@@ -269,6 +276,15 @@ public final class CommandStyleFinish {
         if(c.style!=Style.SPELLWEAVER || index%4==0)
             w.playSound(null,p.blockPosition(),sound,SoundSource.PLAYERS,.85F,1+index*.015F);
         switch(c.style) {
+            case EX_SOLDIER -> {
+                var spark=index==0 ? ParticleTypes.ELECTRIC_SPARK : index==1 ? ParticleTypes.SNOWFLAKE : ParticleTypes.FLAME;
+                for (int i=0;i<56;i++) {
+                    double a=i*Math.PI/28, radius=4.8+.7*Math.cos(5*a);
+                    w.sendParticles(spark,v.x+radius*Math.cos(a),v.y+.2,v.z+radius*Math.sin(a),2,.1,.22,.1,.045);
+                }
+                w.sendParticles(spark,v.x,v.y+1,v.z,36,1.4,.6,1.4,.13);
+                w.sendParticles(ParticleTypes.CHERRY_LEAVES,v.x,v.y+2,v.z,18,1.65,.45,1.65,.04);
+            }
             case FIRESTORM -> {
                 Vec3 base=v.add(c.forward.scale(1.6)).add(right.scale((index-1)*1.65));
                 for(int i=0;i<12;i++)

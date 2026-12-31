@@ -13,6 +13,8 @@ import yesman.epicfight.api.animation.property.AnimationProperty.AttackAnimation
 import yesman.epicfight.api.animation.property.AnimationProperty.AttackPhaseProperty;
 import yesman.epicfight.api.animation.types.AttackAnimation.Phase;
 import yesman.epicfight.api.animation.types.ComboAttackAnimation;
+import yesman.epicfight.api.animation.types.DashAttackAnimation;
+import yesman.epicfight.api.animation.types.AirSlashAnimation;
 import yesman.epicfight.api.animation.types.MovementAnimation;
 import yesman.epicfight.api.animation.types.StaticAnimation;
 import yesman.epicfight.api.collider.MultiOBBCollider;
@@ -109,6 +111,11 @@ public final class CommandStyleAnimations {
     static AnimationAccessor<MovementAnimation> AQUA_WALK;
     static AnimationAccessor<MovementAnimation> AQUA_RUN;
 
+    static AnimationAccessor<ComboAttackAnimation> EX_CLEAVE, EX_RETURN, EX_CRUSH;
+    static AnimationAccessor<DashAttackAnimation> EX_SPRINT;
+    static AnimationAccessor<AirSlashAnimation> EX_AIR;
+    static AnimationAccessor<StaticAnimation> EX_IDLE;
+    static AnimationAccessor<MovementAnimation> EX_WALK, EX_RUN;
     static AnimationAccessor<ComboAttackAnimation> DARK_IMPULSE_1, DARK_IMPULSE_2, DARK_IMPULSE_3,
             DARK_IMPULSE_4, DARK_IMPULSE_5;
 
@@ -128,6 +135,27 @@ public final class CommandStyleAnimations {
     }
 
     static void register(AnimationManager.AnimationBuilder b) {
+        EX_IDLE = b.nextAccessor(PATH+"ex_idle", a -> held(new StaticAnimation(true,a,Armatures.BIPED)));
+        EX_WALK = b.nextAccessor(PATH+"ex_walk", a -> held(new MovementAnimation(true,a,Armatures.BIPED) {
+            @Override
+            public float getPlaySpeed(yesman.epicfight.world.capabilities.entitypatch.LivingEntityPatch<?> patch,
+                                      yesman.epicfight.api.animation.types.DynamicAnimation animation) {
+                if (animation.isLinkAnimation()) return 1F;
+                // Smoothed vanilla limb speed is four times the horizontal blocks per tick.
+                float speed=patch.getOriginal().walkAnimation.speed();
+                return Math.clamp(speed * 5F * .6F / 1.95F, .15F, 1.65F);
+            }
+        }));
+        EX_RUN = b.nextAccessor(PATH+"ex_run", a -> held(new MovementAnimation(true,a,Armatures.BIPED)));
+        EX_CLEAVE = b.nextAccessor(PATH+"ex_attack_1", a -> cloud(new ComboAttackAnimation(.05F,a,Armatures.BIPED,blade(9,13,16,46))));
+        EX_RETURN = b.nextAccessor(PATH+"ex_attack_2", a -> cloud(new ComboAttackAnimation(.05F,a,Armatures.BIPED,blade(8,13,23,44))));
+        EX_CRUSH = b.nextAccessor(PATH+"ex_finish_1", a -> cloud(new ComboAttackAnimation(.05F,a,Armatures.BIPED,blade(14,21,34,48))));
+        EX_SPRINT = b.nextAccessor(PATH+"ex_sprint", a -> sprint(a));
+        EX_AIR = b.nextAccessor(PATH+"ex_air", a -> cloud(new AirSlashAnimation(.05F,a,Armatures.BIPED,blade(9,21,30,56))));
+        // Keep 704A registered for older resource overlays. Only 704B is played.
+        for (String id : new String[]{"ex_cross_slash","ex_braver_a","ex_braver_b"})
+            FINISH.put(id,b.nextAccessor(PATH+id,CommandStyleAnimations::finish));
+        FINISH.put("ex_soldier", b.nextAccessor(PATH + "ex_soldier_finish", CommandStyleAnimations::finish));
         DARK_IMPULSE_1 = swing(b,"dark_impulse_1",9,35);
         DARK_IMPULSE_2 = swing(b,"dark_impulse_2",10,33);
         DARK_IMPULSE_3 = claw(b,"dark_impulse_3",10,28,true);
@@ -212,6 +240,39 @@ public final class CommandStyleAnimations {
         action.addProperty(AnimationProperty.ActionAnimationProperty.COORD,new TransformSheet(new Keyframe[]{
                 new Keyframe(0F,JointTransform.empty()),new Keyframe(4F,JointTransform.empty())}));
         return held(action);
+    }
+
+    // Tool_R points down local -Z. The reference tip is 1.575 blocks from the grip.
+    private static Phase blade(int start,int end,int recover,int last) {
+        return new Phase(0F,0F,start/30F,end/30F,recover/30F,last/30F,InteractionHand.MAIN_HAND,
+                new JointColliderPair(Armatures.BIPED.get().toolR,new MultiOBBCollider(10,.26,.32,.82,0,0,-.84)));
+    }
+
+    private static <T extends yesman.epicfight.api.animation.types.AttackAnimation> T cloud(T motion) {
+        motion.addProperty(AttackAnimationProperty.ATTACK_SPEED_FACTOR,0F);
+        return pose(motion);
+    }
+
+    // 610A trans_include at 30 Hz. Positive source Z is forward, local EFM forward is -Z.
+    private static DashAttackAnimation sprint(AnimationAccessor<DashAttackAnimation> a) {
+        float[] distance = {0,0,0,0,0,0,0,0,0,0,0,0,0,1.2559F,2.4844F,3.6758F,
+                4.8164F,5.9062F,6.9258F,7.875F,8.7344F,9.5F,10.1641F,10.7188F,
+                11.1484F,11.4766F,11.7422F,11.9609F,12.125F,12.2578F,12.3516F,
+                12.4219F,12.4922F,12.5078F,12.5495F,12.5911F,12.6328F,12.6562F,12.6797F,12.7031F};
+        Keyframe[] frames = new Keyframe[distance.length+1];
+        for (int i=0;i<frames.length;i++) {
+            float z=-distance[Math.min(i,distance.length-1)];
+            frames[i]=new Keyframe((i==distance.length ? 54 : i)/30F,
+                    JointTransform.translation(new yesman.epicfight.api.utils.math.Vec3f(0,0,z)));
+        }
+        var dash=new DashAttackAnimation(.05F,a,Armatures.BIPED,blade(12,22,30,54));
+        dash.addProperty(AttackAnimationProperty.ATTACK_SPEED_FACTOR,0F);
+        dash.addProperty(AnimationProperty.ActionAnimationProperty.MOVE_VERTICAL,false);
+        dash.addProperty(AnimationProperty.ActionAnimationProperty.AFFECT_SPEED,false);
+        dash.addProperty(AnimationProperty.ActionAnimationProperty.COORD,new TransformSheet(frames));
+        dash.addProperty(AnimationProperty.ActionAnimationProperty.COORD_SET_BEGIN,
+                yesman.epicfight.api.animation.property.MoveCoordFunctions.RAW_COORD);
+        return held(dash);
     }
 
     private static ActionAnimation finish(AnimationAccessor<ActionAnimation> a) {

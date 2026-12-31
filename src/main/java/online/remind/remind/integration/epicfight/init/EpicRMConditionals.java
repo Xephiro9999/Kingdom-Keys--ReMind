@@ -165,7 +165,7 @@ public class EpicRMConditionals {
             CONDITIONALS.registerConditional(
                     "ex_soldier_style",
                     () -> ProviderConditional.createCustom(
-                            KKStyles.LIMIT_FORM,
+                            RMStyle.EX_SOLDIER,
                             livingEntityPatch ->
                                     inForm(
                                             livingEntityPatch,

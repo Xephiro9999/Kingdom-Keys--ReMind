@@ -1,460 +1,223 @@
 package online.remind.remind.magic.attacks;
 
-import net.minecraft.core.particles.ParticleTypes;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import java.util.*;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-
 import online.remind.remind.KingdomKeysReMind;
 import online.remind.remind.client.sound.ModSoundsRM;
+import online.remind.remind.effect.ModMobEffectsRM;
+import online.remind.remind.entity.attacks.CrossSlashEffectEntity;
+import online.remind.remind.handler.ScriptedAttackDamageHandler;
 import online.remind.remind.integration.BraverAnimationBridge;
-
-
-import java.util.HashSet;
-import java.util.Set;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import online.remind.remind.integration.CrossSlashAnimationBridge;
 
 @EventBusSubscriber(modid = KingdomKeysReMind.MODID)
-public class BraverSequenceHandler {
+public final class BraverSequenceHandler {
+    private static final int LOCK = 17;
+    private static final Map<UUID, Cast> ACTIVE = new HashMap<>();
 
-    private static final double MAX_RANGE = 7.0D;
+    private static final class Cast {
+        final ServerPlayer player;
+        final LivingEntity target;
+        final ServerLevel level;
+        final boolean braver;
+        final float damage;
+        final Vec3 forward;
+        CrossSlashEffectEntity mark;
+        int age;
+        boolean landed;
+        net.minecraft.world.damagesource.DamageSource last;
 
-    private static final Map<UUID, BraverState> ACTIVE =
-            new HashMap<>();
-
-    private static final Set<UUID> SCRIPTED_DAMAGE =
-            new HashSet<>();
-
-    private record BraverState(
-            UUID targetId,
-            float damage,
-            int tick
-    ) {}
-
-    // ------------------------------------------------------------
-    // Start Braver
-    // ------------------------------------------------------------
-    public static void start(
-            ServerPlayer player,
-            LivingEntity target,
-            float damage
-    ) {
-        if (target == null || !target.isAlive()) {
-            return;
+        Cast(ServerPlayer p, LivingEntity t, float damage, boolean braver) {
+            player=p;
+            target=t;
+            level=p.serverLevel();
+            this.damage=damage;
+            this.braver=braver;
+            Vec3 delta=t.position().subtract(p.position()).multiply(1,0,1);
+            forward=delta.lengthSqr()>.001 ? delta.normalize() : Vec3.directionFromRotation(0,p.getYRot());
         }
-
-        // Don't launch across the map
-        if (player.distanceToSqr(target) > MAX_RANGE * MAX_RANGE) {
-            return;
-        }
-
-        ACTIVE.put(
-                player.getUUID(),
-                new BraverState(
-                        target.getUUID(),
-                        damage,
-                        0
-                )
-        );
-
-        System.out.println(
-                "Braver sequence started -> "
-                        + target.getName().getString()
-        );
     }
 
-    // ------------------------------------------------------------
-    // Sequence
-    // ------------------------------------------------------------
+    static boolean canStart(ServerPlayer p, LivingEntity t, boolean braver) {
+        double range=braver ? 7 : 6;
+        return p.isAlive() && !p.isSpectator() && !p.isPassenger() && !ACTIVE.containsKey(p.getUUID())
+                && !p.hasEffect(ModMobEffectsRM.RM_ANIMATION_LOCK) && t!=null && t!=p && t.isAlive()
+                && t.level()==p.level() && !t.isSpectator() && !p.isAlliedTo(t)
+                && (!(t instanceof ServerPlayer other) || p.canHarmPlayer(other))
+                && p.distanceToSqr(t)<=range*range && p.hasLineOfSight(t)
+                && (!braver || blinkPosition(new Cast(p,t,0,true))!=null);
+    }
+
+    public static void start(ServerPlayer p, LivingEntity t, float damage) {
+        begin(p,t,damage,true);
+    }
+
+    static void begin(ServerPlayer p, LivingEntity t, float damage, boolean braver) {
+        if (!canStart(p,t,braver)) return;
+        var c=new Cast(p,t,damage,braver);
+        Vec3 destination=braver ? blinkPosition(c) : null;
+        if (braver && destination==null) return;
+        if (!p.addEffect(new MobEffectInstance(ModMobEffectsRM.RM_ANIMATION_LOCK,
+                braver ? 44 : 66,LOCK,false,false,false))) return;
+        ACTIVE.put(p.getUUID(),c);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES,t.getEyePosition());
+        if (braver) {
+            p.teleportTo(destination.x,destination.y,destination.z);
+            p.setOnGround(false);
+            p.resetFallDistance();
+            p.setDeltaMovement(Vec3.ZERO);
+            p.hurtMarked=true;
+            BraverAnimationBridge.play(p,2);
+        }
+        else {
+            CrossSlashAnimationBridge.play(p,0);
+            approach(c,8);
+        }
+    }
+
+    // Keep the target inside the forward arc of 704B. Check the whole descent for ceilings.
+    private static Vec3 blinkPosition(Cast c) {
+        var p=c.player;
+        var feet=c.target.position().subtract(c.forward.scale(1.05));
+        var box=p.getBoundingBox().move(feet.subtract(p.position()));
+        if (!c.level.getWorldBorder().isWithinBounds(box)) return null;
+        for (double height=Math.min(4,c.target.getBbHeight()+1.5);height>=1.5;height-=.25) {
+            var path=box.move(0,.05,0).expandTowards(0,height-.05,0);
+            if (path.maxY<=c.level.getMaxBuildHeight() && c.level.noCollision(p,path))
+                return feet.add(0,height,0);
+        }
+        return null;
+    }
+
+    private static void approach(Cast c,int remaining) {
+        var p=c.player;
+        double gap=c.target.position().subtract(p.position()).dot(c.forward)-1.25;
+        double speed=Math.clamp(gap/remaining,0,1.2);
+        p.setDeltaMovement(c.forward.scale(speed).add(0,p.getDeltaMovement().y,0));
+        p.hurtMarked=true;
+    }
+
     @SubscribeEvent
-    public static void onPlayerTick(
-            PlayerTickEvent.Post event
-    ) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) {
+    public static void tick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer p)) return;
+        Cast c=ACTIVE.get(p.getUUID());
+        if (c==null) return;
+        var lock=p.getEffect(ModMobEffectsRM.RM_ANIMATION_LOCK);
+        if (p!=c.player || !p.isAlive() || p.isPassenger() || p.isSpectator() || p.level()!=c.level
+                || lock==null || lock.getAmplifier()!=LOCK || !c.target.isAlive() || c.target.level()!=c.level) {
+            finish(c);
             return;
         }
-
-        BraverState state =
-                ACTIVE.get(player.getUUID());
-
-        if (state == null) {
+        int t=++c.age;
+        if (!c.braver) {
+            if (t<8) approach(c,8-t);
+            if (t==8) stopHorizontal(p);
+            // 700A. Frame 6 is the preparation. Strike on 20, 39 and the 58-59 sweep.
+            if (t==13) cross(c,1,.50F);
+            if (t==26) cross(c,2,.55F);
+            if (t==39) cross(c,3,.65F);
+            if (t>=62) finish(c);
             return;
         }
-
-        ServerLevel level =
-                player.serverLevel();
-
-        Entity entity =
-                level.getEntity(state.targetId());
-
-        // Target died/disappeared
-        if (!(entity instanceof LivingEntity target)
-                || !target.isAlive()) {
-
-            ACTIVE.remove(player.getUUID());
-            return;
+        // 704B alone. The blade comes down on frames 14-16. Wait for ground contact.
+        if (t<7 && !p.onGround()) {
+            p.setDeltaMovement(Vec3.ZERO);
+            p.hurtMarked=true;
+        } else if (t==7 && !p.onGround()) {
+            p.setDeltaMovement(0,-1.18,0);
+            p.hurtMarked=true;
         }
-
-        int tick = state.tick() + 1;
-
-        // Keep fall damage from accumulating during the move
-        player.fallDistance = 0.0F;
-
-        // ------------------------------------------------------------
-        // Tick 3: LEAP
-        // ------------------------------------------------------------
-        if (tick == 3) {
-            leapTowardTarget(
-                    player,
-                    target
-            );
-
-            System.out.println("Braver -> LEAP");
+        if (t==9) spawnBraverSlashVfx(c.level,p,c.target);
+        if (t<=19 && !c.landed) {
+            p.resetFallDistance();
+            if (t>=10 && p.onGround()) {
+                c.landed=true;
+                if (strike(c,3,1F)) spawnBraverImpactVfx(c.level,c.target);
+            }
         }
-
-        // ------------------------------------------------------------
-        // Tick 9: ABOVE TARGET
-        // ------------------------------------------------------------
-        if (tick == 9) {
-            moveAboveTarget(
-                    player,
-                    target
-            );
-
-            System.out.println("Braver -> ABOVE TARGET");
-        }
-
-        // ------------------------------------------------------------
-        // Tick 12: BEGIN SLAM
-        // ------------------------------------------------------------
-        if (tick == 12) {
-
-            BraverAnimationBridge.play(
-                    player,
-                    1
-            );
-
-            beginSlam(
-                    player,
-                    target
-            );
-
-            spawnBraverSlashVfx(
-                    level,
-                    player,
-                    target
-            );
-
-            System.out.println("Braver -> SLAM");
-        }
-
-        // ------------------------------------------------------------
-        // Tick 15: IMPACT
-        // ------------------------------------------------------------
-        if (tick == 15) {
-            landAtTarget(
-                    player,
-                    target
-            );
-
-            hitTarget(
-                    player,
-                    target,
-                    state.damage()
-            );
-
-            spawnBraverImpactVfx(
-                    level,
-                    target
-            );
-
-            System.out.println("Braver -> IMPACT");
-        }
-
-        // ------------------------------------------------------------
-        // End
-        // ------------------------------------------------------------
-        if (tick >= 24) {
-            player.setDeltaMovement(Vec3.ZERO);
-            player.fallDistance = 0.0F;
-
-            ACTIVE.remove(player.getUUID());
-
-            System.out.println("Braver -> END");
-            return;
-        }
-
-        ACTIVE.put(
-                player.getUUID(),
-                new BraverState(
-                        state.targetId(),
-                        state.damage(),
-                        tick
-                )
-        );
+        if (t>=37) finish(c);
     }
 
-    // ------------------------------------------------------------
-    // Initial leap
-    // ------------------------------------------------------------
-    private static void leapTowardTarget(
-            ServerPlayer player,
-            LivingEntity target
-    ) {
-        Vec3 direction =
-                target.position()
-                        .subtract(player.position());
-
-        Vec3 horizontal =
-                new Vec3(
-                        direction.x,
-                        0.0D,
-                        direction.z
-                );
-
-        if (horizontal.lengthSqr() > 0.001D) {
-            horizontal =
-                    horizontal.normalize();
-        }
-
-        /*
-         * Forward movement + upward launch.
-         *
-         * Adjust these later for feel.
-         */
-        Vec3 velocity =
-                horizontal.scale(0.65D)
-                        .add(
-                                0.0D,
-                                0.75D,
-                                0.0D
-                        );
-
-        player.setDeltaMovement(velocity);
-
-        player.lookAt(
-                EntityAnchorArgument.Anchor.EYES,
-                target.getEyePosition()
-        );
+    private static void stopHorizontal(ServerPlayer p) {
+        p.setDeltaMovement(0,p.getDeltaMovement().y,0);
+        p.hurtMarked=true;
     }
 
-    // ------------------------------------------------------------
-    // Position above target
-    // ------------------------------------------------------------
-    private static void moveAboveTarget(
-            ServerPlayer player,
-            LivingEntity target
-    ) {
-        /*
-         * Keep the player slightly in front of the target rather
-         * than directly inside its hitbox.
-         */
-        Vec3 awayFromTarget =
-                player.position()
-                        .subtract(target.position());
+    // Local (right, forward, up) grip and blade-tip samples from the exported Tool_R.
+    private static final double[][][] CUTS = {
+        {{.36,.63,1.37,.60,.52,2.93},{.15,1.09,.34,.32,2.56,.90},{-.10,.78,-.16,-.03,2.36,-.19}},
+        {{.53,.51,.57,1.78,-.25,-.03},{-.07,.84,1.04,.88,2.03,.63},{-.84,-.46,1.28,-2.18,-.17,2.06}},
+        {{-.42,-.25,.49,1.07,.05,.93},{-.50,1.06,.51,-1.93,1.72,.56},{.77,.61,.79,1.98,1.61,.67}},
+        {{.52,.42,-.26,.28,1.34,1.01},{.55,.06,-.04,.51,1.60,-.40},{.53,-.02,.33,.47,1.43,-.30}}
+    };
 
-        awayFromTarget =
-                new Vec3(
-                        awayFromTarget.x,
-                        0.0D,
-                        awayFromTarget.z
-                );
-
-        if (awayFromTarget.lengthSqr() < 0.001D) {
-            awayFromTarget =
-                    target.getLookAngle()
-                            .multiply(
-                                    -1.0D,
-                                    0.0D,
-                                    -1.0D
-                            );
-        }
-
-        if (awayFromTarget.lengthSqr() > 0.001D) {
-            awayFromTarget =
-                    awayFromTarget.normalize();
-        }
-
-        Vec3 destination =
-                target.position()
-                        .add(
-                                awayFromTarget.scale(0.8D)
-                        )
-                        .add(
-                                0.0D,
-                                target.getBbHeight() + 1.5D,
-                                0.0D
-                        );
-
-        player.teleportTo(
-                destination.x,
-                destination.y,
-                destination.z
-        );
-
-        player.setDeltaMovement(Vec3.ZERO);
-
-        player.lookAt(
-                EntityAnchorArgument.Anchor.EYES,
-                target.getEyePosition()
-        );
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSoundsRM.DASH.get(), SoundSource.PLAYERS, 1.5F, 1F);
+    private static Vec3 point(Cast c,double[] sample,int i) {
+        var f=c.forward;
+        return c.player.position().add(f.scale(sample[i+1])).add(-f.z*sample[i],sample[i+2],f.x*sample[i]);
     }
 
-    // ------------------------------------------------------------
-    // Downward attack
-    // ------------------------------------------------------------
-    private static void beginSlam(
-            ServerPlayer player,
-            LivingEntity target
-    ) {
-        player.lookAt(
-                EntityAnchorArgument.Anchor.EYES,
-                target.getEyePosition()
-        );
-
-        /*
-         * Strong downward velocity.
-         */
-        player.setDeltaMovement(
-                0.0D,
-                -1.35D,
-                0.0D
-        );
-
+    private static boolean intersects(Cast c,int cut) {
+        var box=c.target.getBoundingBox().inflate(.32);
+        var frames=CUTS[cut];
+        for (int i=1;i<frames.length;i++) {
+            Vec3 a=point(c,frames[i-1],0), b=point(c,frames[i-1],3);
+            Vec3 u=point(c,frames[i],0), v=point(c,frames[i],3);
+            for (int j=0;j<=6;j++) {
+                var grip=a.lerp(u,j/6D);
+                if (box.contains(grip) || box.clip(grip,b.lerp(v,j/6D)).isPresent()) return true;
+            }
+        }
+        return false;
     }
 
-
-
-
-    // ------------------------------------------------------------
-    // Final landing position
-    // ------------------------------------------------------------
-    private static void landAtTarget(
-            ServerPlayer player,
-            LivingEntity target
-    ) {
-        Vec3 awayFromTarget =
-                player.position()
-                        .subtract(target.position());
-
-        awayFromTarget =
-                new Vec3(
-                        awayFromTarget.x,
-                        0.0D,
-                        awayFromTarget.z
-                );
-
-        if (awayFromTarget.lengthSqr() < 0.001D) {
-            awayFromTarget =
-                    target.getLookAngle()
-                            .multiply(
-                                    -1.0D,
-                                    0.0D,
-                                    -1.0D
-                            );
-        }
-
-        if (awayFromTarget.lengthSqr() > 0.001D) {
-            awayFromTarget =
-                    awayFromTarget.normalize();
-        }
-
-        // Land close enough to visually connect the sword hit
-        Vec3 destination =
-                target.position()
-                        .add(
-                                awayFromTarget.scale(1.25D)
-                        );
-
-        player.teleportTo(
-                destination.x,
-                destination.y,
-                destination.z
-        );
-
-        player.setDeltaMovement(Vec3.ZERO);
-        player.fallDistance = 0.0F;
-
-        player.lookAt(
-                EntityAnchorArgument.Anchor.EYES,
-                target.getEyePosition()
-        );
-    }
-
-    // ------------------------------------------------------------
-    // Damage
-    // ------------------------------------------------------------
-    private static void hitTarget(
-            ServerPlayer player,
-            LivingEntity target,
-            float damage
-    ) {
-        if (!target.isAlive()) {
-            return;
-        }
-
-        UUID playerId =
-                player.getUUID();
-
-        SCRIPTED_DAMAGE.add(playerId);
-
+    private static boolean strike(Cast c,int cut,float multiplier) {
+        var p=c.player;
+        var t=c.target;
+        if (!p.hasLineOfSight(t) || p.isAlliedTo(t) || t.isSpectator()
+                || t instanceof ServerPlayer other && !p.canHarmPlayer(other) || !intersects(c,cut)) return false;
+        var source=p.damageSources().playerAttack(p);
+        boolean repeat=c.last!=null && t.getLastDamageSource()==c.last;
+        int old=t.invulnerableTime;
+        if (repeat) t.invulnerableTime=0;
         try {
-            target.invulnerableTime = 0;
-
-            target.hurt(
-                    player.damageSources()
-                            .playerAttack(player),
-                    damage
-            );
-
+            if (!ScriptedAttackDamageHandler.hurt(()->t.hurt(source,c.damage*multiplier))) return false;
+            c.last=source;
         } finally {
-            SCRIPTED_DAMAGE.remove(playerId);
+            if (repeat) t.invulnerableTime=Math.max(old,t.invulnerableTime);
         }
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSoundsRM.CRITSLASH.get(), SoundSource.PLAYERS, 1.5F, 1F);
+        c.level.playSound(null,p.blockPosition(),c.braver ? ModSoundsRM.CRITSLASH.get() : ModSoundsRM.SLASH.get(),
+                SoundSource.PLAYERS,1F,1F);
+        return true;
+    }
 
+    private static void cross(Cast c,int stage,float factor) {
+        if (!strike(c,stage-1,factor)) return;
+        if (c.mark==null) c.mark=CrossSlashEffectEntity.spawn(c.level,c.target,c.player);
+        if (c.mark!=null) c.mark.setStage(stage);
+    }
+
+    private static void finish(Cast c) {
+        ACTIVE.remove(c.player.getUUID());
+        if (c.mark!=null) c.mark.discard();
+        var lock=c.player.getEffect(ModMobEffectsRM.RM_ANIMATION_LOCK);
+        if (lock!=null && lock.getAmplifier()==LOCK) c.player.removeEffect(ModMobEffectsRM.RM_ANIMATION_LOCK);
     }
 
     @SubscribeEvent
-    public static void onIncomingDamage(
-            LivingIncomingDamageEvent event
-    ) {
-        Entity attacker =
-                event.getSource().getEntity();
-
-        if (!(attacker instanceof ServerPlayer player)) {
-            return;
-        }
-
-        BraverState state =
-                ACTIVE.get(player.getUUID());
-
-        if (state == null) {
-            return;
-        }
-
-        // Only interfere with the Braver target.
-        if (!event.getEntity().getUUID().equals(state.targetId())) {
-            return;
-        }
-
-        // Our scripted damage is allowed.
-        if (SCRIPTED_DAMAGE.contains(player.getUUID())) {
-            return;
-        }
-
-        // EFM attack-animation damage during Braver gets suppressed.
-        event.setCanceled(true);
+    public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
+        Cast c=ACTIVE.get(event.getEntity().getUUID());
+        if (c!=null) finish(c);
     }
 
     private static void spawnBraverSlashVfx(

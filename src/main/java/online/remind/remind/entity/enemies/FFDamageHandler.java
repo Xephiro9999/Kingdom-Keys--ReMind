@@ -12,6 +12,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import online.remind.remind.KingdomKeysReMind;
 import online.remind.remind.entity.enemies.data.MonsterDefenseLoader;
 import online.remind.remind.reactioncommands.TriggerRC;
+import online.remind.remind.sephiroth.Sephiroth;
 
 @EventBusSubscriber(
         modid = KingdomKeysReMind.MODID,
@@ -82,6 +83,8 @@ public class FFDamageHandler {
             defense = MonsterDefenseLoader.getDefense("tonberry_king", TONBERRY_KING_DEF);
         } else if (event.getEntity() instanceof TonberryEntity) {
             defense = MonsterDefenseLoader.getDefense("tonberry", TONBERRY_DEF);
+        } else if (event.getEntity() instanceof Sephiroth){
+            defense = 4600;
         } else {
             return;
         }
