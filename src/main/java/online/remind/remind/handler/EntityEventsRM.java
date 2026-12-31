@@ -1509,8 +1509,7 @@ public class EntityEventsRM {
 					// MP Boost
 					if (playerData.isAbilityEquipped(ResourceLocation.parse(StringsRM.mpBoost))) {
 
-						int countMP =
-								playerData.getNumberOfAbilitiesEquipped(ResourceLocation.parse(StringsRM.mpBoost));
+						int countMP = playerData.getNumberOfAbilitiesEquipped(ResourceLocation.parse(StringsRM.mpBoost));
 
 						/*
 						 * The current Max MP may already include the previous MP Boost.
@@ -1637,7 +1636,15 @@ public class EntityEventsRM {
 
 						// Formchange/Situation Gauge System
 						if (globalData.getSCooldownTicks() > 0 ){
-							globalData.remSCooldownTicks(1);
+
+							if (ModDriveFormsRM.styles.contains(playerData.getActiveDriveForm())) { //Only check styles bruh
+								int formBoosts = playerData.getNumberOfAbilitiesEquipped(ModAbilities.FORM_BOOST);
+								double decayReduction = formBoosts * 0.15; // Give you more time before you're kicked out of the style.
+								double situationDecay = 1.0 - decayReduction;
+								globalData.remSCooldownTicks(situationDecay);
+							} else {
+								globalData.remSCooldownTicks(1);
+							}
 							//System.out.println("Situation Gauge Ticks: " + globalData.getSCooldownTicks());
 						}
 						double previousSituation = globalData.getSituationValue();
@@ -1660,7 +1667,14 @@ public class EntityEventsRM {
 							//globalData.clearSituationSpells();
 							//globalData.setStyle("");
 							if (globalData.getStyleTicks() > 0) {
-								globalData.remStyleTicks(1);
+
+								int formBoosts = playerData.getNumberOfAbilitiesEquipped(ModAbilities.FORM_BOOST);
+								double decayReduction = formBoosts * 0.15; // Give you more time before you're kicked out of the style.
+								double styleDecay = 1.0 - decayReduction;
+
+								//System.out.println("Decay Reduction: "+ decayReduction +", "+styleDecay);
+
+								globalData.remStyleTicks(styleDecay);
 								//System.out.println(globalData.getStyleTicks());
 							} else if (globalData.getStyleTicks() <= 0) {
 								if (ModDriveFormsRM.styles.contains(playerData.getActiveDriveForm())) { //Only check styles bruh

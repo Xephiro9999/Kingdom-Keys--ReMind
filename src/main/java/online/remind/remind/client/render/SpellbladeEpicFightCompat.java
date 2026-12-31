@@ -27,18 +27,21 @@ import yesman.epicfight.client.renderer.patched.layer.PatchedLayer;
 import yesman.epicfight.client.world.capabilites.entitypatch.player.AbstractClientPlayerPatch;
 
 /** Epic Fight bridge; only loaded/initialized when Epic Fight is present. */
-@EventBusSubscriber(modid = KingdomKeysReMind.MODID,
-        bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class SpellbladeEpicFightCompat {
     private SpellbladeEpicFightCompat() {}
     private static boolean registered;
     private static int lastTick = -1;
     private static int renderCalls = 0;
 
-    @SubscribeEvent
-    public static void onClientSetup(FMLClientSetupEvent event) {
-        if (ModList.get().isLoaded("epicfight")) {
-            event.enqueueWork(SpellbladeEpicFightCompat::register);
+    // This subscriber must load even when the optional renderer classes are absent.
+    @EventBusSubscriber(modid = KingdomKeysReMind.MODID,
+        bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+    public static final class ClientSetup {
+        @SubscribeEvent
+        public static void onClientSetup(FMLClientSetupEvent event) {
+            if (ModList.get().isLoaded("epicfight")) {
+                event.enqueueWork(SpellbladeEpicFightCompat::register);
+            }
         }
     }
 

@@ -30,14 +30,15 @@ public final class DarkHandRenderer {
         {{0.9328,0.8147,0.2838},{1.5828,1.262,-0.1224},{1.6556,1.7254,-1.2068},{1.0561,1.7881,-1.9445},{0.13,1.675,-2.1556},{-0.269,1.8067,-1.9339},{1.2977,2.4972,-1.1162},{1.2998,2.1469,1.4195},{-1.2969,-0.2932,1.881},{-1.8134,-0.2364,-0.5285},{-1.7879,0.6988,-0.9041},{-1.4548,1.6299,-0.7133},{-0.2045,1.9518,-0.16},{0.067,1.9008,-0.4826},{-0.0973,1.9613,-0.4755},{-0.0461,2.2047,-0.2463},{0.1313,2.2934,-0.528},{1.1478,1.3715,-1.1957},{1.7286,0.0205,-0.0724},{1.2845,-0.4563,1.1453},{-0.4459,1.0978,2.3567},{-1.2555,3.5851,0.9869},{-0.8803,3.7671,-1.3271},{0.4163,3.3723,-1.5447},{1.1786,2.5271,-1.1897},{1.2921,2.1432,-0.897},{1.2068,1.9679,-0.7157},{1.1142,1.9796,-0.6467},{1.4161,2.6958,-0.0379},{1.5181,2.3328,0.6766},{1.18,2.3649,0.5608},{0.901,2.3829,0.2131},{0.6322,2.3106,-0.2495},{0.3345,2.2104,-0.493},{0.3551,2.077,-0.7423},{0.2041,2.1144,-0.9374},{-1.4052,1.5723,-0.5323},{-1.5274,0.007,0.4179},{-1.1792,0.2772,0.8237},{-1.0126,0.6858,1.0593},{-0.4699,0.8858,1.4908},{0.6548,1.2582,1.6611},{1.3358,1.5542,1.2323},{1.4305,1.4708,0.842},{1.295,1.2017,0.5388},{1.0619,0.9322,0.3499}}
     };
     private static final int[] STRIKE={9,10,10,15};
+    // getLocation() points at the JSON file. Match the registered clip ID instead.
     private static final class OptionalAnimation {
         static void trail(Player p,yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch<?> patch) {
             var ap=patch.getAnimator().getPlayerFor(null);
             if(ap==null || ap.getRealAnimation()==null)return;
             var clip=ap.getRealAnimation().get();
-            if(clip==null || clip.getLocation()==null)return;
-            String path=clip.getLocation().getPath();
-            if(!path.contains("/dark_impulse_"))return;
+            if(clip==null || clip.getRegistryName()==null || !KingdomKeysReMind.MODID.equals(clip.getRegistryName().getNamespace()))return;
+            String path=clip.getRegistryName().getPath();
+            if(!path.startsWith("biped/command_style/dark_impulse_"))return;
             int index=path.charAt(path.length()-1)-'1';
             if(index<0 || index>=4)return;
             var points=BLADE[index];
@@ -61,8 +62,9 @@ public final class DarkHandRenderer {
         static Vec3 wrist(Player p) {
             var patch=yesman.epicfight.world.capabilities.EpicFightCapabilities.getEntityPatch(p,
                     yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch.class);
-            if(patch==null || !patch.isEpicFightMode()) return null;
+            if(patch==null) return null;
             trail(p,patch);
+            if(!patch.isEpicFightMode())return null;
             var armature=patch.getArmature();
             var joint=armature.searchJointByName("Tool_L");
             if(joint==null) return null;
@@ -74,14 +76,14 @@ public final class DarkHandRenderer {
         static Motion read(Player p,float delta) {
             var patch=yesman.epicfight.world.capabilities.EpicFightCapabilities.getEntityPatch(p,
                     yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch.class);
-            if(patch==null || !patch.isEpicFightMode()) return null;
+            if(patch==null) return null;
             var player=patch.getAnimator().getPlayerFor(null);
             if(player==null || player.getRealAnimation()==null) return null;
             var anim=player.getRealAnimation().get();
-            if(anim==null || anim.getLocation()==null) return null;
-            String id=anim.getLocation().getPath();
-            boolean rc=id.endsWith("/dark_impulse_finish");
-            if(!rc && !id.endsWith("/dark_impulse_5")) return null;
+            if(anim==null || anim.getRegistryName()==null || !KingdomKeysReMind.MODID.equals(anim.getRegistryName().getNamespace())) return null;
+            String id=anim.getRegistryName().getPath();
+            boolean rc=id.equals("biped/command_style/dark_impulse_finish");
+            if(!rc && !id.equals("biped/command_style/dark_impulse_5")) return null;
             return new Motion(rc,30*Mth.lerp(delta,player.getPrevElapsedTime(),player.getElapsedTime()));
         }
     }

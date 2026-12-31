@@ -40,8 +40,8 @@ public class SCSyncGlobalCapabilityToAllPacketRM implements CustomPacketPayload 
     public int riskchargeCount;
     public int autoLife;
     public int rcCooldown;
-    public int sCooldown;
-    public int styleTicks;
+    public double sCooldown;
+    public double styleTicks;
     public int strPanel;
     public int magPanel;
     public int defPanel;
@@ -142,7 +142,7 @@ public class SCSyncGlobalCapabilityToAllPacketRM implements CustomPacketPayload 
         buffer.writeInt(message.autoLife);
 
         buffer.writeInt(message.rcCooldown);
-        buffer.writeInt(message.sCooldown);
+        buffer.writeDouble(message.sCooldown);
 
         buffer.writeInt(message.strPanel);
         buffer.writeInt(message.magPanel);
@@ -167,7 +167,7 @@ public class SCSyncGlobalCapabilityToAllPacketRM implements CustomPacketPayload 
 
         buffer.writeUtf(safeString(message.style), 512);
         buffer.writeDouble(message.situationValue);
-        buffer.writeInt(message.styleTicks);
+        buffer.writeDouble(message.styleTicks);
 
         writeStringIntMap(buffer, message.learnedMagics, 512, 512);
         writeStringList(buffer, message.unlockedDreamEaters, 64, 128);
@@ -200,7 +200,7 @@ public class SCSyncGlobalCapabilityToAllPacketRM implements CustomPacketPayload 
         msg.autoLife = buffer.readInt();
 
         msg.rcCooldown = buffer.readInt();
-        msg.sCooldown = buffer.readInt();
+        msg.sCooldown = buffer.readDouble();
 
         msg.strPanel = buffer.readInt();
         msg.magPanel = buffer.readInt();
@@ -223,7 +223,7 @@ public class SCSyncGlobalCapabilityToAllPacketRM implements CustomPacketPayload 
 
         msg.style = buffer.readUtf(512);
         msg.situationValue = buffer.readDouble();
-        msg.styleTicks = buffer.readInt();
+        msg.styleTicks = buffer.readDouble();
 
         msg.learnedMagics = readStringIntMap(buffer, 512, 512);
 

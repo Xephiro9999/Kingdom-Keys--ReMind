@@ -133,7 +133,7 @@ public final class CommandStyleFinish {
             SCDarkDive.send(p,cast.origin,0);
         }
         var global=ModDataRM.getGlobal(p);
-        global.setStyleTicks(Math.max(global.getStyleTicks(),cast.duration+5));
+        global.setStyleTicks((int) Math.max(global.getStyleTicks(),cast.duration+5));
         if (data.getFP()<3) data.setFP(3);
         PacketHandlerRM.syncGlobalToAllAround(p,global);
         if (KingdomKeysReMind.efmLoaded)

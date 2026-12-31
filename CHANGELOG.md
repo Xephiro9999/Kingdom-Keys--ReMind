@@ -36,6 +36,8 @@
 - **[ADJUST]** Chirithy now learns Auto-Life at level 50.
 - **[ADDED]** Tonberry Spawn Egg
 - **[ADDED]** Cactuar Spawn Egg
+- **[ADJUST]** Form Boost now lowers the decay rate of the Styles and the Situation Gauge while in a style, giving you more time before you're kicked out of the Style while the situation gauge is empty.
+  - Note: Normal Decay rate is 1/s, each Form Boost reduces it by 0.15 per. Meaning it gets reduced by 0.45 if you have 3 equipped, making it 0.55/s decay rate.
 - **[*EFM* - ADDED]** Rage Form moveset, including Riskcharge and Finish RC.
 - **[EFM - ADDED/ADJUST]** Rage Form's combo now gets stronger the more you've riskcharged just like in KH3.
 - **[REWORK]** Rage Form's Finish RC has been revamped! No longer just a bubble.
@@ -69,7 +71,7 @@
   - Don't let the name fool you... you don't want to touch this one. Unless, of course, you've always wanted to be a frog.
   - Spawns in: Swamps, Mangrove Swamps, Jungles, Sparse Jungles, Bamboo Jungles, Lush Caves, and Rivers.
   - Rarity: Common
-  - Drops: Esuna Spell, Pancea, Slimeball, Lily Pad
+  - Drops: Esuna Spell, Panacea, Slimeball, Lily Pad
 
 #### TOUGH ENEMIES
 ***WARNING - YOU MAY NOT SURVIVE THEM***
@@ -84,7 +86,7 @@
   - The most toxic monster of ***FINAL FANTASY*** takes root! With breath that could make even the strongest warriors reconsider their life choices, you'd better have Esuna ready!
   - Spawns in: Mangrove Swamps, Swamps, Jungles, Bamboo Jungles, Sparse Jungles, and Lush Caves.
   - Rarity: Rare
-  - Drops: Vines, Slimeball, Poisonous Potato, Esuna Spell, Pancea, Healing Spring
+  - Drops: Vines, Slimeball, Poisonous Potato, Esuna Spell, Panacea, Healing Spring
 
 - Iron Giant
   - A towering suit of armor from ***FINAL FANTASY*** wielding a sword bigger than you are. Better hope you know how to dodge!

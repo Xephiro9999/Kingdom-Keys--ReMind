@@ -114,6 +114,10 @@ public final class RagingBurstSequence {
         var data=PlayerData.get(p);
         if (data!=null && data.isFormActive(ModDriveFormsRM.RAGE)) {
             data.setFP(0);
+            // Do not sync an active form with no level to Kingdom Keys' Drive GUI.
+            if (data.getDriveFormMap().get(data.getActiveDriveForm()) == null) {
+                data.setActiveDriveForm(online.kingdomkeys.kingdomkeys.driveform.DriveForm.NONE);
+            }
             var global=ModDataRM.getGlobal(p);
             global.setRiskchargeCount(0);
             PacketHandlerRM.syncGlobalToAllAround(p,global);
@@ -162,7 +166,10 @@ public final class RagingBurstSequence {
             if (previous==null) {
                 var data=PlayerData.get(p);
                 var form=data.getActiveDriveForm();
-                data.setDriveFormExp(p,form,(int)data.getDriveFormExp(form)+1);
+                // A temporary transformation can be active before its XP entry exists.
+                if (data.getDriveFormMap().get(form) != null) {
+                    data.setDriveFormExp(p,form,data.getDriveFormExp(form)+1);
+                }
                 p.heal(cast.power*.01F);
             }
         }

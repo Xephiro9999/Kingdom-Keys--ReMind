@@ -121,6 +121,8 @@ public final class GunbreakerFinish {
         if (!p.addEffect(new MobEffectInstance(ModMobEffectsRM.RM_ANIMATION_LOCK,
                 END+10,LOCK,false,false,false))) return;
         RUNS.put(p,run);
+        // Kingdom Keys drains FP independently of the style timer during the cinematic.
+        if (data.getFP() < 3) data.setFP(3);
         TriggerRC.clearForFinish(p);
         global.setSituationValue(0);
         global.setStyle("NONE");
@@ -158,6 +160,8 @@ public final class GunbreakerFinish {
             finish(p,true);
             return;
         }
+        // Only sustain an active Gunbreaker cast that still owns the lock.
+        if (data.getFP() < 3) data.setFP(3);
         if (t == LION) {
             if (!r.score.perfect()) {
                 finish(p,true);

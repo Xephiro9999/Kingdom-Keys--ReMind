@@ -97,10 +97,10 @@ public class GlobalDataRM implements INBTSerializable<CompoundTag> {
     private byte stepType;
 
     private int RCCooldown;
-    private int SCooldown;
+    private double SCooldown;
     private double situationValue;
     private String style = "";
-    private int styleTicks;
+    private double styleTicks;
 
     private int MPOG;
     private int riskchargeCount;
@@ -798,15 +798,15 @@ public class GlobalDataRM implements INBTSerializable<CompoundTag> {
         this.RCCooldown = Math.max(RCCooldown - ticks, 0);
     }
 
-    public int getSCooldownTicks() {
+    public double getSCooldownTicks() {
         return this.SCooldown;
     }
 
-    public void setSCooldownTicks(int ticks) {
+    public void setSCooldownTicks(double ticks) {
         this.SCooldown = ticks;
     }
 
-    public void remSCooldownTicks(int ticks) {
+    public void remSCooldownTicks(double ticks) {
         this.SCooldown = Math.max(SCooldown - ticks, 0);
     }
 
@@ -1117,15 +1117,15 @@ public class GlobalDataRM implements INBTSerializable<CompoundTag> {
         this.style = style;
     }
 
-    public int getStyleTicks() {
+    public double getStyleTicks() {
         return this.styleTicks;
     }
 
-    public void setStyleTicks(int ticks) {
+    public void setStyleTicks(double ticks) {
         this.styleTicks = ticks;
     }
 
-    public void remStyleTicks(int ticks) {
+    public void remStyleTicks(double ticks) {
         this.styleTicks = Math.max(styleTicks - ticks, 0);
     }
 
