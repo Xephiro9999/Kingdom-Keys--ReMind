@@ -34,6 +34,7 @@
 - **[CHANGE]** Jumbo Cactuar now has a chance to drop Chocobo Wing and Hastera/Hastega Spells.
 - **[CHANGE]** Re:Mind's enemies now have data-driven DEF stats with a hardcoded fallback just in case.
 - **[ADJUST]** Chirithy now learns Auto-Life at level 50.
+- **[ADJUST]** Made Meteor/Comet more reliable to hit. 
 - **[ADDED]** Tonberry Spawn Egg
 - **[ADDED]** Cactuar Spawn Egg
 - **[ADJUST]** Form Boost now lowers the decay rate of the Styles and the Situation Gauge while in a style, giving you more time before you're kicked out of the Style while the situation gauge is empty.

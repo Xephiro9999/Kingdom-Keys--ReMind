@@ -15,6 +15,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -30,7 +32,6 @@ import java.util.List;
 
 public class CometEntity extends ThrowableProjectile {
         int maxTicks = 200, radius = 5;
-        float dmg;
         float dmgMult = 1;
         int index = 0;
         boolean meteor;
@@ -64,6 +65,7 @@ public class CometEntity extends ThrowableProjectile {
         public void tick() {
                 if (this.tickCount > maxTicks) {
                         this.remove(RemovalReason.KILLED);
+                        return;
                 }
 
                 //world.addParticle(ParticleTypes.ENTITY_EFFECT, getPosX(), getPosY(), getPosZ(), 1, 1, 0);
@@ -77,121 +79,61 @@ public class CometEntity extends ThrowableProjectile {
         }
 
         @Override
-        protected void onHit(HitResult rtRes) {
-                if (!level().isClientSide && getOwner() != null) {
-                        EntityHitResult ertResult = null;
-                        BlockHitResult brtResult = null;
+        protected void onHit(HitResult hit) {
+                if (!(level() instanceof ServerLevel server) || isRemoved() || getOwner() == null) return;
 
-                        if (rtRes instanceof EntityHitResult) {
-                                ertResult = (EntityHitResult) rtRes;
-                        }
-
-                        if (rtRes instanceof BlockHitResult) {
-                                brtResult = (BlockHitResult) rtRes;
-                        }
-
-                        if (ertResult != null && ertResult.getEntity() instanceof LivingEntity) {
-                                LivingEntity target = (LivingEntity) ertResult.getEntity();
-
-                                if (target != getOwner()) {
-                                        Party p = null;
-                                        if (getOwner() != null) {
-                                                p = WorldData.get(getOwner().getServer()).getPartyFromMember(getOwner().getUUID());
-                                        }
-                                        if(p == null || (p.getMember(target.getUUID()) == null || p.getFriendlyFire())) { //If caster is not in a party || the party doesn't have the target in it || the party has FF on
-                                                float dmg = this.getOwner() instanceof Player ? DamageCalculation.getMagicDamage((Player) this.getOwner()) / 2F : 2;
-                                                //target.hurt(DarknessDamageSource.getDarknessDamage(this, this.getOwner()), dmg * dmgMult);
-                                                //System.out.println("Spell Damage (Before Mult): "+ dmg);
-                                                //System.out.println("Spell Damage (After Mult): "+ dmg*dmgMult);
-                                                if(this.getOwner() instanceof Player) {
-                                                        List<LivingEntity> targetList = Utils.getLivingEntitiesInRadiusExcludingParty((Player) this.getOwner(), this, radius,radius,radius);
-                                                        for(LivingEntity e : targetList) {
-
-                                                                if (e == this.getOwner()) { // Never damage the spell's caster.
-                                                                        continue;
-                                                                }
-
-                                                                if (Utils.isHostile(e) || e instanceof Slime || e instanceof EnderMan) {
-                                                                        e.hurt(KKDamageTypes.getElementalDamage(KKDamageTypes.DARKNESS, this, this.getOwner()), (dmg * dmgMult)/4);
-                                                                        e.invulnerableTime = 0;
-                                                                }
-                                                        }
-
-                                                }
-                                                if (!meteor) {
-                                                        ((ServerLevel) level()).sendParticles(ParticleTypes.EXPLOSION, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
-                                                        level().playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 1.0F, 1.0F);
-                                                } else {
-                                                        ((ServerLevel) level()).sendParticles(ParticleTypes.EXPLOSION, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
-                                                        level().playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 1.0F, 1.0F);
-                                                }
-                                                double X = getX();
-                                                double Y = getY();
-                                                double Z = getZ();
-
-
-                                                for (int t = 1; t < 360; t += 20) {
-                                                        for (int s = 1; s < 360 ; s += 20) {
-                                                                double x = X + (radius * Math.cos(Math.toRadians(s)) * Math.sin(Math.toRadians(t)));
-                                                                double z = Z + (radius * Math.sin(Math.toRadians(s)) * Math.sin(Math.toRadians(t)));
-                                                                double y = Y + (radius * Math.cos(Math.toRadians(t)));
-                                                                ((ServerLevel) level()).sendParticles(ParticleTypes.FLAME, x, y+1, z, 1, 0,0,0, 0);
-                                                                ((ServerLevel) level()).sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.STONE.defaultBlockState()),x,y+1 ,z,1,0,0,0,0);
-                                                                ((ServerLevel) level()).sendParticles(new DustParticleOptions(new Vector3f(0.45F,0.45F,0.45f),6F),x,y+1 ,z,1,0,0,0,0);
-
-                                                        }
-                                                }
-                                                remove(RemovalReason.KILLED);
-
-                                        }
-                                }
-                        }
-
-                        // Blast Zone, impact from entity hitting
-                        if (brtResult != null) {
-                                if (this.getOwner() instanceof Player) {
-                                        radius = 5;
-                                        float dmg = this.getOwner() instanceof Player ? DamageCalculation.getMagicDamage((Player) this.getOwner()) / 4F : 2;
-                                        //System.out.println("Spell Damage - Splash (Before Mult): "+ dmg);
-                                        //System.out.println("Spell Damage - Splash (After Mult): "+ dmg*dmgMult);
-                                        List<LivingEntity> targetList = Utils.getLivingEntitiesInRadiusExcludingParty((Player) this.getOwner(), this, radius, radius, radius);
-                                        for (LivingEntity e : targetList) {
-
-                                                if (e == this.getOwner()) {
-                                                        continue;
-                                                }
-
-                                                e.hurt(KKDamageTypes.getElementalDamage(KKDamageTypes.DARKNESS,this, this.getOwner()), (dmg * dmgMult)/4);
-                                                e.invulnerableTime = 0;
-                                        }
-                                        double X = getX();
-                                        double Y = getY();
-                                        double Z = getZ();
-
-
-                                        for (int t = 1; t < 360; t += 20) {
-                                                for (int s = 1; s < 360 ; s += 20) {
-                                                        double x = X + (radius * Math.cos(Math.toRadians(s)) * Math.sin(Math.toRadians(t)));
-                                                        double z = Z + (radius * Math.sin(Math.toRadians(s)) * Math.sin(Math.toRadians(t)));
-                                                        double y = Y + (radius * Math.cos(Math.toRadians(t)));
-                                                        ((ServerLevel) level()).sendParticles(ParticleTypes.FLAME, x, y+1, z, 1, 0,0,0, 0);
-                                                        ((ServerLevel) level()).sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.STONE.defaultBlockState()),x,y+1 ,z,1,0,0,0,0);
-                                                        ((ServerLevel) level()).sendParticles(new DustParticleOptions(new Vector3f(0.45F,0.45F,0.45f),6F),x,y+1 ,z,1,0,0,0,0);
-
-                                                }
-                                        }
-                                }
-                                if (!meteor) {
-                                        ((ServerLevel) level()).sendParticles(ParticleTypes.EXPLOSION, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
-                                        level().playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 1.0F, 1.0F);
-                                } else {
-                                        ((ServerLevel) level()).sendParticles(ParticleTypes.EXPLOSION, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
-                                        level().playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 1.0F, 1.0F);
-                                }
-                                remove(RemovalReason.KILLED);
-                        }
+                LivingEntity direct = null;
+                if (hit instanceof EntityHitResult contact) {
+                        if (!(contact.getEntity() instanceof LivingEntity target) || target == getOwner()) return;
+                        Party party = WorldData.get(server.getServer()).getPartyFromMember(getOwner().getUUID());
+                        if (party != null && !party.getFriendlyFire() && party.getMember(target.getUUID()) != null) return;
+                        direct = target;
+                } else if (!(hit instanceof BlockHitResult)) {
+                        return;
                 }
 
+                // ThrowableProjectile reports contact before it advances to the end of the tick.
+                Vec3 point = hit.getLocation();
+                setPos(point);
+                int blastRadius = direct == null ? 5 : radius;
+                if (getOwner() instanceof Player caster) {
+                        List<LivingEntity> targets = server.getEntitiesOfClass(LivingEntity.class,
+                                new AABB(point, point).inflate(blastRadius),
+                                e -> e != caster && e.isAlive() && !e.isSpectator());
+                        // Projectile collision uses an expanded target box. Keep the confirmed contact
+                        // even at the edge, and apply the same ally rules to direct and nearby targets.
+                        if (direct != null && direct.isAlive() && !direct.isSpectator() && !targets.contains(direct)) {
+                                targets.add(direct);
+                        }
+                        float damage = DamageCalculation.getMagicDamage(caster) * dmgMult / (direct == null ? 16F : 8F);
+                        for (LivingEntity enemy : Utils.removeAllies(caster, targets)) {
+                                if (enemy == caster || (direct != null && !Utils.isHostile(enemy)
+                                        && !(enemy instanceof Slime) && !(enemy instanceof EnderMan))) continue;
+                                if (enemy.hurt(KKDamageTypes.getElementalDamage(KKDamageTypes.DARKNESS, this, caster), damage)) {
+                                        enemy.invulnerableTime = 0;
+                                }
+                        }
+                }
+                explode(server, point, blastRadius);
+                remove(RemovalReason.KILLED);
+        }
+
+        private void explode(ServerLevel server, Vec3 point, int range) {
+                server.sendParticles(ParticleTypes.EXPLOSION, point.x, point.y, point.z, 1, 0, 0, 0, 0);
+                server.playSound(null, point.x, point.y, point.z, SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 1F, 1F);
+                var stone = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.STONE.defaultBlockState());
+                var dust = new DustParticleOptions(new Vector3f(.45F, .45F, .45F), 6F);
+                for (int t = 1; t < 360; t += 20) {
+                        double ring = range * Math.sin(Math.toRadians(t));
+                        double y = point.y + range * Math.cos(Math.toRadians(t));
+                        for (int s = 1; s < 360; s += 20) {
+                                double x = point.x + ring * Math.cos(Math.toRadians(s));
+                                double z = point.z + ring * Math.sin(Math.toRadians(s));
+                                server.sendParticles(ParticleTypes.FLAME, x, y, z, 1, 0, 0, 0, 0);
+                                server.sendParticles(stone, x, y, z, 1, 0, 0, 0, 0);
+                                server.sendParticles(dust, x, y, z, 1, 0, 0, 0, 0);
+                        }
+                }
         }
 
         public int getMaxTicks() {

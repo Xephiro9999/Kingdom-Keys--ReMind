@@ -34,7 +34,7 @@ public final class CommandStyleFinish {
     private static final Map<UUID,Cast> ACTIVE = new HashMap<>();
 
     enum Style {
-        EX_SOLDIER(57,12,26,40),
+        EX_SOLDIER(87,40,50,60), // 705A sword plant, sustained pulses, recovery
         DARK_IMPULSE(67),
         FEVER_PITCH(94,38,43,48,53,68),
         CRITICAL_IMPACT(81,53),

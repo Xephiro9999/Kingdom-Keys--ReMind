@@ -108,7 +108,7 @@ public class EpicRMMovesets {
             .setPassiveSkill(KKSkills.comboExtender)
             .addGuardAnimations(GuardSkill.BlockType.GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.ADVANCED_GUARD, Animations.SWORD_DUAL_GUARD_HIT).addGuardAnimations(GuardSkill.BlockType.GUARD_BREAK, Animations.BIPED_COMMON_NEUTRALIZED));
     public static final DeferredMoveset EX_SOLDIER_MOVESET = MOVESETS.registerMoveset("ex_soldier", () -> Moveset.builder()
-            .addComboAttacks(CommandStyleAnimations.EX_CLEAVE, CommandStyleAnimations.EX_RETURN,
+            .addComboAttacks(CommandStyleAnimations.EX_CLEAVE, CommandStyleAnimations.EX_SECOND, CommandStyleAnimations.EX_RETURN,
                     CommandStyleAnimations.EX_CRUSH, CommandStyleAnimations.EX_SPRINT, CommandStyleAnimations.EX_AIR)
             .addLivingMotionModifier(LivingMotions.BLOCK, Animations.GREATSWORD_GUARD)
             .addLivingMotionModifier(LivingMotions.RUN, CommandStyleAnimations.EX_RUN)

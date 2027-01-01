@@ -114,7 +114,7 @@ public class MeteorEntity extends ThrowableProjectile {
                     int posY = (int) getCaster().getY() + 3;
                     int posZ = (int) (getCaster().getZ() + level().random.nextInt((int) (radius*2)) - radius / 2)-1;
 
-                    CometEntity shot = new CometEntity(getCaster().level(), getCaster(), dmg * dmgMult, posX, 1, posX , level().getHeight(Types.WORLD_SURFACE, posX, posZ)+20, posZ, true);
+                    CometEntity shot = new CometEntity(getCaster().level(), getCaster(), dmg * dmgMult, 3, 1, posX , level().getHeight(Types.WORLD_SURFACE, posX, posZ)+20, posZ, true);
                     //level().playSound(null,shot.blockPosition().below(15), ModSoundsRM.LIGHT_BEAM.get(), SoundSource.PLAYERS,1,1);
                     level().addFreshEntity(shot);
                 }

@@ -111,7 +111,7 @@ public final class CommandStyleAnimations {
     static AnimationAccessor<MovementAnimation> AQUA_WALK;
     static AnimationAccessor<MovementAnimation> AQUA_RUN;
 
-    static AnimationAccessor<ComboAttackAnimation> EX_CLEAVE, EX_RETURN, EX_CRUSH;
+    static AnimationAccessor<ComboAttackAnimation> EX_CLEAVE, EX_SECOND, EX_RETURN, EX_CRUSH;
     static AnimationAccessor<DashAttackAnimation> EX_SPRINT;
     static AnimationAccessor<AirSlashAnimation> EX_AIR;
     static AnimationAccessor<StaticAnimation> EX_IDLE;
@@ -147,13 +147,14 @@ public final class CommandStyleAnimations {
             }
         }));
         EX_RUN = b.nextAccessor(PATH+"ex_run", a -> held(new MovementAnimation(true,a,Armatures.BIPED)));
-        EX_CLEAVE = b.nextAccessor(PATH+"ex_attack_1", a -> cloud(new ComboAttackAnimation(.05F,a,Armatures.BIPED,blade(9,13,16,46))));
-        EX_RETURN = b.nextAccessor(PATH+"ex_attack_2", a -> cloud(new ComboAttackAnimation(.05F,a,Armatures.BIPED,blade(8,13,23,44))));
+        EX_CLEAVE = b.nextAccessor(PATH+"ex_attack_1", a -> step(new ComboAttackAnimation(.05F,a,Armatures.BIPED,blade(9,13,16,46)), 1.25F, 3, 11, 46));
+        EX_SECOND = b.nextAccessor(PATH+"ex_attack_2", a -> cloud(new ComboAttackAnimation(.05F,a,Armatures.BIPED,blade(4,8,15,40))));
+        EX_RETURN = b.nextAccessor(PATH+"ex_attack_3", a -> step(new ComboAttackAnimation(.05F,a,Armatures.BIPED,blade(8,13,23,44)), 1.15F, 2, 10, 44));
         EX_CRUSH = b.nextAccessor(PATH+"ex_finish_1", a -> cloud(new ComboAttackAnimation(.05F,a,Armatures.BIPED,blade(14,21,34,48))));
         EX_SPRINT = b.nextAccessor(PATH+"ex_sprint", a -> sprint(a));
-        EX_AIR = b.nextAccessor(PATH+"ex_air", a -> cloud(new AirSlashAnimation(.05F,a,Armatures.BIPED,blade(9,21,30,56))));
-        // Keep 704A registered for older resource overlays. Only 704B is played.
-        for (String id : new String[]{"ex_cross_slash","ex_braver_a","ex_braver_b"})
+        EX_AIR = b.nextAccessor(PATH+"ex_air", a -> cloudAir(a));
+        // Keep 704A registered for older resource overlays. 704B descends and 704C recovers.
+        for (String id : new String[]{"ex_cross_slash","ex_braver_a","ex_braver_b","ex_braver_c"})
             FINISH.put(id,b.nextAccessor(PATH+id,CommandStyleAnimations::finish));
         FINISH.put("ex_soldier", b.nextAccessor(PATH + "ex_soldier_finish", CommandStyleAnimations::finish));
         DARK_IMPULSE_1 = swing(b,"dark_impulse_1",9,35);
@@ -251,6 +252,47 @@ public final class CommandStyleAnimations {
     private static <T extends yesman.epicfight.api.animation.types.AttackAnimation> T cloud(T motion) {
         motion.addProperty(AttackAnimationProperty.ATTACK_SPEED_FACTOR,0F);
         return pose(motion);
+    }
+
+    // 620A at 30 fps. Each pass can contact a target once.
+    private static AirSlashAnimation cloudAir(AnimationAccessor<AirSlashAnimation> a) {
+        var motion = cloud(new AirSlashAnimation(.05F, a, Armatures.BIPED,
+                airPass(0, 7, 10, 11, 11),
+                airPass(11, 13, 16, 17, 17),
+                airPass(17, 19, 24, 30, 56)));
+        // Split AirSlash's 1.5x damage across the three passes.
+        for (int i = 0; i < 3; i++) {
+            motion.addProperty(AttackPhaseProperty.DAMAGE_MODIFIER, ValueModifier.multiplier(.5F), i);
+        }
+        motion.addProperty(AnimationProperty.ActionAnimationProperty.NO_GRAVITY_TIME,
+                TimePairList.create(4F / 30F, 24F / 30F));
+        return motion;
+    }
+
+    private static Phase airPass(int start, int hit, int end, int recover, int last) {
+        return new Phase(start/30F,start/30F,hit/30F,end/30F,recover/30F,last/30F,InteractionHand.MAIN_HAND,
+                new JointColliderPair(Armatures.BIPED.get().toolR,new MultiOBBCollider(10,.26,.32,.82,0,0,-.84)));
+    }
+
+    // Smooth forward step through contact. Keep the rest of the clip stationary.
+    private static ComboAttackAnimation step(ComboAttackAnimation motion, float distance, int first, int contact, int last) {
+        Keyframe[] frames=new Keyframe[contact-first+3];
+        frames[0]=new Keyframe(0F,JointTransform.empty());
+        for (int frame=first;frame<=contact;frame++) {
+            float u=(float)(frame-first)/(contact-first);
+            float z=-distance*u*u*(3F-2F*u);
+            frames[frame-first+1]=new Keyframe(frame/30F,
+                    JointTransform.translation(new yesman.epicfight.api.utils.math.Vec3f(0,0,z)));
+        }
+        frames[frames.length-1]=new Keyframe(last/30F,
+                JointTransform.translation(new yesman.epicfight.api.utils.math.Vec3f(0,0,-distance)));
+        motion.addProperty(AttackAnimationProperty.ATTACK_SPEED_FACTOR,0F);
+        motion.addProperty(AnimationProperty.ActionAnimationProperty.MOVE_VERTICAL,false);
+        motion.addProperty(AnimationProperty.ActionAnimationProperty.AFFECT_SPEED,false);
+        motion.addProperty(AnimationProperty.ActionAnimationProperty.COORD,new TransformSheet(frames));
+        motion.addProperty(AnimationProperty.ActionAnimationProperty.COORD_SET_BEGIN,
+                yesman.epicfight.api.animation.property.MoveCoordFunctions.RAW_COORD);
+        return held(motion);
     }
 
     // 610A trans_include at 30 Hz. Positive source Z is forward, local EFM forward is -Z.

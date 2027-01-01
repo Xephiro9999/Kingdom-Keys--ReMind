@@ -35,7 +35,7 @@ public final class BraverSequenceHandler {
         final Vec3 forward;
         CrossSlashEffectEntity mark;
         int age;
-        boolean landed;
+        int landingTick;
         net.minecraft.world.damagesource.DamageSource last;
 
         Cast(ServerPlayer p, LivingEntity t, float damage, boolean braver) {
@@ -69,7 +69,7 @@ public final class BraverSequenceHandler {
         Vec3 destination=braver ? blinkPosition(c) : null;
         if (braver && destination==null) return;
         if (!p.addEffect(new MobEffectInstance(ModMobEffectsRM.RM_ANIMATION_LOCK,
-                braver ? 44 : 66,LOCK,false,false,false))) return;
+                braver ? 55 : 66,LOCK,false,false,false))) return;
         ACTIVE.put(p.getUUID(),c);
         p.lookAt(EntityAnchorArgument.Anchor.EYES,t.getEyePosition());
         if (braver) {
@@ -115,7 +115,7 @@ public final class BraverSequenceHandler {
         if (c==null) return;
         var lock=p.getEffect(ModMobEffectsRM.RM_ANIMATION_LOCK);
         if (p!=c.player || !p.isAlive() || p.isPassenger() || p.isSpectator() || p.level()!=c.level
-                || lock==null || lock.getAmplifier()!=LOCK || !c.target.isAlive() || c.target.level()!=c.level) {
+                || lock==null || lock.getAmplifier()!=LOCK || (!c.braver && (!c.target.isAlive() || c.target.level()!=c.level))) {
             finish(c);
             return;
         }
@@ -138,15 +138,18 @@ public final class BraverSequenceHandler {
             p.setDeltaMovement(0,-1.18,0);
             p.hurtMarked=true;
         }
-        if (t==9) spawnBraverSlashVfx(c.level,p,c.target);
-        if (t<=19 && !c.landed) {
+        boolean validTarget=c.target.isAlive() && c.target.level()==c.level;
+        if (t==9 && validTarget) spawnBraverSlashVfx(c.level,p,c.target);
+        if (t<=19 && c.landingTick==0) {
             p.resetFallDistance();
-            if (t>=10 && p.onGround()) {
-                c.landed=true;
-                if (strike(c,3,1F)) spawnBraverImpactVfx(c.level,c.target);
+            if (t>=8 && p.onGround()) {
+                c.landingTick=t;
+                BraverAnimationBridge.play(p,3);
+                if (validTarget && strike(c,3,1F)) spawnBraverImpactVfx(c.level,c.target);
             }
         }
-        if (t>=37) finish(c);
+        // 704C has 45 samples at 30 fps. A missed landing still has a bounded timeout.
+        if (c.landingTick>0 ? t-c.landingTick>=30 : t>=37) finish(c);
     }
 
     private static void stopHorizontal(ServerPlayer p) {
